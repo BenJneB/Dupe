@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:dupe/core/database/app_database.dart';
+import 'package:dupe/core/database/converters.dart';
 
 /// Converts rows between SQLite (drift storage) and the remote JSON.
 ///
@@ -26,8 +27,11 @@ class SyncCodec {
 
   static const _localOnly = {'sync_pending'};
 
-  /// Text columns holding JSON (authors lists, external ids).
-  static const _jsonColumns = {'authors', 'external_ids'};
+  /// Text columns holding JSON (string lists, string maps), jsonb remotely.
+  /// Found from their converter, so a new column cannot be forgotten.
+  static bool _isJson(GeneratedColumn<Object> c) =>
+      c is GeneratedColumnWithTypeConverter &&
+      (c.converter is StringListConverter || c.converter is StringMapConverter);
 
   Iterable<GeneratedColumn<Object>> syncedColumns(
     TableInfo<Table, Object?> t,
@@ -110,14 +114,16 @@ class SyncCodec {
 
   Object? _out(GeneratedColumn<Object> c, Object? raw) {
     if (raw == null) return null;
-    if (_jsonColumns.contains(c.name)) return jsonDecode(raw as String);
+    if (_isJson(c)) return jsonDecode(raw as String);
     final value = _db.typeMapping.read(c.type, raw);
     return value is DateTime ? value.toUtc().toIso8601String() : value;
   }
 
   Object? _in(GeneratedColumn<Object> c, Object? value) {
     if (value == null) return null;
-    if (_jsonColumns.contains(c.name)) return jsonEncode(value);
+    // A string is already JSON text: rows pushed before the column was
+    // known as JSON (refused_covers, schema v7) hold a jsonb string.
+    if (_isJson(c)) return value is String ? value : jsonEncode(value);
     return switch (c.type) {
       DriftSqlType.dateTime => DateTime.parse(value as String).toLocal(),
       DriftSqlType.double => (value as num).toDouble(),
