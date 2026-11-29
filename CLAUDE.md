@@ -2,19 +2,18 @@
 
 Application Flutter personnelle de gestion de collection (mangas, BD, comics, livres), pour Android, Linux et
 Windows, avec synchro Supabase optionnelle.
-**État courant et suite du projet : `PLAN_V3.md`** (à relire avant chaque phase ; tenir à jour son tableau §3 et
+**État courant et suite du projet : `PLAN_V4.md`** (à relire avant chaque phase ; tenir à jour son tableau §3 et
 ajouter un bilan « Réalisé / Écarts / Non vérifié » sous chaque phase terminée).
 Historique : `PLAN.md` (spécification v1, phases 0-8) et `PLAN_V2.md` (phases 9-13, état au 2026-11-14).
-Suite : `PLAN_V4.md` (brouillon, phases 22-27), à démarrer seulement après la clôture de la phase 21.
+Suite : `PLAN_V4.md` (phases 22-37, ordre d'exécution et décisions dans son §3). Phases 22-25, 29-34 et 37 faites ;
+PWA (36) et livres numériques (27-28) abandonnés pour le moment (2026-11-20) ; tests manuels (recette v3 restante
+et recette v4, phases 26 et 35) plus tard. En cours : corrections et améliorations tirées des écarts des bilans.
 `PLAN_V3.md` prime en cas de contradiction (ex. Supabase **local** autorisé pour les tests, projet distant
-toujours interdit). Phases 14 (vérifications de base, courte) et 21 (recette finale) pilotées par l'utilisateur : il rapporte les
-échecs de `TESTS_MANUELS.md` et des workflows ; pour chaque échec, le reproduire par un test automatisé si
-possible, puis corriger. Chaque phase 15-20 ajoute ses tests manuels à `TESTS_MANUELS.md` et marque
-« automatisé (phase N) » ceux que ses tests couvrent désormais. On avance phase par phase ;
-s'arrêter à la fin de chaque phase et attendre le retour de l'utilisateur.
-- **Phase 21 en cours : gel des fonctionnalités** (2026-11-15). Ne corriger que des bugs ou des écarts aux tests ;
-  toute nouvelle idée (de Claude ou de l'utilisateur) va dans « Après la v3 — idées notées » de `PLAN_V3.md`,
-  sans être codée.
+toujours interdit). Recettes (21, 26, 35) pilotées par l'utilisateur : il rapporte les échecs de
+`TESTS_MANUELS.md` et des workflows ; pour chaque échec, le reproduire par un test automatisé si possible, puis
+corriger. Chaque phase ajoute ses tests manuels à `TESTS_MANUELS.md` et marque « automatisé (phase N) » ceux que
+ses tests couvrent désormais. On avance phase par phase ; s'arrêter à la fin de chaque phase et attendre le retour
+de l'utilisateur.
 
 **Architecture : lire `docs/ARCHITECTURE.md`** avant de modifier ou d'ajouter du code dans un module, ou pour
 savoir où vit une fonctionnalité (stack et versions, organisation de `lib/`, fonctionnement de chaque feature :
@@ -63,7 +62,8 @@ sources de métadonnées, scan, synchro, sauvegardes, couvertures, CI…). Le me
 - Schéma versionné : après changement de tables, incrémenter `schemaVersion`, écrire la migration, puis
   `dart run drift_dev schema dump lib/core/database/app_database.dart drift_schemas/` puis
   `dart run drift_dev schema generate drift_schemas/ test/core/database/generated/` et compléter
-  `test/core/database/migration_test.dart` (schéma actuel : v2).
+  `test/core/database/migration_test.dart` (schéma actuel : v7, colonne `items.refused_covers`). Toute nouvelle colonne
+  synchronisée exige sa migration Supabase, appliquée par l'utilisateur **avant** d'installer la version.
 - Lecture ponctuelle : méthodes `get*` du repository, jamais `watch*().first` (bloque en test widget).
 
 ## Secrets
@@ -75,7 +75,7 @@ sources de métadonnées, scan, synchro, sauvegardes, couvertures, CI…). Le me
 - `flutter test` doit passer à chaque fin de phase.
 - `pumpApp` injecte des faux pour tout ce qui touche le matériel ou le réseau : `FakeLoanReminders`,
   `FakeAppShortcuts`, `FakeHomeScreenWidget`, `FakeVoiceInput`, `FakeNetworkStatus` (aucune connexion par défaut),
-  `FakeCoverCache`, `MemoryBackupStore`, un `SeriesLookup` sans source (param `seriesLookup:`) ; jamais les vrais
+  `FakeCoverCache`, `FakeCoverScanner`, `FakeSuggestionSources`, `FakeSeriesCatalogSource`, `FakeReleaseNotifications`, `FakeReleaseBackground`, `MemoryBackupStore`, un `SeriesLookup` sans source (param `seriesLookup:`), pas de MangaDex (param `mangaDex:`) ; jamais les vrais
   plugins ni le réseau.
 - Journal en test : `appLog.clear()` en début de test.
 - Tests de Paramètres : la liste est longue ; une tuile peut être construite (cache) mais hors écran →
@@ -97,7 +97,7 @@ sources de métadonnées, scan, synchro, sauvegardes, couvertures, CI…). Le me
 - Données initiales d'un test widget : `pumpApp(seed: (db) async {...})` (écrit avant le démarrage de
   l'appli). Écrire en base après `pumpApp` via `runAsync` bloque (flux drift actifs).
 - Tests de synchro : `FakeSyncAuth` (comptes en mémoire, mot de passe ≥ 6, `confirmEmail` + `confirm()`),
-  `fillSignIn` dans `sync_flow_test.dart` ; `pumpApp(overrides: [syncAuthProvider.overrideWithValue(FakeSyncAuth(...)),
+  `fillSignIn` dans `sync_flow_test.dart` ; codes e-mail simulés : `codes`, `sent`, `confirmSignUp`/`resetPassword` ; `pumpApp(overrides: [syncAuthProvider.overrideWithValue(FakeSyncAuth(...)),
   syncRemoteProvider.overrideWithValue(FakeSyncRemote())])` ; I/O fichiers réels dans `tester.runAsync`.
 - Ne jamais `pkill -f <motif>` : le motif est dans la ligne de commande et tue le shell ; utiliser `pkill -x`.
 - flutter_test simule Android par défaut : pour un comportement desktop, `variant:
@@ -108,7 +108,7 @@ sources de métadonnées, scan, synchro, sauvegardes, couvertures, CI…). Le me
   en mémoire, `goBack` car `tester.pageBack()` ne connaît pas le BackButton de material_ui),
   `test_repositories.dart` (repo + horloge contrôlable).
 - En test widget, la base se ferme via `tester.runAsync` (sinon blocage en temps simulé).
-  `dart_test.yaml` : timeout 30 s par test. Suite complète ~30 s (236 tests, 2026-11-15) : le temps vient surtout
+  `dart_test.yaml` : timeout 30 s par test. Suite complète ~60 s (394 tests, 2026-11-22) : le temps vient surtout
   de la compilation de chaque fichier de test widget. Helpers de navigation : `test/helpers/screen_helpers.dart`
   (`goTo`, `openSettings`, `tapTile`, `fillSignIn`) ; ne jamais importer un fichier `_test.dart` depuis un autre.
 
@@ -137,12 +137,19 @@ Windows ne se compile pas depuis Linux (à vérifier sur un PC Windows).
 - **En fin de phase, proposer un message de commit conventionnel** (`type(portée): description`, types `feat`,
   `fix`, `chore`, `docs`, `test`, `refactor`, `ci`, première ligne ≤ 100 caractères, en français) : il passe le hook
   `commit-msg` (`tool/check_commit_msg.sh`) et alimente les notes de Release (`tool/ci/release_notes.sh`).
-- Hooks lefthook (`lefthook.yml`, phase 18) : pré-commit format + analyze (en parallèle, seulement si des `.dart`
-  sont stagés), pré-push tests.
+  Contraintes du hook : première ligne ≤ 100 caractères (le détail va dans le corps), portée facultative en
+  `[a-z0-9._/-]` seulement (`feat(series)`, jamais `feat(séries)`). **Vérifier le message avec
+  `bash tool/check_commit_msg.sh <fichier>` avant de le proposer.**
+- Publier une version (tag, Release) : **toujours fait à la main par l'utilisateur** ; ne pas proposer de script de
+  release (décision du 2026-11-16).
+- Hooks lefthook (`lefthook.yml`, phase 18) : pré-commit format, en parallèle de `tool/ci/check_generated.sh`
+  (refuse un fichier généré à jour non stagé) puis analyze (seulement si des `.dart` / `.arb` sont stagés),
+  pré-push tests.
 - Tests d'intégration : `integration_test/` (helpers de `test/helpers/` importés en relatif), `flutter test
   integration_test -d linux` (ouvre une fenêtre) ; CI : `xvfb-run -a`.
-- `CLAUDE.md` est versionné par l'utilisateur (retiré de `.git/info/exclude` le 2026-11-15) ; comme tout
-  `CLAUDE.md`, Claude ne le stage jamais (règle de l'espace de travail) : l'utilisateur s'en charge.
+- `CLAUDE.md` est versionné (retiré de `.git/info/exclude` le 2026-11-15). **Exception pour ce projet**
+  (autorisation de l'utilisateur, 2026-11-16) : Claude **stage** ce `CLAUDE.md` avec ses autres changements, par
+  dérogation à la règle de l'espace de travail qui interdit de stager les `CLAUDE.md` (qui reste valable ailleurs).
 - **Juste avant de stager** : `dart format .`, puis `dart run build_runner build -d` et `flutter gen-l10n`, et stager
   aussi les fichiers générés modifiés (la CI exige un code généré à jour ; un `.g.dart` recopie les commentaires).
 

@@ -171,9 +171,9 @@
   "totalFromComicVine": "Comic Vine : « {title} », {count} numéros (édition américaine)",
   "@totalFromComicVine": {"placeholders": {"title": {"type": "String"}, "count": {"type": "int"}}},
   "seriesTotalHelp": "Les tomes que tu n’as pas apparaîtront en gris dans la série.",
-  "checkTotalAction": "Vérifier le nombre de tomes",
+  "checkTotalAction": "Nombre total de tomes…",
   "checkTotalTitle": "Nombre total de tomes",
-  "checkTotalNone": "Aucun nombre de tomes trouvé pour « {title} »",
+  "checkTotalNone": "Aucun nombre de tomes trouvé en ligne pour « {title} » : saisis-le.",
   "@checkTotalNone": {"placeholders": {"title": {"type": "String"}}},
   "checkTotalSaved": "{title} : {count} tomes",
   "@checkTotalSaved": {"placeholders": {"title": {"type": "String"}, "count": {"type": "int"}}},
@@ -197,6 +197,59 @@
   "@volumeLabel": {"placeholders": {"label": {"type": "String"}}},
   "showVolumesAsList": "Afficher les tomes en liste",
   "showVolumesAsGrid": "Afficher les tomes en pastilles",
+  "loanReminderNotificationsOff": "Prêt enregistré, mais le rappel ne s’affichera pas : les notifications de Dupe sont désactivées (Paramètres Android → Applications → Dupe → Notifications).",
+  "totalNoSource": "Aucune source ne donne le nombre de tomes des BD et des livres : saisis-le.",
+  "wishRemoved": "« {title} » retiré des envies",
+  "@wishRemoved": {"placeholders": {"title": {"type": "String"}}},
+  "volumeTitlesTile": "Compléter les titres des tomes",
+  "volumeTitlesHelp": "Cherche par ISBN le titre propre des tomes déjà dans ta collection (sans rien changer d’autre)",
+  "volumeTitlesProgress": "{done} / {total} tomes vérifiés · {found} titre(s) trouvé(s)",
+  "@volumeTitlesProgress": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}, "found": {"type": "int"}}},
+  "volumeTitlesDone": "{found} titre(s) ajouté(s) · {total} tomes vérifiés",
+  "@volumeTitlesDone": {"placeholders": {"found": {"type": "int"}, "total": {"type": "int"}}},
+  "qualityTitle": "Qualité de la collection",
+  "qualitySubtitle": "ISBN, couvertures, numéros de tome manquants…",
+  "qualityHelp": "Ce qui manque dans ta collection. Touche une ligne pour voir les livres concernés et les corriger.",
+  "qualityNoIsbn": "Livres possédés sans ISBN",
+  "qualityNoCover": "Livres sans couverture",
+  "qualityNoVolumeNumber": "Tomes sans numéro dans une série",
+  "qualityLooksLikeVolume": "Livres isolés qui ressemblent à un tome de série",
+  "qualitySeriesWithoutTotal": "Séries sans nombre total de tomes",
+  "qualityAutomatic": "Compléter automatiquement",
+  "missingIsbnInGrid": "Signaler les ISBN manquants",
+  "missingIsbnInGridHelp": "Un point sur la pastille des tomes possédés sans ISBN, et une icône sur les séries, livres et auteurs concernés",
+  "missingIsbnCount": "{count, plural, =1{1 livre possédé sans ISBN} other{{count} livres possédés sans ISBN}}",
+  "@missingIsbnCount": {"placeholders": {"count": {"type": "int"}}},
+  "missingIsbn": "ISBN manquant · scanner",
+  "isbnCompletionTitle": "Compléter les ISBN",
+  "isbnCompletionStart": "Compléter par scan",
+  "isbnCompletionProgress": "Livre {position} sur {total}",
+  "@isbnCompletionProgress": {"placeholders": {"position": {"type": "int"}, "total": {"type": "int"}}},
+  "isbnCompletionScanThis": "Scanne le code-barres de ce livre (ou tape son ISBN).",
+  "isbnCompletionAlsoFill": "Compléter aussi les infos manquantes",
+  "isbnCompletionSkip": "Passer",
+  "isbnCompletionDuplicate": "Cet ISBN est déjà celui de « {title} ».",
+  "@isbnCompletionDuplicate": {"placeholders": {"title": {"type": "String"}}},
+  "isbnCompletionSeeDuplicate": "Voir ce livre",
+  "isbnCompletionMismatch": "Le livre trouvé en ligne est « {found} ». Est-ce bien « {mine} » ?",
+  "@isbnCompletionMismatch": {"placeholders": {"found": {"type": "String"}, "mine": {"type": "String"}}},
+  "isbnCompletionOtherVolume": "Le livre trouvé en ligne est le tome {found}, pas le tome {mine}. Garder quand même cet ISBN ?",
+  "@isbnCompletionOtherVolume": {"placeholders": {"found": {"type": "String"}, "mine": {"type": "String"}}},
+  "isbnCompletionAssignAnyway": "Oui, garder cet ISBN",
+  "isbnCompletionSaved": "ISBN enregistré pour « {title} »",
+  "@isbnCompletionSaved": {"placeholders": {"title": {"type": "String"}}},
+  "isbnCompletionDone": "{count, plural, =0{Terminé : aucun ISBN enregistré.} =1{Terminé : 1 ISBN enregistré.} other{Terminé : {count} ISBN enregistrés.}}",
+  "@isbnCompletionDone": {"placeholders": {"count": {"type": "int"}}},
+  "coverProposalsTitle": "Couvertures proposées",
+  "coverProposalsTileHelp": "Trouvées pour d’autres éditions : à garder ou refuser",
+  "coverProposalsHelp": "Ces couvertures viennent d’une autre édition du même livre (recherche par titre et auteur). Garde celles qui conviennent ; une couverture refusée n’est plus proposée sur cet appareil.",
+  "coverProposalsNone": "Aucune couverture à valider.",
+  "coverProposalsKeepAll": "Tout garder",
+  "coverProposalKeep": "Garder",
+  "coverProposalRefuse": "Refuser",
+  "coverProposalFrom": "Trouvée via {source} : « {title} »",
+  "@coverProposalFrom": {"placeholders": {"source": {"type": "String"}, "title": {"type": "String"}}},
+  "storeOtherEditionBook": "Tu as ce livre dans une autre édition",
   "seeSeries": "Voir la série",
   "ownershipOwned": "Possédé",
   "ownershipWished": "Envie",
@@ -222,10 +275,12 @@
   "fieldOwnedUpTo": "Je possède les tomes 1 à…",
   "fieldOwnedUpToHelper": "Crée directement les tomes possédés",
   "fieldFollowed": "Série suivie",
-  "fieldFollowedHelper": "Les tomes non possédés comptent comme manquants",
+  "fieldFollowedHelper": "Les tomes non possédés comptent comme manquants ; nouveaux tomes signalés",
   "fieldCoverUrl": "URL de la couverture",
   "fieldDescription": "Description",
   "fieldNotes": "Notes",
+  "fieldVolumeTitle": "Titre du tome",
+  "fieldVolumeTitleHelper": "Le titre propre de ce tome, s’il en a un (vide sinon)",
   "fieldVolumeNumber": "Numéro de tome",
   "fieldVolumeNumberHelper": "Ex. 12, 1.5, HS 2, Annual 1",
   "fieldEdition": "Édition",
@@ -326,7 +381,11 @@
       }
     }
   },
-  "attachedToSeriesHelper": "Rangé automatiquement dans cette série",
+  "seriesNone": "Aucune série",
+  "seriesUnknown": "Série pas encore synchronisée sur cet appareil (gardée)",
+  "seriesPickerHelper": "Appuie pour choisir la série (ou aucune)",
+  "changeSeriesTooltip": "Choisir la série",
+  "seriesPickerHint": "Chercher une série ou nommer une nouvelle",
   "createSeriesNamed": "Créer la série « {title} »",
   "@createSeriesNamed": {
     "placeholders": {
@@ -611,6 +670,18 @@
   "loansHistory": "Historique",
   "loansEmpty": "Aucun prêt en cours",
   "loansHistoryEmpty": "Aucun prêt rendu",
+  "loansClearHistory": "Vider l’historique",
+  "loansClearHistoryQuestion": "Vider l’historique des prêts ?",
+  "loansClearHistoryHelp": "{count, plural, =1{Le prêt rendu sera supprimé} other{Les {count} prêts rendus seront supprimés}}, sur tous tes appareils après synchro. Les prêts en cours sont gardés.",
+  "@loansClearHistoryHelp": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "loansClearHistoryConfirm": "Vider",
+  "loansHistoryCleared": "Historique des prêts vidé",
   "wishlistItems": "Envies",
   "nextVolumes": "Prochains tomes à acheter",
   "wishlistEmpty": "Ta liste d’envies est vide",
@@ -725,7 +796,7 @@
   "hidePassword": "Masquer le mot de passe",
   "noAccountYet": "Pas encore de compte ? Créer un compte",
   "alreadyHaveAccount": "Déjà un compte ? Se connecter",
-  "confirmEmailSent": "Compte créé. Ouvre le lien envoyé à {email} pour confirmer ton adresse (la page qui s’ouvre ensuite peut afficher une erreur « localhost » : c’est normal, l’adresse est confirmée), puis reviens ici et touche « Se connecter ».",
+  "confirmEmailSent": "Compte créé : colle ci-dessous le lien de l’e-mail envoyé à {email} (appui long sur le lien → copier, sans l’ouvrir), ou son code s’il en a un.",
   "@confirmEmailSent": {
     "placeholders": {
       "email": {
@@ -733,7 +804,6 @@
       }
     }
   },
-  "forgotPasswordHelp": "Mot de passe oublié : change-le depuis un appareil encore connecté (Paramètres → Mot de passe).",
   "setPassword": "Mot de passe",
   "setPasswordHelp": "Définir ou changer le mot de passe du compte",
   "setPasswordTitle": "Nouveau mot de passe",
@@ -769,7 +839,210 @@
   },
   "syncSignedOut": "Non connecté : données sur cet appareil seulement",
   "invalidEmail": "Adresse email invalide",
+  "moreSuggestions": "Suggestions",
+  "moreSuggestionsSubtitle": "Des livres à découvrir, d’après ta collection",
+  "moreNextRead": "Que lire maintenant ?",
+  "moreNextReadSubtitle": "Un livre tiré au hasard dans ta pile à lire",
+  "nextReadContinues": "La suite d’une série commencée",
+  "nextReadEmpty": "Rien à proposer : tes livres possédés sont tous lus ou commencés.",
+  "nextReadAnother": "Un autre",
+  "nextReadStart": "Je le commence",
+  "nextReadOpen": "Voir la fiche",
+  "nextReadStarted": "Bonne lecture !",
+  "seriesCompleted": "Série complète : {title} ! 🎉",
+  "@seriesCompleted": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "seriesCompletedMany": "{count} séries complètes ! 🎉",
+  "@seriesCompletedMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "suggestionsTitle": "Suggestions",
+  "suggestionsRefresh": "Recalculer",
+  "suggestionsProgress": "Recherche des suggestions… {done}/{total}",
+  "@suggestionsProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "suggestionsComputedAt": "Calculées le {date} (d’après ta collection, tes lectures et tes notes)",
+  "@suggestionsComputedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "suggestionsFailed": "Calcul impossible (hors ligne ?) : les suggestions précédentes restent affichées.",
+  "suggestionsEmpty": "Aucune suggestion pour l’instant. Plus ta collection est riche (lus, notes), plus elles sont précises.",
+  "reasonSameAuthor": "Parce que tu as {count, plural, =1{1 livre} other{{count} livres}} de {author}",
+  "@reasonSameAuthor": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "author": {
+        "type": "String"
+      }
+    }
+  },
+  "reasonCommunity": "Les lecteurs de {series} l’apprécient aussi ({votes, plural, =1{1 avis} other{{votes} avis}} AniList)",
+  "@reasonCommunity": {
+    "placeholders": {
+      "series": {
+        "type": "String"
+      },
+      "votes": {
+        "type": "int"
+      }
+    }
+  },
+  "reasonRelated": "Suite ou histoire liée de {series}",
+  "@reasonRelated": {
+    "placeholders": {
+      "series": {
+        "type": "String"
+      }
+    }
+  },
+  "suggestionAddWish": "Ajouter aux envies",
+  "suggestionDismiss": "Pas intéressé",
+  "suggestionWished": "« {title} » ajouté aux envies",
+  "@suggestionWished": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "suggestionDismissed": "Suggestion écartée : ce type de suggestion comptera moins",
+  "catalogTitle": "Série complète",
+  "catalogQuery": "Titre de la série",
+  "catalogHelp": "Les tomes et leurs ISBN viennent de la BnF : plus besoin de les scanner.",
+  "catalogBnfOff": "La BnF est désactivée (Paramètres → Sources).",
+  "catalogNone": "Aucun tome numéroté trouvé à la BnF pour ce titre.",
+  "catalogEdition": "{publisher} ({count} tomes)",
+  "@catalogEdition": {"placeholders": {"publisher": {"type": "String"}, "count": {"type": "int"}}},
+  "catalogUpTo": "Possédés jusqu’au tome (vide : tous)",
+  "catalogMarkOwned": "Marquer possédés",
+  "catalogSave": "Enregistrer ({count})",
+  "@catalogSave": {"placeholders": {"count": {"type": "int"}}},
+  "catalogSaved": "{created, plural, =0{Aucun tome ajouté} =1{1 tome ajouté} other{{created} tomes ajoutés}}, {updated, plural, =0{aucun ISBN complété} =1{1 ISBN complété} other{{updated} ISBN complétés}}",
+  "@catalogSaved": {"placeholders": {"created": {"type": "int"}, "updated": {"type": "int"}}},
+  "catalogComplete": "Déjà dans la collection",
+  "catalogIsbnAdded": "Dans la collection sans ISBN → {isbn}",
+  "@catalogIsbnAdded": {"placeholders": {"isbn": {"type": "String"}}},
+  "catalogOtherIsbns": "{count} ISBN (réimpressions, éditions)",
+  "@catalogOtherIsbns": {"placeholders": {"count": {"type": "int"}}},
+  "catalogSkip": "Ignorer",
+  "addWholeSeries": "Série complète (BnF)",
+  "completeFromBnf": "Compléter depuis la BnF",
+  "storeWholeSeries": "Ajouter la série complète",
+  "seriesIsbnTile": "Compléter les ISBN des séries (BnF)",
+  "seriesIsbnHelp": "Les tomes possédés sans ISBN reçoivent celui de la BnF (première impression), sans rien rescanner",
+  "seriesIsbnProgress": "Série {done}/{total} · {found} ISBN ajoutés",
+  "@seriesIsbnProgress": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}, "found": {"type": "int"}}},
+  "seriesIsbnDone": "{found} ISBN ajoutés · {ambiguous} séries à faire depuis leur menu (plusieurs éditions)",
+  "@seriesIsbnDone": {"placeholders": {"found": {"type": "int"}, "ambiguous": {"type": "int"}}},
+  "sectionSigning": "Dédicace",
+  "fieldSigned": "Dédicacé",
+  "fieldSignedBy": "Dédicacé par",
+  "fieldSignedOn": "Date de la dédicace",
+  "fieldSignedPlace": "Lieu",
+  "fieldSignedPlaceHelper": "Festival, librairie, salon…",
+  "fieldSigningNote": "Texte de la dédicace (à qui…)",
+  "signedTitle": "Dédicacé",
+  "itemPhotosTitle": "Photos",
+  "addItemPhoto": "Ajouter une photo",
+  "deletePhotoMessage": "Cette photo sera supprimée.",
+  "filterSigned": "Dédicacés",
+  "statsSigned": "Dédicacés",
+  "fullArchiveExport": "Archive complète (avec photos)",
+  "fullArchiveExportHelp": "Un fichier .zip : la sauvegarde JSON et toutes tes photos (couvertures, dédicaces)",
+  "fullArchiveImport": "Restaurer une archive complète",
+  "fullArchiveImportHelp": "Fusionne la collection et remet les photos (rien n'est effacé)",
+  "fullArchiveRestored": "{rows} lignes et {photos} photos restaurées",
+  "@fullArchiveRestored": {"placeholders": {"rows": {"type": "int"}, "photos": {"type": "int"}}},
+  "fullArchiveSaved": "Archive enregistrée : {photos} photos",
+  "@fullArchiveSaved": {"placeholders": {"photos": {"type": "int"}}},
+  "signedCount": "{count, plural, =1{1 livre dédicacé} other{{count} livres dédicacés}}",
+  "@signedCount": {"placeholders": {"count": {"type": "int"}}},
+  "sourceMangaUpdatesHelp": "Mangas, y compris français (nombre de tomes parus)",
+  "sourceMangaDexHelp": "Couvertures françaises des tomes de manga",
+  "totalFromMangaUpdates": "MangaUpdates : « {title} », {total} tomes",
+  "@totalFromMangaUpdates": {"placeholders": {"title": {"type": "String"}, "total": {"type": "int"}}},
+  "releasesTitle": "Nouveautés",
+  "releasesSubtitle": "Nouveaux tomes de tes séries et auteurs suivis",
+  "releasesHelp": "Séries suivies : les tomes après ton dernier, et auteurs suivis : leurs nouveaux livres. Une nouveauté apparaît dès que la BnF la catalogue (souvent quelques semaines après la sortie) ; la première vérification montre les sorties de l’année et de l’an dernier. Vérifié une fois par jour au démarrage (12 séries à tour de rôle) ; « Vérifier maintenant » passe tout en revue.",
+  "releasesNone": "Aucune nouveauté pour l’instant. Suis une série (interrupteur « Série suivie ») ou un auteur (cloche sur sa page) pour être prévenu.",
+  "releasesCheckNow": "Vérifier maintenant",
+  "releasesFound": "{count, plural, =0{Aucune nouveauté} =1{1 nouveauté} other{{count} nouveautés}}",
+  "@releasesFound": {"placeholders": {"count": {"type": "int"}}},
+  "releasesNotificationTitle": "{count, plural, =1{1 nouveauté dans tes séries} other{{count} nouveautés dans tes séries}}",
+  "@releasesNotificationTitle": {"placeholders": {"count": {"type": "int"}}},
+  "releasesNotificationBody": "Plus → Nouveautés pour les ajouter aux envies",
+  "notificationChannelReleases": "Nouveaux tomes des séries et auteurs suivis",
+  "releaseVolume": "{title}, tome {volume}",
+  "@releaseVolume": {"placeholders": {"title": {"type": "String"}, "volume": {"type": "String"}}},
+  "releaseNew": "Nouveau",
+  "releaseByAuthor": "de {author}",
+  "@releaseByAuthor": {"placeholders": {"author": {"type": "String"}}},
+  "releaseIgnore": "Ignorer",
+  "releaseWished": "« {title} » ajouté aux envies",
+  "@releaseWished": {"placeholders": {"title": {"type": "String"}}},
+  "releaseAlreadyOwned": "« {title} » est déjà dans ta collection",
+  "@releaseAlreadyOwned": {"placeholders": {"title": {"type": "String"}}},
+  "releaseWishFailed": "Impossible d’ajouter « {title} » : sa série n’existe plus",
+  "@releaseWishFailed": {"placeholders": {"title": {"type": "String"}}},
+  "releasesEnabled": "Rechercher les nouveautés",
+  "releasesEnabledHelp": "Séries suivies et auteurs suivis, une fois par jour",
+  "releasesNotify": "Notification des nouveautés",
+  "followedAuthorsTitle": "{count, plural, =0{Aucun auteur suivi} =1{1 auteur suivi} other{{count} auteurs suivis}}",
+  "@followedAuthorsTitle": {"placeholders": {"count": {"type": "int"}}},
+  "followedAuthorsHelp": "Suivre un auteur : cloche sur sa page (vue par auteur)",
+  "followAuthor": "Suivre les nouveautés de cet auteur",
+  "unfollowAuthor": "Ne plus suivre cet auteur",
+  "emailCodeLabel": "Code ou lien reçu par e-mail",
+  "emailCodeHelp": "Le code à 6 chiffres, ou le lien de l’e-mail copié (appui long, sans l’ouvrir)",
+  "emailCodeMissing": "Saisis le code de l’e-mail ou colle son lien",
+  "confirmCodeAction": "Confirmer mon adresse",
+  "resendCode": "Renvoyer le code",
+  "forgotPassword": "Mot de passe oublié ?",
+  "resetHelp": "Saisis l’adresse de ton compte : un e-mail t’y sera envoyé pour choisir un nouveau mot de passe.",
+  "resetCodeSent": "Si un compte existe pour {email}, un e-mail vient d’y être envoyé : colle son lien (appui long → copier, sans l’ouvrir) ou son code, avec ton nouveau mot de passe.",
+  "@resetCodeSent": {"placeholders": {"email": {"type": "String"}}},
+  "sendResetCode": "Envoyer l’e-mail",
+  "newPasswordLabel": "Nouveau mot de passe",
+  "resetPasswordAction": "Changer le mot de passe",
+  "passwordResetDone": "Mot de passe changé : tu es connecté",
+  "errorInvalidCode": "Code incorrect ou expiré : demande un nouveau code",
   "coverPhoto": "Photographier la couverture",
+  "coverRecrop": "Recadrer la couverture",
+  "cropTitle": "Recadrer",
+  "cropHelp": "Place les quatre coins sur ceux de la couverture (pince pour zoomer).",
+  "cropRotate": "Pivoter d’un quart de tour",
+  "cropReset": "Réinitialiser le cadre",
+  "cropDone": "Valider",
+  "cropAspectFree": "Libre",
+  "cropAspectPocket": "Manga / poche",
+  "cropAspectAlbum": "Album BD",
+  "cropAspectComics": "Comics",
+  "coverOriginals": "Photos originales",
+  "coverOriginalsHelp": "gardées sur cet appareil pour recadrer à nouveau",
+  "coverOriginalsPurged": "Photos originales supprimées (les couvertures restent)",
   "coverPhotoError": "Photo impossible : {message}",
   "@coverPhotoError": {
     "placeholders": {
@@ -818,6 +1091,8 @@
     }
   },
   "autoBackupExport": "Exporter ce fichier",
+  "csvImportFailed": "Import interrompu : {message} Rien n'a été ajouté.",
+  "@csvImportFailed": {"placeholders": {"message": {"type": "String"}}},
   "autoBackupFailed": "Sauvegarde automatique impossible : import annulé ({message})",
   "@autoBackupFailed": {
     "placeholders": {
@@ -961,7 +1236,7 @@
   "torchOff": "Éteindre la lampe",
   "scanSection": "Scan",
   "storeHaptics": "Vibrer selon le résultat",
-  "storeHapticsHelp": "Mode Magasin : 1 forte = déjà possédé, 2 = en envie, 3 légères = tome manquant d’une série, 1 brève = inconnu",
+  "storeHapticsHelp": "Mode Magasin : 1 longue = déjà possédé, 2 = en envie, 3 courtes = tome manquant d’une série, 1 brève = inconnu",
   "voiceSearchTitle": "Recherche vocale",
   "voiceSearchExplain": "Dupe va te demander l’accès au micro. Ce que tu dis est transcrit par le service de reconnaissance vocale de ton appareil, puis cherché dans ta collection : Dupe n’enregistre rien. Dis par exemple « One Piece tome 107 » ou « tome 3 de Blacksad ».",
   "voiceSearchContinue": "Continuer",
@@ -1032,7 +1307,7 @@
   },
   "offlineCoversRefresh": "toucher pour vérifier",
   "missingCovers": "Compléter les couvertures manquantes",
-  "missingCoversHelp": "Cherche par ISBN une couverture pour chaque livre qui n’en a pas ou dont la couverture ne se charge pas (sans rien changer d’autre ; tes photos sont gardées)",
+  "missingCoversHelp": "Cherche par ISBN une couverture pour chaque livre qui n’en a pas ou dont la couverture ne se charge pas (sans rien changer d’autre ; tes photos sont gardées). Un livre déjà cherché sans succès n’est retenté qu’après 30 jours.",
   "missingCoversProgress": "{done} / {total} livres vérifiés · {found} trouvée(s)",
   "@missingCoversProgress": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}, "found": {"type": "int"}}},
   "missingCoversDone": "{found} couverture(s) ajoutée(s) ou remplacée(s) · {total} livres vérifiés",

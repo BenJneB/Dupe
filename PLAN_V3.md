@@ -412,6 +412,28 @@ Avant la reprise des tests : `check-env` refuse aussi `OPEN_LIBRARY_CONTACT` ; a
 - Hooks : le pré-commit lance format et analyse en parallèle, et seulement si le commit contient du Dart (commits
   de documentation instantanés) ; pré-push inchangé (tests).
 - Clés des sources : `K-01` à `K-04` OK sur la v0.1.0 (AppImage + téléphone) ; `K-05` vérifié en local.
+- **Release `v0.1.1`** publiée le 2026-11-16 (fusion Phase21 → `dev` → `main`) : premier passage obfusqué, 3 zips
+  de symboles présents, APK ~2 Mo plus légers.
+  Mise à jour vérifiée : `A-02`, `Y-03`, `Y-04`, `Y-16` OK.
+- Widget et dictée (`G-01` à `G-04`, `V-01` à `V-03`) OK sur Xiaomi / Android 14 ; `V-04` (Windows) reporté.
+- Couvertures hors ligne, stats de lecture, partage des envies (`O-*`, `T-*`, `E-*`) : rien d'anormal.
+- Écart : « Les quatre accords toltèques » et « Antidote au culte de la performance » créaient les séries « Poches
+  Jouvence » (n° 1) et « Tracts Gallimard » (n° 50) : collections d'éditeur numérotées en 225, sans 461. Dans les
+  notices BnF, une vraie série a toujours son 461 → `_seriesCollection` ignore un 225 sans 461 (fixture réelle
+  `bnf/isbn_9782073047342.xml`).
+- WARP 1 et 2 (Eoin Colfer) restés vides : tomes créés par « Il te manque … → Ajouter » (titre et numéro seuls). Au
+  scan d'un tome sans ISBN, l'ISBN était mémorisé mais le reste jamais complété → `fillBlanks`
+  (`metadata_mapping.dart`) remplit les champs vides depuis la source, sans écraser une saisie (titre remplacé
+  seulement s'il est celui de la série). Tests `fill_blanks_test.dart`, `store_mode_test.dart`.
+- Envies : glisser une envie vers la gauche la retire, avec « Annuler » (demande de l'utilisateur ; avant, seulement
+  via la fiche → *Supprimer*). Test `wishlist_test.dart`.
+- Test de rapidité du mode magasin (`store_mode_test.dart`) : chronométré du code saisi au verdict, sans le
+  démarrage de l'appli de test (échouait quand la machine était chargée).
+- `N-01` en échec : notifications de Dupe désactivées sur le téléphone (autorisation perdue avec une
+  désinstallation), sans que l'utilisateur le sache ; et une réinstallation perdait tous les rappels. Corrigé :
+  `LoanActions.reminderWillShow` (message au prêt si les notifications sont coupées, `areNotificationsEnabled`) et
+  `syncReminders` au démarrage (rappels des prêts en cours reprogrammés, ceux des prêts rendus annulés).
+  Tests dans `loans_flow_test.dart`.
 
 **Retours déjà traités (2026-11-15, APK release sur Android)** :
 - Free Quest tome 1 scanné en magasin : aucune série proposée. La BnF n'a pas ce tome ; l'autre source
@@ -460,6 +482,41 @@ Avant la reprise des tests : `check-env` refuse aussi `OPEN_LIBRARY_CONTACT` ; a
 - Écarts acceptés : manga scanné depuis l'onglet Comics rangé en Comics (l'onglet décide quand aucune
   série existante ne correspond) ; couvertures absentes quand aucune source n'a d'image (la BnF n'en
   fournit pas, Open Library rarement pour les éditions françaises).
+- **Revue de code complète (2026-11-16)** : 5 revues en lecture seule (bugs + `/simplify`) sur tout le projet ;
+  étape 1, les bugs, corrigée avec un test par bug (269 tests) :
+  - « Compléter par scan » vérifie aussi le numéro de tome (tome 4 sur la carte du tome 3 → avertissement) ;
+  - la rafale complète un tome créé vide au lieu d'en faire un 2ᵉ exemplaire (`same_volume.dart`, partagé avec le
+    mode magasin) ;
+  - liste des séries et fiche comptent les tomes pareil (hors-séries, tomes sans numéro, « 07 », éditions lues) ;
+  - synchro : une session révoquée pendant une synchro ne bloque plus la reprise ; écouteur local annulé ;
+  - vue liste : plus de clé en double avec deux tomes sans numéro ;
+  - renommer une série renomme les tomes qui portaient son titre ;
+  - prêts : retard notifié aussi sur Android (prêt synchronisé déjà en retard), rappel d'un tome supprimé annulé ;
+  - caméra arrêtée quand un autre écran la recouvre (`M-15`, manuel) ;
+  - photos envoyées suivies par compte (un autre compte les reçoit ; toutes renvoyées une fois après mise à jour) ;
+  - import CSV : erreur affichée, bouton rendu ; un enregistrement ne fait jamais revivre une ligne supprimée
+    (`upsert.dart`) ; code scanné pendant la vérification de « Compléter par scan » traité ensuite ;
+  - journal des couvertures : nouvelle entrée si le nombre d'échecs change, ordre stable.
+  Écarts acceptés : « Télécharger maintenant » et la réactivation ne rejournalisent pas un échec identique (choix
+  de la phase 20, testé).
+  Étape 2 (2026-11-16) : `Item.lacksIsbn` / `hasNoIsbn` (`item_checks.dart`) remplace 5 copies, le SQL de la liste
+  aligné (ISBN blanc = manquant) ; `CollectionRepository.inTransaction` pour les écritures en lot (marquer lus,
+  nombres de tomes, rafale, import CSV désormais tout ou rien) ; `tool/ci/check_generated.sh` partagé par la CI,
+  la Release (nouveau job `verify` : format, code généré, analyze, tests avant tout build) et le hook pré-commit
+  (refuse un fichier généré non stagé) ; tests Supabase de la CI à chaque exécution. Étape 3 (autres
+  factorisations, efficacité) : idées après la v3.
+  Bugs mineurs de la revue (2026-11-16, un test par bug, 284 tests) : CSV (deux exemplaires sans ISBN d'un tome
+  gardés, date 31/02 refusée) ; photo de couverture écrite à part puis renommée ; appui long sur une envie =
+  « acheté » (date d'achat, priorité retirée) ; recherche par ISBN-10 ; Statistiques (erreur affichée, barre 0/0
+  vide) ; double appui sans effet (« Ajouter les manquants », nombres de tomes, titres des tomes) ; formulaires
+  tome et série : erreur affichée, bouton rendu (série et tomes « possédés jusqu'à » en une transaction) ;
+  actions de sauvegarde, scan, recherche vocale, menu auteur : plus de `ref` / `context` après fermeture de
+  l'écran ; thème choisi pendant son chargement gardé ; widget d'accueil recalculé au retour dans l'appli, retard
+  compté comme sur l'écran Prêts (dès le lendemain de l'échéance) ; un seul client Comic Vine (1 requête/s) ;
+  `check_commit_msg.sh` compte les caractères quelle que soit la locale.
+  Écarts acceptés : au démarrage, une image dans le thème système avant le thème choisi (le lire avant
+  `runApp` demanderait d'ouvrir la base plus tôt) ; passer une envie à « Possédé » dans le formulaire ne remplit
+  pas la date d'achat (champ éditable à côté).
 
 ### Après la v3 — idées notées
 Revue avec l'utilisateur le 2026-11-15 :
@@ -473,9 +530,11 @@ Revue avec l'utilisateur le 2026-11-15 :
     obfusqués). **Seulement les Releases publiques** (décision de l'utilisateur) : les APK signés construits en local
     pour son propre téléphone, même en release, restent non obfusqués (journal lisible). Gain observé : ~1,7 Mo sur l'APK arm64 ; ne protège pas les
     textes (secrets) : `check-env` reste nécessaire.
-- **Toutes les autres idées sont reprises dans `PLAN_V4.md`** (brouillon) : mot de passe oublié et liens de
-  confirmation (phase 22) ; nombre de tomes, tomes suivants, titres des tomes (23) ; couvertures par recherche texte
-  et autre édition d'un livre hors série (24) ; livres numériques (25-26) ; recette v4 avec le mode rafale (27).
+- **Toutes les autres idées sont reprises dans `PLAN_V4.md`** (fusionné le 2026-11-16 avec le plan v4 de
+  l'utilisateur) : nombre de tomes et vue liste (23, faite) ; titres des tomes (24) ; qualité des données (22) ;
+  couvertures par recherche texte et autre édition d'un livre hors série (25) ; **fin de la recette de la v3 (26)** ;
+  livres numériques (27-28) ; photos, dédicaces, sources, alertes, recommandations (29-33) ; mot de passe oublié et
+  liens de confirmation (34) ; recette v4 avec le mode rafale (35).
 
 ## 5. Actions manuelles de l'utilisateur
 - **Phase 14** : créer le compte dans l'appli (fait). Le reste est reporté en phase 21.

@@ -1,9 +1,9 @@
 import 'dart:async';
 
+import 'package:dupe/app/error_text.dart';
 import 'package:dupe/app/router.dart';
 import 'package:dupe/app/widgets/form_helpers.dart';
 import 'package:dupe/core/database/database_provider.dart';
-import 'package:dupe/core/utils/formatters.dart';
 import 'package:dupe/features/collection/data/collection_repository.dart';
 import 'package:dupe/features/collection/data/item_drafts.dart';
 import 'package:dupe/features/collection/domain/collection_type.dart';
@@ -12,7 +12,9 @@ import 'package:dupe/features/collection/domain/item.dart';
 import 'package:dupe/features/collection/domain/metadata_mapping.dart';
 import 'package:dupe/features/collection/domain/series_attachment.dart';
 import 'package:dupe/features/collection/presentation/item/item_form_controllers.dart';
+import 'package:dupe/features/collection/presentation/item/item_price_fields.dart';
 import 'package:dupe/features/collection/presentation/item/item_reading_fields.dart';
+import 'package:dupe/features/collection/presentation/item/item_signing_fields.dart';
 import 'package:dupe/features/collection/presentation/item/item_text_input.dart';
 import 'package:dupe/features/collection/presentation/item/previous_volumes_offer.dart';
 import 'package:dupe/features/collection/presentation/item/series_attachment_tile.dart';
@@ -107,8 +109,16 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
     if (original == null || !_formKey.currentState!.validate()) return;
     setState(() => _saving = true);
     final repo = ref.read(collectionRepositoryProvider);
-    final item = await applyAttachment(repo, _c.applyTo(original), _attachment);
-    await repo.saveItem(item);
+    final Item item;
+    try {
+      item = await applyAttachment(repo, _c.applyTo(original), _attachment);
+      await repo.saveItem(item);
+    } on Object catch (e, stack) {
+      if (!mounted) return;
+      showError(context, 'collection', e, stack);
+      setState(() => _saving = false);
+      return;
+    }
     if (!mounted) return;
     // First volume of a series without total: how many volumes? (not in
     // the burst review, which saves many volumes in a row).
@@ -142,7 +152,6 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final locale = l10n.localeName;
     final loaded = _original != null;
     return Scaffold(
       appBar: AppBar(
@@ -175,6 +184,9 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
                   SeriesAttachmentTile(
                     attachment: _attachment,
                     onChanged: (a) => setState(() => _attachment = a),
+                    type: _original!.type,
+                    suggestedTitle: () => _c[ItemTextField.title].text,
+                    linked: _original!.seriesId != null,
                   ),
                   ItemGeneralFields(_c, itemId: _original!.id),
                   ItemReadingFields(
@@ -206,52 +218,8 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
                     l10n.fieldLocation,
                     helper: l10n.fieldLocationHelper,
                   ),
-                  FormSection(l10n.sectionPrice),
-                  ItemTextInput(
-                    _c,
-                    ItemTextField.purchasePrice,
-                    l10n.fieldPurchasePrice,
-                    decimal: true,
-                  ),
-                  FormDate(
-                    label: l10n.fieldPurchaseDate,
-                    value: _c.purchaseDate,
-                    format: (d) => Formatters.date(d, locale),
-                    onChanged: (d) => setState(() => _c.purchaseDate = d),
-                  ),
-                  formGap,
-                  ItemTextInput(
-                    _c,
-                    ItemTextField.coverPrice,
-                    l10n.fieldCoverPrice,
-                    decimal: true,
-                  ),
-                  ItemTextInput(
-                    _c,
-                    ItemTextField.estimatedValue,
-                    l10n.fieldEstimatedValue,
-                    decimal: true,
-                  ),
-                  ItemTextInput(_c, ItemTextField.currency, l10n.fieldCurrency),
-                  if (_c.ownership == Ownership.envie) ...[
-                    FormSection(l10n.sectionWishlist),
-                    FormDropdown<int?>(
-                      label: l10n.fieldWishlistPriority,
-                      value: _c.priority,
-                      items: {
-                        null: l10n.none,
-                        for (var p = 1; p <= 3; p++) p: '$p',
-                      },
-                      onChanged: (p) => setState(() => _c.priority = p),
-                    ),
-                    formGap,
-                    ItemTextInput(
-                      _c,
-                      ItemTextField.maxPrice,
-                      l10n.fieldWishlistMaxPrice,
-                      decimal: true,
-                    ),
-                  ],
+                  ItemSigningFields(_c, onChanged: () => setState(() {})),
+                  ItemPriceFields(_c, onChanged: () => setState(() {})),
                   FormSection(l10n.fieldNotes),
                   ItemTextInput(
                     _c,

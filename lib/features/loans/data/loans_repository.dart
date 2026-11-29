@@ -57,6 +57,21 @@ class LoansRepository {
         );
   }
 
+  /// Soft-deletes the returned loans ("Vider l'historique", synced): the
+  /// current ones stay. Returns how many were removed.
+  Future<int> clearHistory() {
+    final at = now();
+    return (_db.update(
+      _db.loansTable,
+    )..where((t) => t.returnedAt.isNotNull() & t.deletedAt.isNull())).write(
+      LoansTableCompanion(
+        deletedAt: Value(at),
+        updatedAt: Value(at),
+        syncPending: const Value(true),
+      ),
+    );
+  }
+
   /// Ids of items currently on loan.
   Stream<Set<String>> watchLoanedItemIds() {
     final l = _db.loansTable;
@@ -84,20 +99,34 @@ class LoansRepository {
   /// returned ones by return date (most recent first).
   Stream<List<LoanWithItem>> watchLoans() => _loansQuery().watch().map(_read);
 
+  /// Every loan, returned ones included (reminders to cancel).
+  Future<List<LoanWithItem>> allLoans() async =>
+      _read(await _loansQuery().get());
+
   /// Current loans (for reminders).
   Future<List<LoanWithItem>> activeLoans() async => [
     for (final entry in _read(await _loansQuery().get()))
       if (entry.loan.isActive) entry,
   ];
 
-  JoinedSelectStatement<HasResultSet, dynamic> _loansQuery() {
+  /// Loans of deleted items: hidden everywhere, their reminders cancelled.
+  Future<List<LoanWithItem>> loansOfDeletedItems() async =>
+      _read(await _loansQuery(deletedItems: true).get());
+
+  JoinedSelectStatement<HasResultSet, dynamic> _loansQuery({
+    bool deletedItems = false,
+  }) {
     final l = _db.loansTable;
     final i = _db.itemsTable;
     return _db.select(l).join([innerJoin(i, i.id.equalsExp(l.itemId))])
-      ..where(l.deletedAt.isNull() & i.deletedAt.isNull())
+      ..where(
+        l.deletedAt.isNull() &
+            (deletedItems ? i.deletedAt.isNotNull() : i.deletedAt.isNull()),
+      )
       ..orderBy([
         OrderingTerm.desc(l.returnedAt.isNull()),
-        OrderingTerm.asc(l.dueAt),
+        // No due date last: overdue loans stay on top.
+        OrderingTerm(expression: l.dueAt, nulls: NullsOrder.last),
         OrderingTerm.desc(l.returnedAt),
         OrderingTerm.desc(l.loanedAt),
       ]);

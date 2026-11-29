@@ -20,6 +20,9 @@ class ItemsTable extends Table with SyncedColumns {
 
   /// Text to handle "1.5", "HS 2", "Annual 1".
   TextColumn get volumeNumber => text().nullable()();
+
+  /// The volume's own title (schema v3).
+  TextColumn get volumeTitle => text().nullable()();
   TextColumn get isbn13 => text().nullable()();
   TextColumn get upc => text().nullable()();
   TextColumn get authors => text()
@@ -58,4 +61,16 @@ class ItemsTable extends Table with SyncedColumns {
   TextColumn get notes => text().nullable()();
   TextColumn get source => text().nullable()();
   TextColumn get sourceId => text().nullable()();
+
+  // Signed copy (schema v5).
+  BoolColumn get isSigned => boolean().withDefault(const Constant(false))();
+  TextColumn get signedBy => text().nullable()();
+  DateTimeColumn get signedOn => dateTime().nullable()();
+  TextColumn get signedPlace => text().nullable()();
+  TextColumn get signingNote => text().nullable()();
+
+  /// Refused proposed covers, as `coverImageKey`s (schema v7).
+  TextColumn get refusedCovers => text()
+      .map(const StringListConverter())
+      .withDefault(const Constant('[]'))();
 }

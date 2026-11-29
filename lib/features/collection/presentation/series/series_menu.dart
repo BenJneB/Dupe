@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:dupe/app/router.dart';
 import 'package:dupe/core/database/database_provider.dart';
-import 'package:dupe/core/metadata/metadata_providers.dart';
 import 'package:dupe/features/collection/data/collection_repository.dart';
 import 'package:dupe/features/collection/data/reading_actions.dart';
 import 'package:dupe/features/collection/domain/series.dart';
@@ -16,7 +15,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum _Action { markRead, checkTotal, edit, delete }
+enum _Action { markRead, checkTotal, completeFromBnf, edit, delete }
 
 /// Overflow menu of the series sheet.
 class SeriesMenu extends ConsumerWidget {
@@ -29,7 +28,12 @@ class SeriesMenu extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final lastOwned = grid.slots
-        .where((s) => s.number != null && s.item != null)
+        .where(
+          (s) =>
+              s.number != null &&
+              (s.status == VolumeSlotStatus.owned ||
+                  s.status == VolumeSlotStatus.loaned),
+        )
         .map((s) => s.number!)
         .fold(0, (a, b) => a > b ? a : b);
     final upTo = await askReadUpTo(
@@ -56,6 +60,10 @@ class SeriesMenu extends ConsumerWidget {
         await _markRead(context, ref);
       case _Action.checkTotal:
         await checkSeriesTotal(context, ref, series);
+      case _Action.completeFromBnf:
+        await context.push(
+          AppRoutes.seriesCompletion(series.type, seriesId: series.id),
+        );
       case _Action.edit:
         await context.push(AppRoutes.seriesEdit(series.type, series.id));
       case _Action.delete:
@@ -89,13 +97,16 @@ class SeriesMenu extends ConsumerWidget {
           value: _Action.markRead,
           child: Text(l10n.markReadTitle),
         ),
-        // Only manga (AniList) and comics (Comic Vine) have a source.
-        if (ref.read(seriesLookupProvider).providerFor(series.type) != null)
-          PopupMenuItem(
-            key: const Key('checkTotalAction'),
-            value: _Action.checkTotal,
-            child: Text(l10n.checkTotalAction),
-          ),
+        PopupMenuItem(
+          key: const Key('checkTotalAction'),
+          value: _Action.checkTotal,
+          child: Text(l10n.checkTotalAction),
+        ),
+        PopupMenuItem(
+          key: const Key('completeFromBnfAction'),
+          value: _Action.completeFromBnf,
+          child: Text(l10n.completeFromBnf),
+        ),
         PopupMenuItem(value: _Action.edit, child: Text(l10n.edit)),
         PopupMenuItem(value: _Action.delete, child: Text(l10n.delete)),
       ],

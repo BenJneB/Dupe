@@ -48,8 +48,8 @@ de valeur par défaut (une clé saisie dans l'appli passe devant).
 - **Mode Rafale** : scanne une étagère à la suite ; les infos sont cherchées en arrière-plan, puis
   « Revoir » permet de corriger et d'ajouter tout en une fois.
 - **Vibrations** (mode Magasin, Android) : 1 forte = possédé, 2 = envie, 3 légères = tome manquant d'une
-  série, 1 brève = inconnu ; désactivables dans Paramètres → *Scan* (et muettes si le retour haptique est
-  coupé dans les réglages du téléphone).
+  série, 1 brève = inconnu ; désactivables dans Paramètres → *Scan* (et muettes si les vibrations sont
+  coupées dans les réglages du téléphone).
 - **Raccourci** : appui long sur l'icône de l'appli → *Scanner* ; bouton **lampe torche** sur la caméra.
 - **Widget** (Android) : ajouter « Dupe » sur l'écran d'accueil : bouton *Scanner* et nombre d'ouvrages / de
   prêts en retard.
@@ -129,8 +129,10 @@ curl -fLO https://github.com/evilmartians/lefthook/releases/download/v2.2.2/left
 sudo dpkg -i lefthook_2.2.2_amd64.deb
 lefthook install
 ```
-- avant un commit : `dart format` des fichiers `.dart` stagés (re-stagés automatiquement) et `flutter analyze`,
-  en parallèle et seulement si le commit contient du Dart (un commit de documentation est immédiat) ;
+- avant un commit : `dart format` des fichiers `.dart` stagés (re-stagés automatiquement) ; en parallèle,
+  `tool/ci/check_generated.sh` (régénère le code et refuse le commit si un fichier généré à jour n'est pas
+  stagé, ce que la CI refuserait) puis `flutter analyze` ; seulement si le commit contient du Dart ou de l'ARB
+  (un commit de documentation est immédiat) ;
 - avant un push : `flutter test` ;
 - message de commit : `tool/check_commit_msg.sh` (refuse un message non conventionnel).
 

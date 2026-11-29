@@ -18,6 +18,10 @@ abstract class Item with _$Item {
     @Default(true) bool syncPending,
     String? seriesId,
     String? volumeNumber,
+
+    /// The volume's own title (« Les renforts maléfiques »), when the sources
+    /// give one besides the series title (PLAN_V4 phase 24).
+    String? volumeTitle,
     String? isbn13,
     String? upc,
     @Default(<String>[]) List<String> authors,
@@ -47,5 +51,16 @@ abstract class Item with _$Item {
     String? notes,
     String? source,
     String? sourceId,
+
+    /// Signed copy (PLAN_V4 phase 31): who, when, where, what was written.
+    @Default(false) bool isSigned,
+    String? signedBy,
+    DateTime? signedOn,
+    String? signedPlace,
+    String? signingNote,
+
+    /// Proposed covers the user refused for this book (`coverImageKey`s):
+    /// never proposed again; other images still may be.
+    @Default(<String>[]) List<String> refusedCovers,
   }) = _Item;
 }

@@ -607,7 +607,7 @@ abstract class AppLocalizations {
   /// No description provided for @checkTotalAction.
   ///
   /// In fr, this message translates to:
-  /// **'Vérifier le nombre de tomes'**
+  /// **'Nombre total de tomes…'**
   String get checkTotalAction;
 
   /// No description provided for @checkTotalTitle.
@@ -619,7 +619,7 @@ abstract class AppLocalizations {
   /// No description provided for @checkTotalNone.
   ///
   /// In fr, this message translates to:
-  /// **'Aucun nombre de tomes trouvé pour « {title} »'**
+  /// **'Aucun nombre de tomes trouvé en ligne pour « {title} » : saisis-le.'**
   String checkTotalNone(String title);
 
   /// No description provided for @checkTotalSaved.
@@ -711,6 +711,258 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Afficher les tomes en pastilles'**
   String get showVolumesAsGrid;
+
+  /// No description provided for @loanReminderNotificationsOff.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prêt enregistré, mais le rappel ne s’affichera pas : les notifications de Dupe sont désactivées (Paramètres Android → Applications → Dupe → Notifications).'**
+  String get loanReminderNotificationsOff;
+
+  /// No description provided for @totalNoSource.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune source ne donne le nombre de tomes des BD et des livres : saisis-le.'**
+  String get totalNoSource;
+
+  /// No description provided for @wishRemoved.
+  ///
+  /// In fr, this message translates to:
+  /// **'« {title} » retiré des envies'**
+  String wishRemoved(String title);
+
+  /// No description provided for @volumeTitlesTile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compléter les titres des tomes'**
+  String get volumeTitlesTile;
+
+  /// No description provided for @volumeTitlesHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cherche par ISBN le titre propre des tomes déjà dans ta collection (sans rien changer d’autre)'**
+  String get volumeTitlesHelp;
+
+  /// No description provided for @volumeTitlesProgress.
+  ///
+  /// In fr, this message translates to:
+  /// **'{done} / {total} tomes vérifiés · {found} titre(s) trouvé(s)'**
+  String volumeTitlesProgress(int done, int total, int found);
+
+  /// No description provided for @volumeTitlesDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'{found} titre(s) ajouté(s) · {total} tomes vérifiés'**
+  String volumeTitlesDone(int found, int total);
+
+  /// No description provided for @qualityTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Qualité de la collection'**
+  String get qualityTitle;
+
+  /// No description provided for @qualitySubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'ISBN, couvertures, numéros de tome manquants…'**
+  String get qualitySubtitle;
+
+  /// No description provided for @qualityHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce qui manque dans ta collection. Touche une ligne pour voir les livres concernés et les corriger.'**
+  String get qualityHelp;
+
+  /// No description provided for @qualityNoIsbn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livres possédés sans ISBN'**
+  String get qualityNoIsbn;
+
+  /// No description provided for @qualityNoCover.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livres sans couverture'**
+  String get qualityNoCover;
+
+  /// No description provided for @qualityNoVolumeNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tomes sans numéro dans une série'**
+  String get qualityNoVolumeNumber;
+
+  /// No description provided for @qualityLooksLikeVolume.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livres isolés qui ressemblent à un tome de série'**
+  String get qualityLooksLikeVolume;
+
+  /// No description provided for @qualitySeriesWithoutTotal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Séries sans nombre total de tomes'**
+  String get qualitySeriesWithoutTotal;
+
+  /// No description provided for @qualityAutomatic.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compléter automatiquement'**
+  String get qualityAutomatic;
+
+  /// No description provided for @missingIsbnInGrid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signaler les ISBN manquants'**
+  String get missingIsbnInGrid;
+
+  /// No description provided for @missingIsbnInGridHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un point sur la pastille des tomes possédés sans ISBN, et une icône sur les séries, livres et auteurs concernés'**
+  String get missingIsbnInGridHelp;
+
+  /// No description provided for @missingIsbnCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 livre possédé sans ISBN} other{{count} livres possédés sans ISBN}}'**
+  String missingIsbnCount(int count);
+
+  /// No description provided for @missingIsbn.
+  ///
+  /// In fr, this message translates to:
+  /// **'ISBN manquant · scanner'**
+  String get missingIsbn;
+
+  /// No description provided for @isbnCompletionTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compléter les ISBN'**
+  String get isbnCompletionTitle;
+
+  /// No description provided for @isbnCompletionStart.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compléter par scan'**
+  String get isbnCompletionStart;
+
+  /// No description provided for @isbnCompletionProgress.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livre {position} sur {total}'**
+  String isbnCompletionProgress(int position, int total);
+
+  /// No description provided for @isbnCompletionScanThis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Scanne le code-barres de ce livre (ou tape son ISBN).'**
+  String get isbnCompletionScanThis;
+
+  /// No description provided for @isbnCompletionAlsoFill.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compléter aussi les infos manquantes'**
+  String get isbnCompletionAlsoFill;
+
+  /// No description provided for @isbnCompletionSkip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Passer'**
+  String get isbnCompletionSkip;
+
+  /// No description provided for @isbnCompletionDuplicate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cet ISBN est déjà celui de « {title} ».'**
+  String isbnCompletionDuplicate(String title);
+
+  /// No description provided for @isbnCompletionSeeDuplicate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir ce livre'**
+  String get isbnCompletionSeeDuplicate;
+
+  /// No description provided for @isbnCompletionMismatch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le livre trouvé en ligne est « {found} ». Est-ce bien « {mine} » ?'**
+  String isbnCompletionMismatch(String found, String mine);
+
+  /// No description provided for @isbnCompletionOtherVolume.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le livre trouvé en ligne est le tome {found}, pas le tome {mine}. Garder quand même cet ISBN ?'**
+  String isbnCompletionOtherVolume(String found, String mine);
+
+  /// No description provided for @isbnCompletionAssignAnyway.
+  ///
+  /// In fr, this message translates to:
+  /// **'Oui, garder cet ISBN'**
+  String get isbnCompletionAssignAnyway;
+
+  /// No description provided for @isbnCompletionSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'ISBN enregistré pour « {title} »'**
+  String isbnCompletionSaved(String title);
+
+  /// No description provided for @isbnCompletionDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Terminé : aucun ISBN enregistré.} =1{Terminé : 1 ISBN enregistré.} other{Terminé : {count} ISBN enregistrés.}}'**
+  String isbnCompletionDone(int count);
+
+  /// No description provided for @coverProposalsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Couvertures proposées'**
+  String get coverProposalsTitle;
+
+  /// No description provided for @coverProposalsTileHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trouvées pour d’autres éditions : à garder ou refuser'**
+  String get coverProposalsTileHelp;
+
+  /// No description provided for @coverProposalsHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ces couvertures viennent d’une autre édition du même livre (recherche par titre et auteur). Garde celles qui conviennent ; une couverture refusée n’est plus proposée sur cet appareil.'**
+  String get coverProposalsHelp;
+
+  /// No description provided for @coverProposalsNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune couverture à valider.'**
+  String get coverProposalsNone;
+
+  /// No description provided for @coverProposalsKeepAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout garder'**
+  String get coverProposalsKeepAll;
+
+  /// No description provided for @coverProposalKeep.
+  ///
+  /// In fr, this message translates to:
+  /// **'Garder'**
+  String get coverProposalKeep;
+
+  /// No description provided for @coverProposalRefuse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refuser'**
+  String get coverProposalRefuse;
+
+  /// No description provided for @coverProposalFrom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trouvée via {source} : « {title} »'**
+  String coverProposalFrom(String source, String title);
+
+  /// No description provided for @storeOtherEditionBook.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tu as ce livre dans une autre édition'**
+  String get storeOtherEditionBook;
 
   /// No description provided for @seeSeries.
   ///
@@ -865,7 +1117,7 @@ abstract class AppLocalizations {
   /// No description provided for @fieldFollowedHelper.
   ///
   /// In fr, this message translates to:
-  /// **'Les tomes non possédés comptent comme manquants'**
+  /// **'Les tomes non possédés comptent comme manquants ; nouveaux tomes signalés'**
   String get fieldFollowedHelper;
 
   /// No description provided for @fieldCoverUrl.
@@ -885,6 +1137,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Notes'**
   String get fieldNotes;
+
+  /// No description provided for @fieldVolumeTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Titre du tome'**
+  String get fieldVolumeTitle;
+
+  /// No description provided for @fieldVolumeTitleHelper.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le titre propre de ce tome, s’il en a un (vide sinon)'**
+  String get fieldVolumeTitleHelper;
 
   /// No description provided for @fieldVolumeNumber.
   ///
@@ -1192,11 +1456,35 @@ abstract class AppLocalizations {
   /// **'Série : {title}'**
   String attachedToSeries(String title);
 
-  /// No description provided for @attachedToSeriesHelper.
+  /// No description provided for @seriesNone.
   ///
   /// In fr, this message translates to:
-  /// **'Rangé automatiquement dans cette série'**
-  String get attachedToSeriesHelper;
+  /// **'Aucune série'**
+  String get seriesNone;
+
+  /// No description provided for @seriesUnknown.
+  ///
+  /// In fr, this message translates to:
+  /// **'Série pas encore synchronisée sur cet appareil (gardée)'**
+  String get seriesUnknown;
+
+  /// No description provided for @seriesPickerHelper.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appuie pour choisir la série (ou aucune)'**
+  String get seriesPickerHelper;
+
+  /// No description provided for @changeSeriesTooltip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir la série'**
+  String get changeSeriesTooltip;
+
+  /// No description provided for @seriesPickerHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chercher une série ou nommer une nouvelle'**
+  String get seriesPickerHint;
 
   /// No description provided for @createSeriesNamed.
   ///
@@ -1738,6 +2026,36 @@ abstract class AppLocalizations {
   /// **'Aucun prêt rendu'**
   String get loansHistoryEmpty;
 
+  /// No description provided for @loansClearHistory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vider l’historique'**
+  String get loansClearHistory;
+
+  /// No description provided for @loansClearHistoryQuestion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vider l’historique des prêts ?'**
+  String get loansClearHistoryQuestion;
+
+  /// No description provided for @loansClearHistoryHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Le prêt rendu sera supprimé} other{Les {count} prêts rendus seront supprimés}}, sur tous tes appareils après synchro. Les prêts en cours sont gardés.'**
+  String loansClearHistoryHelp(int count);
+
+  /// No description provided for @loansClearHistoryConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vider'**
+  String get loansClearHistoryConfirm;
+
+  /// No description provided for @loansHistoryCleared.
+  ///
+  /// In fr, this message translates to:
+  /// **'Historique des prêts vidé'**
+  String get loansHistoryCleared;
+
   /// No description provided for @wishlistItems.
   ///
   /// In fr, this message translates to:
@@ -2053,14 +2371,8 @@ abstract class AppLocalizations {
   /// No description provided for @confirmEmailSent.
   ///
   /// In fr, this message translates to:
-  /// **'Compte créé. Ouvre le lien envoyé à {email} pour confirmer ton adresse (la page qui s’ouvre ensuite peut afficher une erreur « localhost » : c’est normal, l’adresse est confirmée), puis reviens ici et touche « Se connecter ».'**
+  /// **'Compte créé : colle ci-dessous le lien de l’e-mail envoyé à {email} (appui long sur le lien → copier, sans l’ouvrir), ou son code s’il en a un.'**
   String confirmEmailSent(String email);
-
-  /// No description provided for @forgotPasswordHelp.
-  ///
-  /// In fr, this message translates to:
-  /// **'Mot de passe oublié : change-le depuis un appareil encore connecté (Paramètres → Mot de passe).'**
-  String get forgotPasswordHelp;
 
   /// No description provided for @setPassword.
   ///
@@ -2146,11 +2458,719 @@ abstract class AppLocalizations {
   /// **'Adresse email invalide'**
   String get invalidEmail;
 
+  /// No description provided for @moreSuggestions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suggestions'**
+  String get moreSuggestions;
+
+  /// No description provided for @moreSuggestionsSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Des livres à découvrir, d’après ta collection'**
+  String get moreSuggestionsSubtitle;
+
+  /// No description provided for @moreNextRead.
+  ///
+  /// In fr, this message translates to:
+  /// **'Que lire maintenant ?'**
+  String get moreNextRead;
+
+  /// No description provided for @moreNextReadSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un livre tiré au hasard dans ta pile à lire'**
+  String get moreNextReadSubtitle;
+
+  /// No description provided for @nextReadContinues.
+  ///
+  /// In fr, this message translates to:
+  /// **'La suite d’une série commencée'**
+  String get nextReadContinues;
+
+  /// No description provided for @nextReadEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien à proposer : tes livres possédés sont tous lus ou commencés.'**
+  String get nextReadEmpty;
+
+  /// No description provided for @nextReadAnother.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un autre'**
+  String get nextReadAnother;
+
+  /// No description provided for @nextReadStart.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je le commence'**
+  String get nextReadStart;
+
+  /// No description provided for @nextReadOpen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir la fiche'**
+  String get nextReadOpen;
+
+  /// No description provided for @nextReadStarted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bonne lecture !'**
+  String get nextReadStarted;
+
+  /// No description provided for @seriesCompleted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Série complète : {title} ! 🎉'**
+  String seriesCompleted(String title);
+
+  /// No description provided for @seriesCompletedMany.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} séries complètes ! 🎉'**
+  String seriesCompletedMany(int count);
+
+  /// No description provided for @suggestionsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suggestions'**
+  String get suggestionsTitle;
+
+  /// No description provided for @suggestionsRefresh.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recalculer'**
+  String get suggestionsRefresh;
+
+  /// No description provided for @suggestionsProgress.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recherche des suggestions… {done}/{total}'**
+  String suggestionsProgress(int done, int total);
+
+  /// No description provided for @suggestionsComputedAt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Calculées le {date} (d’après ta collection, tes lectures et tes notes)'**
+  String suggestionsComputedAt(String date);
+
+  /// No description provided for @suggestionsFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Calcul impossible (hors ligne ?) : les suggestions précédentes restent affichées.'**
+  String get suggestionsFailed;
+
+  /// No description provided for @suggestionsEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune suggestion pour l’instant. Plus ta collection est riche (lus, notes), plus elles sont précises.'**
+  String get suggestionsEmpty;
+
+  /// No description provided for @reasonSameAuthor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Parce que tu as {count, plural, =1{1 livre} other{{count} livres}} de {author}'**
+  String reasonSameAuthor(int count, String author);
+
+  /// No description provided for @reasonCommunity.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les lecteurs de {series} l’apprécient aussi ({votes, plural, =1{1 avis} other{{votes} avis}} AniList)'**
+  String reasonCommunity(String series, int votes);
+
+  /// No description provided for @reasonRelated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suite ou histoire liée de {series}'**
+  String reasonRelated(String series);
+
+  /// No description provided for @suggestionAddWish.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter aux envies'**
+  String get suggestionAddWish;
+
+  /// No description provided for @suggestionDismiss.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas intéressé'**
+  String get suggestionDismiss;
+
+  /// No description provided for @suggestionWished.
+  ///
+  /// In fr, this message translates to:
+  /// **'« {title} » ajouté aux envies'**
+  String suggestionWished(String title);
+
+  /// No description provided for @suggestionDismissed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suggestion écartée : ce type de suggestion comptera moins'**
+  String get suggestionDismissed;
+
+  /// No description provided for @catalogTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Série complète'**
+  String get catalogTitle;
+
+  /// No description provided for @catalogQuery.
+  ///
+  /// In fr, this message translates to:
+  /// **'Titre de la série'**
+  String get catalogQuery;
+
+  /// No description provided for @catalogHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les tomes et leurs ISBN viennent de la BnF : plus besoin de les scanner.'**
+  String get catalogHelp;
+
+  /// No description provided for @catalogBnfOff.
+  ///
+  /// In fr, this message translates to:
+  /// **'La BnF est désactivée (Paramètres → Sources).'**
+  String get catalogBnfOff;
+
+  /// No description provided for @catalogNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun tome numéroté trouvé à la BnF pour ce titre.'**
+  String get catalogNone;
+
+  /// No description provided for @catalogEdition.
+  ///
+  /// In fr, this message translates to:
+  /// **'{publisher} ({count} tomes)'**
+  String catalogEdition(String publisher, int count);
+
+  /// No description provided for @catalogUpTo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Possédés jusqu’au tome (vide : tous)'**
+  String get catalogUpTo;
+
+  /// No description provided for @catalogMarkOwned.
+  ///
+  /// In fr, this message translates to:
+  /// **'Marquer possédés'**
+  String get catalogMarkOwned;
+
+  /// No description provided for @catalogSave.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer ({count})'**
+  String catalogSave(int count);
+
+  /// No description provided for @catalogSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'{created, plural, =0{Aucun tome ajouté} =1{1 tome ajouté} other{{created} tomes ajoutés}}, {updated, plural, =0{aucun ISBN complété} =1{1 ISBN complété} other{{updated} ISBN complétés}}'**
+  String catalogSaved(int created, int updated);
+
+  /// No description provided for @catalogComplete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déjà dans la collection'**
+  String get catalogComplete;
+
+  /// No description provided for @catalogIsbnAdded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dans la collection sans ISBN → {isbn}'**
+  String catalogIsbnAdded(String isbn);
+
+  /// No description provided for @catalogOtherIsbns.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} ISBN (réimpressions, éditions)'**
+  String catalogOtherIsbns(int count);
+
+  /// No description provided for @catalogSkip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ignorer'**
+  String get catalogSkip;
+
+  /// No description provided for @addWholeSeries.
+  ///
+  /// In fr, this message translates to:
+  /// **'Série complète (BnF)'**
+  String get addWholeSeries;
+
+  /// No description provided for @completeFromBnf.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compléter depuis la BnF'**
+  String get completeFromBnf;
+
+  /// No description provided for @storeWholeSeries.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter la série complète'**
+  String get storeWholeSeries;
+
+  /// No description provided for @seriesIsbnTile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compléter les ISBN des séries (BnF)'**
+  String get seriesIsbnTile;
+
+  /// No description provided for @seriesIsbnHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les tomes possédés sans ISBN reçoivent celui de la BnF (première impression), sans rien rescanner'**
+  String get seriesIsbnHelp;
+
+  /// No description provided for @seriesIsbnProgress.
+  ///
+  /// In fr, this message translates to:
+  /// **'Série {done}/{total} · {found} ISBN ajoutés'**
+  String seriesIsbnProgress(int done, int total, int found);
+
+  /// No description provided for @seriesIsbnDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'{found} ISBN ajoutés · {ambiguous} séries à faire depuis leur menu (plusieurs éditions)'**
+  String seriesIsbnDone(int found, int ambiguous);
+
+  /// No description provided for @sectionSigning.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dédicace'**
+  String get sectionSigning;
+
+  /// No description provided for @fieldSigned.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dédicacé'**
+  String get fieldSigned;
+
+  /// No description provided for @fieldSignedBy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dédicacé par'**
+  String get fieldSignedBy;
+
+  /// No description provided for @fieldSignedOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date de la dédicace'**
+  String get fieldSignedOn;
+
+  /// No description provided for @fieldSignedPlace.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lieu'**
+  String get fieldSignedPlace;
+
+  /// No description provided for @fieldSignedPlaceHelper.
+  ///
+  /// In fr, this message translates to:
+  /// **'Festival, librairie, salon…'**
+  String get fieldSignedPlaceHelper;
+
+  /// No description provided for @fieldSigningNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Texte de la dédicace (à qui…)'**
+  String get fieldSigningNote;
+
+  /// No description provided for @signedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dédicacé'**
+  String get signedTitle;
+
+  /// No description provided for @itemPhotosTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photos'**
+  String get itemPhotosTitle;
+
+  /// No description provided for @addItemPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une photo'**
+  String get addItemPhoto;
+
+  /// No description provided for @deletePhotoMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette photo sera supprimée.'**
+  String get deletePhotoMessage;
+
+  /// No description provided for @filterSigned.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dédicacés'**
+  String get filterSigned;
+
+  /// No description provided for @statsSigned.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dédicacés'**
+  String get statsSigned;
+
+  /// No description provided for @fullArchiveExport.
+  ///
+  /// In fr, this message translates to:
+  /// **'Archive complète (avec photos)'**
+  String get fullArchiveExport;
+
+  /// No description provided for @fullArchiveExportHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un fichier .zip : la sauvegarde JSON et toutes tes photos (couvertures, dédicaces)'**
+  String get fullArchiveExportHelp;
+
+  /// No description provided for @fullArchiveImport.
+  ///
+  /// In fr, this message translates to:
+  /// **'Restaurer une archive complète'**
+  String get fullArchiveImport;
+
+  /// No description provided for @fullArchiveImportHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fusionne la collection et remet les photos (rien n\'est effacé)'**
+  String get fullArchiveImportHelp;
+
+  /// No description provided for @fullArchiveRestored.
+  ///
+  /// In fr, this message translates to:
+  /// **'{rows} lignes et {photos} photos restaurées'**
+  String fullArchiveRestored(int rows, int photos);
+
+  /// No description provided for @fullArchiveSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Archive enregistrée : {photos} photos'**
+  String fullArchiveSaved(int photos);
+
+  /// No description provided for @signedCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 livre dédicacé} other{{count} livres dédicacés}}'**
+  String signedCount(int count);
+
+  /// No description provided for @sourceMangaUpdatesHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mangas, y compris français (nombre de tomes parus)'**
+  String get sourceMangaUpdatesHelp;
+
+  /// No description provided for @sourceMangaDexHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Couvertures françaises des tomes de manga'**
+  String get sourceMangaDexHelp;
+
+  /// No description provided for @totalFromMangaUpdates.
+  ///
+  /// In fr, this message translates to:
+  /// **'MangaUpdates : « {title} », {total} tomes'**
+  String totalFromMangaUpdates(String title, int total);
+
+  /// No description provided for @releasesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveautés'**
+  String get releasesTitle;
+
+  /// No description provided for @releasesSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveaux tomes de tes séries et auteurs suivis'**
+  String get releasesSubtitle;
+
+  /// No description provided for @releasesHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Séries suivies : les tomes après ton dernier, et auteurs suivis : leurs nouveaux livres. Une nouveauté apparaît dès que la BnF la catalogue (souvent quelques semaines après la sortie) ; la première vérification montre les sorties de l’année et de l’an dernier. Vérifié une fois par jour au démarrage (12 séries à tour de rôle) ; « Vérifier maintenant » passe tout en revue.'**
+  String get releasesHelp;
+
+  /// No description provided for @releasesNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune nouveauté pour l’instant. Suis une série (interrupteur « Série suivie ») ou un auteur (cloche sur sa page) pour être prévenu.'**
+  String get releasesNone;
+
+  /// No description provided for @releasesCheckNow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifier maintenant'**
+  String get releasesCheckNow;
+
+  /// No description provided for @releasesFound.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucune nouveauté} =1{1 nouveauté} other{{count} nouveautés}}'**
+  String releasesFound(int count);
+
+  /// No description provided for @releasesNotificationTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 nouveauté dans tes séries} other{{count} nouveautés dans tes séries}}'**
+  String releasesNotificationTitle(int count);
+
+  /// No description provided for @releasesNotificationBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus → Nouveautés pour les ajouter aux envies'**
+  String get releasesNotificationBody;
+
+  /// No description provided for @notificationChannelReleases.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveaux tomes des séries et auteurs suivis'**
+  String get notificationChannelReleases;
+
+  /// No description provided for @releaseVolume.
+  ///
+  /// In fr, this message translates to:
+  /// **'{title}, tome {volume}'**
+  String releaseVolume(String title, String volume);
+
+  /// No description provided for @releaseNew.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau'**
+  String get releaseNew;
+
+  /// No description provided for @releaseByAuthor.
+  ///
+  /// In fr, this message translates to:
+  /// **'de {author}'**
+  String releaseByAuthor(String author);
+
+  /// No description provided for @releaseIgnore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ignorer'**
+  String get releaseIgnore;
+
+  /// No description provided for @releaseWished.
+  ///
+  /// In fr, this message translates to:
+  /// **'« {title} » ajouté aux envies'**
+  String releaseWished(String title);
+
+  /// No description provided for @releaseAlreadyOwned.
+  ///
+  /// In fr, this message translates to:
+  /// **'« {title} » est déjà dans ta collection'**
+  String releaseAlreadyOwned(String title);
+
+  /// No description provided for @releaseWishFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d’ajouter « {title} » : sa série n’existe plus'**
+  String releaseWishFailed(String title);
+
+  /// No description provided for @releasesEnabled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher les nouveautés'**
+  String get releasesEnabled;
+
+  /// No description provided for @releasesEnabledHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Séries suivies et auteurs suivis, une fois par jour'**
+  String get releasesEnabledHelp;
+
+  /// No description provided for @releasesNotify.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notification des nouveautés'**
+  String get releasesNotify;
+
+  /// No description provided for @followedAuthorsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun auteur suivi} =1{1 auteur suivi} other{{count} auteurs suivis}}'**
+  String followedAuthorsTitle(int count);
+
+  /// No description provided for @followedAuthorsHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivre un auteur : cloche sur sa page (vue par auteur)'**
+  String get followedAuthorsHelp;
+
+  /// No description provided for @followAuthor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivre les nouveautés de cet auteur'**
+  String get followAuthor;
+
+  /// No description provided for @unfollowAuthor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ne plus suivre cet auteur'**
+  String get unfollowAuthor;
+
+  /// No description provided for @emailCodeLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code ou lien reçu par e-mail'**
+  String get emailCodeLabel;
+
+  /// No description provided for @emailCodeHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le code à 6 chiffres, ou le lien de l’e-mail copié (appui long, sans l’ouvrir)'**
+  String get emailCodeHelp;
+
+  /// No description provided for @emailCodeMissing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisis le code de l’e-mail ou colle son lien'**
+  String get emailCodeMissing;
+
+  /// No description provided for @confirmCodeAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer mon adresse'**
+  String get confirmCodeAction;
+
+  /// No description provided for @resendCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Renvoyer le code'**
+  String get resendCode;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe oublié ?'**
+  String get forgotPassword;
+
+  /// No description provided for @resetHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisis l’adresse de ton compte : un e-mail t’y sera envoyé pour choisir un nouveau mot de passe.'**
+  String get resetHelp;
+
+  /// No description provided for @resetCodeSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Si un compte existe pour {email}, un e-mail vient d’y être envoyé : colle son lien (appui long → copier, sans l’ouvrir) ou son code, avec ton nouveau mot de passe.'**
+  String resetCodeSent(String email);
+
+  /// No description provided for @sendResetCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer l’e-mail'**
+  String get sendResetCode;
+
+  /// No description provided for @newPasswordLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau mot de passe'**
+  String get newPasswordLabel;
+
+  /// No description provided for @resetPasswordAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer le mot de passe'**
+  String get resetPasswordAction;
+
+  /// No description provided for @passwordResetDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe changé : tu es connecté'**
+  String get passwordResetDone;
+
+  /// No description provided for @errorInvalidCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code incorrect ou expiré : demande un nouveau code'**
+  String get errorInvalidCode;
+
   /// No description provided for @coverPhoto.
   ///
   /// In fr, this message translates to:
   /// **'Photographier la couverture'**
   String get coverPhoto;
+
+  /// No description provided for @coverRecrop.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recadrer la couverture'**
+  String get coverRecrop;
+
+  /// No description provided for @cropTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recadrer'**
+  String get cropTitle;
+
+  /// No description provided for @cropHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Place les quatre coins sur ceux de la couverture (pince pour zoomer).'**
+  String get cropHelp;
+
+  /// No description provided for @cropRotate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pivoter d’un quart de tour'**
+  String get cropRotate;
+
+  /// No description provided for @cropReset.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réinitialiser le cadre'**
+  String get cropReset;
+
+  /// No description provided for @cropDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valider'**
+  String get cropDone;
+
+  /// No description provided for @cropAspectFree.
+  ///
+  /// In fr, this message translates to:
+  /// **'Libre'**
+  String get cropAspectFree;
+
+  /// No description provided for @cropAspectPocket.
+  ///
+  /// In fr, this message translates to:
+  /// **'Manga / poche'**
+  String get cropAspectPocket;
+
+  /// No description provided for @cropAspectAlbum.
+  ///
+  /// In fr, this message translates to:
+  /// **'Album BD'**
+  String get cropAspectAlbum;
+
+  /// No description provided for @cropAspectComics.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comics'**
+  String get cropAspectComics;
+
+  /// No description provided for @coverOriginals.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photos originales'**
+  String get coverOriginals;
+
+  /// No description provided for @coverOriginalsHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'gardées sur cet appareil pour recadrer à nouveau'**
+  String get coverOriginalsHelp;
+
+  /// No description provided for @coverOriginalsPurged.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photos originales supprimées (les couvertures restent)'**
+  String get coverOriginalsPurged;
 
   /// No description provided for @coverPhotoError.
   ///
@@ -2295,6 +3315,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Exporter ce fichier'**
   String get autoBackupExport;
+
+  /// No description provided for @csvImportFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Import interrompu : {message} Rien n\'a été ajouté.'**
+  String csvImportFailed(String message);
 
   /// No description provided for @autoBackupFailed.
   ///
@@ -2641,7 +3667,7 @@ abstract class AppLocalizations {
   /// No description provided for @storeHapticsHelp.
   ///
   /// In fr, this message translates to:
-  /// **'Mode Magasin : 1 forte = déjà possédé, 2 = en envie, 3 légères = tome manquant d’une série, 1 brève = inconnu'**
+  /// **'Mode Magasin : 1 longue = déjà possédé, 2 = en envie, 3 courtes = tome manquant d’une série, 1 brève = inconnu'**
   String get storeHapticsHelp;
 
   /// No description provided for @voiceSearchTitle.
@@ -2881,7 +3907,7 @@ abstract class AppLocalizations {
   /// No description provided for @missingCoversHelp.
   ///
   /// In fr, this message translates to:
-  /// **'Cherche par ISBN une couverture pour chaque livre qui n’en a pas ou dont la couverture ne se charge pas (sans rien changer d’autre ; tes photos sont gardées)'**
+  /// **'Cherche par ISBN une couverture pour chaque livre qui n’en a pas ou dont la couverture ne se charge pas (sans rien changer d’autre ; tes photos sont gardées). Un livre déjà cherché sans succès n’est retenté qu’après 30 jours.'**
   String get missingCoversHelp;
 
   /// No description provided for @missingCoversProgress.

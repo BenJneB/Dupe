@@ -1,8 +1,8 @@
 import 'dart:async';
 
+import 'package:dupe/app/widgets/form_helpers.dart';
 import 'package:dupe/features/covers/data/cover_cache.dart';
 import 'package:dupe/features/covers/data/cover_prefetch.dart';
-import 'package:dupe/features/covers/data/missing_covers.dart';
 import 'package:dupe/l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,7 +35,6 @@ class OfflineCoversSection extends ConsumerWidget {
         (enabled: true, wifiOnly: true);
     final progress = ref.watch(coverPrefetchProvider);
     final size = ref.watch(coverCacheSizeProvider).value;
-    final fill = ref.watch(missingCoversFillProvider);
 
     Future<void> change(Future<void> Function(PrefetchSettings) write) async {
       await write(ref.read(prefetchSettingsProvider));
@@ -46,13 +45,7 @@ class OfflineCoversSection extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-          child: Text(
-            l10n.offlineCoversSection,
-            style: Theme.of(context).textTheme.titleSmall,
-          ),
-        ),
+        ListSectionHeader(l10n.offlineCoversSection),
         SwitchListTile(
           key: const Key('prefetchSwitch'),
           secondary: const Icon(Icons.download_for_offline_outlined),
@@ -82,7 +75,7 @@ class OfflineCoversSection extends ConsumerWidget {
           title: Text(_status(l10n, progress)),
           subtitle: Text(
             [
-              if (size != null) l10n.offlineCoversSize(_megabytes(size)),
+              if (size != null) l10n.offlineCoversSize(megabytes(size)),
               l10n.offlineCoversRefresh,
             ].join(' · '),
           ),
@@ -96,33 +89,6 @@ class OfflineCoversSection extends ConsumerWidget {
             onPressed: () => _clear(context, ref),
             child: Text(l10n.offlineCoversClear),
           ),
-        ),
-        ListTile(
-          key: const Key('fillMissingCovers'),
-          leading: fill.running
-              ? const SizedBox.square(
-                  dimension: 24,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : const Icon(Icons.image_search_outlined),
-          title: Text(l10n.missingCovers),
-          subtitle: Text(switch (fill) {
-            CoverFillState(running: true) => l10n.missingCoversProgress(
-              fill.done,
-              fill.total,
-              fill.found,
-            ),
-            CoverFillState(finished: true) => l10n.missingCoversDone(
-              fill.found,
-              fill.total,
-            ),
-            _ => l10n.missingCoversHelp,
-          }),
-          onTap: fill.running
-              ? null
-              : () => unawaited(
-                  ref.read(missingCoversFillProvider.notifier).run(),
-                ),
         ),
       ],
     );
@@ -150,8 +116,8 @@ class OfflineCoversSection extends ConsumerWidget {
     ),
     _ => l10n.offlineCoversDone(s.total),
   };
-
-  /// French decimal comma, one decimal ("48,2").
-  static String _megabytes(int bytes) =>
-      (bytes / (1024 * 1024)).toStringAsFixed(1).replaceAll('.', ',');
 }
+
+/// French decimal comma, one decimal ("48,2").
+String megabytes(int bytes) =>
+    (bytes / (1024 * 1024)).toStringAsFixed(1).replaceAll('.', ',');

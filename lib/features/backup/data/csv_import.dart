@@ -7,6 +7,7 @@ import 'package:dupe/features/collection/domain/collection_type.dart';
 import 'package:dupe/features/collection/domain/enums.dart';
 import 'package:dupe/features/collection/domain/item.dart';
 import 'package:dupe/features/collection/domain/series.dart';
+import 'package:dupe/features/collection/domain/volume_number.dart';
 
 typedef ImportDefaults = ({CollectionType type, Ownership ownership});
 
@@ -23,8 +24,15 @@ class ImportReport {
 
 /// Imports CSV [rows] (header excluded) with the column [mapping]. Series
 /// are found by type + title, or created. Existing items are skipped, so an
-/// import can be run again safely.
+/// import can be run again safely. All or nothing: one transaction.
 Future<ImportReport> importCsvRows(
+  CollectionRepository repo,
+  List<List<String>> rows,
+  Map<ImportField, int?> mapping,
+  ImportDefaults defaults,
+) => repo.inTransaction(() => _importRows(repo, rows, mapping, defaults));
+
+Future<ImportReport> _importRows(
   CollectionRepository repo,
   List<List<String>> rows,
   Map<ImportField, int?> mapping,
@@ -32,7 +40,11 @@ Future<ImportReport> importCsvRows(
 ) async {
   final report = ImportReport();
   final seriesCache = <String, Series>{};
+  // Items present before the import, read once per series / title: lines
+  // of this file are never duplicates of each other (two copies of a volume
+  // without ISBN are two lines), but a second import finds them all.
   final volumesCache = <String, List<Item>>{};
+  final standaloneCache = <String, bool>{};
 
   for (final (index, row) in rows.indexed) {
     if (Csv.isBlank(row)) continue;
@@ -78,6 +90,7 @@ Future<ImportReport> importCsvRows(
     if (await _isDuplicate(
       repo,
       volumesCache,
+      standaloneCache,
       type,
       series,
       title,
@@ -92,6 +105,7 @@ Future<ImportReport> importCsvRows(
         .newItem(type, series: series, volumeNumber: volume)
         .copyWith(
           title: title,
+          volumeTitle: get(ImportField.volumeTitle),
           authors: authors,
           publisher: publisher,
           isbn13: isbn,
@@ -104,10 +118,14 @@ Future<ImportReport> importCsvRows(
           coverPrice: ImportValues.price(get(ImportField.coverPrice)),
           location: get(ImportField.location),
           notes: get(ImportField.notes),
+          isSigned: ImportValues.flag(get(ImportField.signed)),
+          signedBy: get(ImportField.signedBy),
+          signedOn: ImportValues.date(get(ImportField.signedOn)),
+          signedPlace: get(ImportField.signedPlace),
+          signingNote: get(ImportField.signingNote),
           source: 'csv',
         );
     await repo.saveItem(item);
-    if (series != null) volumesCache[series.id]?.add(item);
     report.created++;
   }
   return report;
@@ -116,6 +134,7 @@ Future<ImportReport> importCsvRows(
 Future<bool> _isDuplicate(
   CollectionRepository repo,
   Map<String, List<Item>> volumesCache,
+  Map<String, bool> standaloneCache,
   CollectionType type,
   Series? series,
   String title,
@@ -124,7 +143,9 @@ Future<bool> _isDuplicate(
 ) async {
   if (isbn != null && await repo.findItemByIsbn(isbn) != null) return true;
   if (series == null) {
-    return isbn == null && await repo.findStandaloneItem(type, title) != null;
+    return isbn == null &&
+        (standaloneCache['${type.dbValue}|$title'] ??=
+            await repo.findStandaloneItem(type, title) != null);
   }
   final items = volumesCache[series.id] ??= await repo.listSeriesItems(
     series.id,
@@ -135,7 +156,7 @@ Future<bool> _isDuplicate(
     (i) =>
         (volume == null
             ? i.volumeNumber == null && i.title == title
-            : i.volumeNumber?.trim() == volume) &&
+            : VolumeNumber.key(i.volumeNumber) == VolumeNumber.key(volume)) &&
         (isbn == null || i.isbn13 == null || i.isbn13 == isbn),
   );
 }

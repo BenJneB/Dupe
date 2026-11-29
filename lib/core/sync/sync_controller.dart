@@ -4,6 +4,7 @@ import 'package:drift/drift.dart' show TableUpdateQuery;
 import 'package:dupe/core/database/database_provider.dart';
 import 'package:dupe/core/logging/app_log.dart';
 import 'package:dupe/core/sync/clock_check.dart';
+import 'package:dupe/core/sync/sync_codec.dart';
 import 'package:dupe/core/sync/sync_providers.dart';
 import 'package:dupe/core/sync/sync_remote.dart';
 import 'package:dupe/features/covers/data/cover_providers.dart';
@@ -66,6 +67,7 @@ class SyncController extends _$SyncController {
   Timer? _periodic;
   Timer? _debounce;
   AppLifecycleListener? _lifecycle;
+  StreamSubscription<Object?>? _localChanges;
   Future<void>? _running;
   DateTime? _clockCheckedAt;
   ({SyncPhase? phase, String? text}) _lastFailure = (phase: null, text: null);
@@ -93,7 +95,9 @@ class SyncController extends _$SyncController {
       state = const SyncState(SyncPhase.signedOut);
       return;
     }
-    if (state.phase == SyncPhase.signedOut) {
+    // Triggers off: signed out until now (not the phase, which a sync
+    // finishing after a sign-out could have overwritten).
+    if (_lifecycle == null) {
       state = SyncState(SyncPhase.idle, email: auth.email);
       _startTriggers();
       unawaited(syncNow());
@@ -113,20 +117,12 @@ class SyncController extends _$SyncController {
       },
     );
     final db = ref.read(appDatabaseProvider);
-    _subscriptions.add(
-      db
-          .tableUpdates(
-            TableUpdateQuery.onAllTables([
-              db.seriesTable,
-              db.itemsTable,
-              db.loansTable,
-            ]),
-          )
-          .listen((_) {
-            _debounce?.cancel();
-            _debounce = Timer(debounce, () => unawaited(_syncIfPending()));
-          }),
-    );
+    _localChanges = db
+        .tableUpdates(TableUpdateQuery.onAllTables(SyncCodec(db).tables))
+        .listen((_) {
+          _debounce?.cancel();
+          _debounce = Timer(debounce, () => unawaited(_syncIfPending()));
+        });
   }
 
   void _stopTriggers() {
@@ -135,6 +131,8 @@ class SyncController extends _$SyncController {
     _debounce?.cancel();
     _lifecycle?.dispose();
     _lifecycle = null;
+    unawaited(_localChanges?.cancel());
+    _localChanges = null;
   }
 
   Future<void> _syncIfPending() async {
@@ -150,6 +148,9 @@ class SyncController extends _$SyncController {
     final userId = ref.read(syncAuthProvider).userId;
     final engine = ref.read(syncEngineProvider);
     if (userId == null || engine == null) return;
+    // Signed out (or another account) meanwhile: the state is no longer
+    // this sync's to set.
+    bool ended() => ref.read(syncAuthProvider).userId != userId;
     state = state.to(SyncPhase.syncing);
     try {
       await engine.adoptUser(userId);
@@ -163,8 +164,10 @@ class SyncController extends _$SyncController {
           ref.read(coverPhotosProvider),
           store,
           ref.read(appSettingsStoreProvider),
+          userId: userId,
         );
       }
+      if (ended()) return;
       state = state.to(SyncPhase.idle, lastSync: ref.read(clockProvider)());
       await _checkClock();
     } on Object catch (e, stack) {
@@ -180,7 +183,7 @@ class SyncController extends _$SyncController {
         }
       }
       _lastFailure = (phase: phase, text: '$e');
-      state = state.to(phase, error: e);
+      if (!ended()) state = state.to(phase, error: e);
       return;
     }
     _lastFailure = (phase: null, text: null);
@@ -204,7 +207,13 @@ class SyncController extends _$SyncController {
 
   Future<void> signOut() async {
     await _running;
-    await ref.read(syncAuthProvider).signOut();
-    await ref.read(syncEngineProvider)?.reset();
+    try {
+      await ref.read(syncAuthProvider).signOut();
+    } on Object catch (e) {
+      // Offline: the local session is gone, only the server call failed.
+      appLog.warning('sync', e);
+    } finally {
+      await ref.read(syncEngineProvider)?.reset();
+    }
   }
 }

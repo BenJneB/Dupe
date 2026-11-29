@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:dupe/app/router.dart';
+import 'package:dupe/app/widgets/form_helpers.dart';
 import 'package:dupe/features/backup/presentation/backup_actions.dart';
 import 'package:dupe/features/collection/domain/collection_type.dart';
 import 'package:dupe/features/collection/presentation/labels.dart';
@@ -36,17 +37,11 @@ class BackupSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final actions = BackupActions(context, ref);
+    final actions = BackupActions(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-          child: Text(
-            l10n.backupSection,
-            style: Theme.of(context).textTheme.titleSmall,
-          ),
-        ),
+        ListSectionHeader(l10n.backupSection),
         ListTile(
           key: const Key('exportJson'),
           leading: const Icon(Icons.save_alt),
@@ -60,6 +55,20 @@ class BackupSection extends ConsumerWidget {
           title: Text(l10n.restoreJson),
           subtitle: Text(l10n.restoreJsonHelp),
           onTap: () => unawaited(actions.restoreJson()),
+        ),
+        ListTile(
+          key: const Key('exportArchive'),
+          leading: const Icon(Icons.folder_zip_outlined),
+          title: Text(l10n.fullArchiveExport),
+          subtitle: Text(l10n.fullArchiveExportHelp),
+          onTap: () => unawaited(actions.exportArchive()),
+        ),
+        ListTile(
+          key: const Key('restoreArchive'),
+          leading: const Icon(Icons.unarchive_outlined),
+          title: Text(l10n.fullArchiveImport),
+          subtitle: Text(l10n.fullArchiveImportHelp),
+          onTap: () => unawaited(actions.restoreArchive()),
         ),
         ListTile(
           key: const Key('autoBackups'),

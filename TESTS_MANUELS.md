@@ -1,17 +1,17 @@
 # Dupe — Tests manuels
 
-> Document autonome, à jour au **2026-11-15**. Dupe est une appli Flutter personnelle de catalogue de
+> Document autonome, à jour au **2026-11-22**. Dupe est une appli Flutter personnelle de catalogue de
 > collection (mangas, BD, comics, livres) pour Android, Linux et Windows, avec synchro Supabase optionnelle.
-> Contexte : `PLAN_V2.md` (phases 9-13) et `PLAN_V3.md`. Une petite partie de ces tests est faite **maintenant**
-> (phase 14, vérifications de base) ; tout le reste l'est à la fin (**phase 21, recette finale**), sur la version
-> finale. Les phases 15 à 20 ajoutent leurs tests ici et marquent « automatisé (phase N) » ceux que leurs tests
-> automatiques couvrent désormais.
+> Contexte : `PLAN_V3.md` (recette v3, phase 21) et `PLAN_V4.md` (sections 16 à 26). Chaque phase ajoute ses tests
+> ici et marque « automatisé (phase N) » ceux que ses tests automatiques couvrent désormais.
 
-Ce fichier liste ce que les **236 tests automatiques (et 4 parcours d'intégration) ne couvrent pas** : matériel (caméra, vibrations,
+Ce fichier liste ce que les **394 tests automatiques (et 4 parcours d'intégration) ne couvrent pas** : matériel (caméra, vibrations,
 notifications, raccourci), services réels (Supabase, API GitHub, sources de métadonnées), plateformes non
 compilées ici (Windows) et workflows GitHub (jamais exécutés).
 
-**Statut au 2026-11-14 : phase 14 close (`Y-01`, `P-01`, `P-04` faits ; le reste reporté en phase 21).**
+**Statut au 2026-11-20 : recette v3 en grande partie faite (phase 21) ; ses tests reportés et ceux de la v4
+(sections 16 à 26, dont le mode rafale `R-*`) attendent la recette de la v4, plus tard (décision de l'utilisateur).
+Migrations Supabase de la v4 appliquées.**
 
 ## Comment tester et rapporter
 - Lancer : `flutter run -d <id> --dart-define-from-file=env.json` (`flutter devices` pour l'id), ou installer
@@ -63,7 +63,7 @@ Tous les tests non faits en phase 14 et non marqués « automatisé ». Le but :
 7f. **Widget et dictée** (phase 19, téléphone) : `G-01` à `G-04`, `V-01` à `V-04`.
 7g. **Couvertures, stats, envies** (phase 20) : `O-01` à `O-04` (`O-02` en mode avion), `T-01`, `T-02`,
    `E-01` à `E-03`.
-7h. **Retours de recette Android** (2026-11-15, téléphone + vraie collection) : `Q-01` à `Q-09`.
+7h. **Retours de recette Android** (2026-11-15, téléphone + vraie collection) : `Q-01` à `Q-11`.
 8. **Le lendemain / plus tard** : `N-01` à `N-04` ; `M-12` chronométré en magasin ; `Y-06` (observation sur
    plusieurs semaines) ; `J-06` (facultatif, met le projet en pause).
 
@@ -84,9 +84,10 @@ Tous les tests non faits en phase 14 et non marqués « automatisé ». Le but :
       — OK 2026-11-14 (Linux) : compte créé, lien confirmé, connexion réussie.
 - [x] **P-05** (phase 16) Migration `20261115090000_keep_alive.sql` appliquée (fonction `keep_alive()`).
       — OK 2026-11-15 : migration appliquée dans le SQL Editor du projet.
-- [ ] **P-06** (phase 16) `.github/dependabot.yml` présent sur la branche par défaut (Dependabot ne lit sa
+- [x] **P-06** (phase 16) `.github/dependabot.yml` présent sur la branche par défaut (Dependabot ne lit sa
       configuration que là). Branche par défaut = `dev` depuis le 2026-11-15, qui contient le fichier : **probablement
       levé** ; à confirmer dans Insights → Dependency graph → Dependabot (dernière vérification sans erreur).
+      — OK 2026-11-18
 - [x] **P-07** (phase 17) Docker utilisable sans sudo, Supabase CLI 2.122.1 et `psql` installés ;
       `tool/supabase_tests.sh` passe (README « Tests de synchro contre un Supabase local »).
       — OK 2026-11-14 (Linux) : accès Docker donné, CLI via `npx` (sans installation), 8 tests verts.
@@ -113,10 +114,12 @@ Tous les tests non faits en phase 14 et non marqués « automatisé ». Le but :
       — OK 2026-11-15 (téléphone, v0.1.0).
 - [ ] **M-08** Code UPC de comic US → message d'aide.
       — REPORTÉ (2026-11-15, choix de l'utilisateur).
-- [ ] **M-09** (phase 13) Vibrations : 1 forte (vert), 2 moyennes (jaune), 3 légères (bleu), 1 brève (gris),
-      au verdict final et une seule fois par scan. Si rien ne vibre : vérifier le retour haptique système.
+- [ ] **M-09** (phase 13) Vibrations : 1 longue et forte (vert), 2 moyennes (jaune), 3 courtes (bleu), 1 brève (gris),
+      au verdict final et une seule fois par scan. Si rien ne vibre : vérifier les vibrations dans les réglages du téléphone.
       — À REFAIRE 2026-11-15 : aucune vibration ; retour haptique système (vibration au toucher) et mode
       silencieux à vérifier sur le téléphone.
+      — ÉCHEC 2026-11-18 : vibrations reçues, mais vert indiscernable des autres (les constantes haptiques
+        Android donnent toutes un petit clic). Corrigé : vraies vibrations à durées explicites ; à refaire.
 - [ ] **M-10** (phase 13) Paramètres → Scan → couper « Vibrer selon le résultat » : plus de vibration.
       — REPORTÉ avec `M-09` (2026-11-15).
 - [x] **M-11** (phase 13) Lampe torche : le bouton allume / éteint ; absent si le téléphone n'a pas de flash.
@@ -133,6 +136,9 @@ Tous les tests non faits en phase 14 et non marqués « automatisé ». Le but :
       Corrigé : caméra arrêtée quand l'appli passe en arrière-plan, relancée au retour (`camera_scanner_view.dart`) ;
       à revérifier (plugin caméra non testable automatiquement).
       — OK 2026-11-15 (nouveau build) : lampe éteinte en arrière-plan ; elle ne se rallume pas au retour (accepté).
+- [ ] **M-15** (phase 21, revue de code) Rafale : un livre devant la caméra, ouvrir la revue, retirer son entrée
+      d'un glissement : elle ne revient pas dans la file tant que la revue est ouverte ; au retour sur le scan, la
+      caméra repart. Même chose dans « Compléter par scan » avec une question affichée (caméra arrêtée dessous).
 
 ## 2. Scan — mode Rafale (téléphone)
 - [ ] **R-01** Plusieurs scans d'affilée : la file se remplit et se traite.
@@ -140,27 +146,45 @@ Tous les tests non faits en phase 14 et non marqués « automatisé ». Le but :
 - [ ] **R-02** Fermer l'appli en cours de file, rouvrir : la file reprend.
       — REPORTÉ après la v4 (décision de l'utilisateur, 2026-11-15).
 - [ ] **R-03** Revue : correction d'une fiche, puis import en lot ; séries créées correctement.
-      — REPORTÉ après la v4 (décision de l'utilisateur, 2026-11-15).
+      — REPORTÉ après la v4 (décision de l'utilisateur, 2026-11-15). Retour du 2026-11-16 (Everdark : certains tomes
+      importés hors de la série) : un tome sans série ni numéro dont une source a échoué est désormais « en échec »
+      (à réessayer) au lieu d'être importé — automatisé (phase 29).
 - [ ] **R-04** (phase 13) 1 vibration légère par ajout ; 1 brève et « déjà dans la file » pour un doublon.
       — REPORTÉ après la v4 (décision de l'utilisateur, 2026-11-15).
 
 ## 3. Prêts et notifications
 - [ ] **N-01** Prêter un tome avec retour aujourd'hui ou demain → notification vers 10 h (inexacte, peut tarder).
+      — À REFAIRE 2026-11-16 : pas de notification (prêt créé le 15 en v0.1.0, retour le 16 ; appli réinstallée
+      plusieurs fois entre-temps). Pistes : autorisation de notifier refusée, restrictions de batterie / démarrage
+      automatique du fabricant, alarme inexacte retardée. Refaire sans réinstaller l'appli avant l'échéance.
+      — Cause trouvée 2026-11-16 : notifications de Dupe **désactivées** (autorisation perdue avec une
+      désinstallation). Corrigé : message au prêt si le rappel ne peut pas s'afficher ; rappels des prêts en cours
+      reprogrammés au démarrage (réinstallation, prêt créé sur un autre appareil), ceux des prêts rendus annulés.
+      À refaire avec les notifications autorisées.
 - [ ] **N-02** Marquer rendu avant la date → pas de notification.
 - [ ] **N-03** Redémarrer le téléphone avant la date → la notification vient quand même.
 - [ ] **N-04** PC (Linux/Windows) : notification « prêts en retard » au démarrage, une fois par jour.
+- [ ] **N-06** (2026-11-22) Prêts → icône « Vider l’historique » (visible seulement s'il y a des prêts rendus) →
+      confirmation → l'historique est vide, les prêts en cours restent ; sur l'autre appareil après synchro aussi.
+      Automatisé : confirmation, prêts en cours gardés, suppression logique à synchroniser.
+- [ ] **N-05** Android (2026-11-21) : l'icône d'une notification (prêt, nouveautés) dans la barre d'état et la liste
+      est la silhouette de Dupe (deux livres et la pastille cochée), plus un carré noir ou blanc. APK **release** aussi
+      (`res/raw/keep.xml` garde l'icône malgré la réduction des ressources).
 
 ## 4. Photos, export, fichiers
 - [x] **F-01** Photo de couverture depuis la fiche : visible dans la grille ; sur l'autre appareil après synchro.
       — OK 2026-11-15 (téléphone + PC, v0.1.0).
 - [x] **F-02** Export JSON et CSV → feuille de partage Android (Drive, Fichiers, email).
       — OK 2026-11-15 (téléphone + PC, v0.1.0).
-- [ ] **F-03** Le CSV s'ouvre correctement (accents) dans un tableur.
+- [x] **F-03** Le CSV s'ouvre correctement (accents) dans un tableur.
       — REPORTÉ (2026-11-15, choix de l'utilisateur).
-- [ ] **F-04** Import CSV depuis le téléphone (sélection de fichier).
+      — OK 2026-11-18
+- [x] **F-04** Import CSV depuis le téléphone (sélection de fichier).
       — REPORTÉ (2026-11-15, choix de l'utilisateur).
-- [ ] **F-05** PC : export/import via les fenêtres « Enregistrer sous » / « Ouvrir ».
+      — OK 2026-11-18
+- [x] **F-05** PC : export/import via les fenêtres « Enregistrer sous » / « Ouvrir ».
       — REPORTÉ (2026-11-15, choix de l'utilisateur).
+      — OK 2026-11-18
 
 ## 5. Compte et synchro Supabase (téléphone + PC)
 Couvert contre un Supabase **local** par les tests `supabase` (phase 17, verts le 2026-11-14) : `S-04` à `S-08`
@@ -169,30 +193,39 @@ appareils (reportés de la phase 14).
 - [x] **S-01** *(reporté de la phase 14)* Connexion email + mot de passe sur chaque appareil ; mauvais mot de passe → « Email ou mot de
       passe incorrect ».
       — OK 2026-11-15 (téléphone, PC, et instance Linux vide : mauvais mot de passe refusé).
-- [ ] **S-02** Créer un compte avec un autre email (si Supabase peut lui écrire) : lien de confirmation ouvert
+- [x] **S-02** Créer un compte avec un autre email (si Supabase peut lui écrire) : lien de confirmation ouvert
       dans le navigateur, puis connexion OK ; avant confirmation → « pas encore confirmé ».
+      — OK 2026-11-18
 - [ ] **S-03** Le gestionnaire de mots de passe propose d'enregistrer le mot de passe.
+      — ÉCART ACCEPTÉ 2026-11-18 : compte créé sur Linux, où Flutter n'a pas de remplissage automatique (aucun
+        gestionnaire de mots de passe possible). Reste à voir sur Android : se déconnecter puis se reconnecter →
+        Google propose d'enregistrer le mot de passe.
 - [x] **S-04** *(reporté de la phase 14)* Ajout sur le téléphone → visible sur le PC (≤ 30 s ou bouton synchro), et inversement.
       — OK 2026-11-15 (téléphone ↔ PC, dans les deux sens).
 - [x] **S-05** *(reporté de la phase 14)* **(critique, phase 9)** Après la mise à jour, la synchro reçoit toujours les changements de
       l'autre appareil : le filtre du pull a changé et n'a été testé que contre un faux serveur.
       — OK 2026-11-15 (téléphone ↔ PC avec la version de la recette).
-- [ ] **S-06** Même tome modifié des deux côtés hors ligne → la modification la plus récente gagne.
+- [x] **S-06** Même tome modifié des deux côtés hors ligne → la modification la plus récente gagne.
       — REPORTÉ (2026-11-15, choix de l'utilisateur).
-- [ ] **S-07** Modifier sur les deux appareils et synchroniser en même temps (bouton) : identiques à la fin.
+      — OK 2026-11-18
+- [x] **S-07** Modifier sur les deux appareils et synchroniser en même temps (bouton) : identiques à la fin.
       — REPORTÉ (2026-11-15, choix de l'utilisateur).
-- [ ] **S-08** Suppression propagée.
+      — OK 2026-11-18
+- [x] **S-08** Suppression propagée.
       — REPORTÉ (2026-11-15, choix de l'utilisateur).
+      — OK 2026-11-18
 - [x] **S-09** Icône d'état de synchro cohérente (en cours, hors ligne, à jour, erreur).
       — OK 2026-11-15 (v0.1.0) : en cours, hors ligne, à jour cohérents (« erreur » non provoquée, voir `J-06`).
-- [ ] **S-10** (phase 10) Changer le mot de passe sur un appareil : l'autre reste connecté et synchronise ;
+- [x] **S-10** (phase 10) Changer le mot de passe sur un appareil : l'autre reste connecté et synchronise ;
       une nouvelle connexion n'accepte que le nouveau mot de passe.
       — REPORTÉ (2026-11-15, choix de l'utilisateur) : à faire plus tard dans la recette.
+      — OK 2026-11-18
 - [x] **S-11** (phase 10) Inscription avec un mot de passe trop court → « Mot de passe refusé : trop court ou
       trop simple » ; deux mots de passe différents → message, rien n'est envoyé.
       — OK 2026-11-15 (instance Linux de test) : mot de passe trop court refusé ; mots de passe différents signalés.
-- [ ] **S-13** (phase 17) Avancer l'heure d'un appareil de 10 minutes (réglage manuel), synchroniser : le
+- [x] **S-13** (phase 17) Avancer l'heure d'un appareil de 10 minutes (réglage manuel), synchroniser : le
       statut affiche « l'heure de cet appareil semble fausse (écart de 10 min…) » ; une entrée au journal.
+      — OK 2026-11-18
 - [x] **S-12** (phase 10) Se déconnecter puis se reconnecter au même compte : rien n'est dupliqué, la
       collection est identique sur les deux appareils.
       — OK 2026-11-15 (PC) : déconnexion puis reconnexion, aucun doublon constaté ; à revoir si un doublon apparaît.
@@ -211,13 +244,16 @@ appareils (reportés de la phase 14).
       — OK 2026-11-15 (téléphone : feuille de partage ; PC : « Enregistrer sous »).
 - [x] **J-04** Le journal est conservé après redémarrage de l'appli.
       — OK 2026-11-15 (Linux) : vu pendant `J-02`, entrées du 2026-11-14 affichées après redémarrage.
-- [ ] **J-05** Messages en français à l'écran (hors ligne, fichier invalide, mauvais mot de passe).
+- [x] **J-05** Messages en français à l'écran (hors ligne, fichier invalide, mauvais mot de passe).
       — PARTIEL 2026-11-15 : mauvais mot de passe et hors ligne (« sources indisponibles ») en français ; fichier
       invalide à la restauration reporté par l'utilisateur.
-- [ ] **J-06** (phase 12, facultatif) Mettre le projet Supabase en pause depuis son tableau de bord, puis
+      — ÉCART ACCEPTÉ 2026-11-18 : écran en français ; pour une erreur non prévue, l'écran dit « Une erreur est
+        survenue (détails dans À propos → Journal) » et seul le détail technique du journal reste en anglais.
+- [x] **J-06** (phase 12, facultatif) Mettre le projet Supabase en pause depuis son tableau de bord, puis
       synchroniser → « Serveur de synchronisation indisponible… en pause ». Le réactiver ensuite (quelques
       minutes). Si le message est différent, copier le journal : le code d'erreur d'un projet en pause n'a
       jamais été observé.
+      — OK 2026-11-18
 
 ## 7. Filets de sécurité (phase 11)
 - [x] **B-01** Supprimer un ouvrage puis « Annuler » : il revient, aussi sur l'autre appareil après synchro.
@@ -253,7 +289,8 @@ appareils (reportés de la phase 14).
       — REPORTÉ (2026-11-15, pas de PC Windows sous la main).
 - [x] **A-01** *(reporté de la phase 14)* APK signé (clé `keytool` + `android/key.properties`, README) : installation OK.
       — OK 2026-11-15 (téléphone, version 0.0.1 de la Release) : APK arm64 de la Release `v0.0.1-test` installé par-dessus la version locale, données et connexion conservées.
-- [ ] **A-02** Une version plus récente s'installe par-dessus sans perte de données.
+- [x] **A-02** Une version plus récente s'installe par-dessus sans perte de données.
+      — OK 2026-11-16 : v0.1.1 installée par-dessus la v0.1.0 (Releases), données et connexion conservées.
 - [x] **A-03** Icône adaptative correcte sur l'écran d'accueil.
       — OK 2026-11-15 (téléphone).
 
@@ -268,16 +305,20 @@ appareils (reportés de la phase 14).
       signé avec la clé de l'utilisateur (même SHA-256 que les builds locaux), sans email ni clé API dans `libapp.so`.
       Release et tag à supprimer après `A-01`. Notes : « Première version », les anciens commits « Phase N » (non
       conventionnels) sont rangés dans « Autres changements ».
-- [ ] **Y-03** Installé en v1.0.0 alors que v1.0.1 existe : « Version 1.0.1 disponible — Télécharger » au
+- [x] **Y-03** Installé en v1.0.0 alors que v1.0.1 existe : « Version 1.0.1 disponible — Télécharger » au
       démarrage ; le bouton ouvre le bon fichier (APK de l'architecture du téléphone, AppImage, installateur).
-- [ ] **Y-04** Paramètres → Mises à jour → « Rechercher une mise à jour » ; désactiver le signalement.
+      — OK 2026-11-16 : v0.1.0 → « Version 0.1.1 disponible — Télécharger », APK arm64 proposé.
+- [x] **Y-04** Paramètres → Mises à jour → « Rechercher une mise à jour » ; désactiver le signalement.
+      — OK 2026-11-16 (v0.1.1).
 - [x] **Y-05** Workflow `Keep Supabase awake` lancé à la main (*Run workflow*) → vert : l'étape *Call
       keep_alive()* affiche `HTTP 200` et l'étape *Keep this scheduled workflow enabled* réussit.
       — OK 2026-11-15 : *Run workflow* vert : `HTTP 200` et workflow maintenu actif.
 - [ ] **Y-06** Pas d'email d'avertissement de pause de Supabase dans les semaines suivantes (depuis la phase 16,
       la veille appelle une vraie fonction SQL plutôt qu'une requête refusée par la RLS).
-- [ ] **Y-07** À propos : la version affichée est celle du tag de la Release installée.
-- [ ] **Y-08** « Rechercher une mise à jour » sur la dernière version → « Dupe est à jour ».
+- [x] **Y-07** À propos : la version affichée est celle du tag de la Release installée.
+      — OK 2026-11-16 : « 0.1.1+2101 » (2101 = numéro 101 du tag + 2000 ajouté par `--split-per-abi` pour arm64).
+- [x] **Y-08** « Rechercher une mise à jour » sur la dernière version → « Dupe est à jour ».
+      — OK 2026-11-16 (v0.1.1, vu avec `Y-04`).
 - [ ] **Y-09** (phase 16) Sur une branche de test : un fichier `.dart` mal formaté fait échouer l'étape
       *Formatting* de la CI ; un `.g.dart` modifié à la main fait échouer *Generated code is up to date*.
 - [x] **Y-10** (phase 16) Le récapitulatif du job `test` affiche « Couverture des tests » et l'artefact
@@ -292,10 +333,11 @@ appareils (reportés de la phase 14).
       — OK 2026-11-15 : badge filtré `?event=pull_request` → « CI - passing » (dernier run de PR vert).
 - [x] **Y-14** (phase 17) Le job `supabase-tests` de la CI passe sur une pull request.
       — OK 2026-11-15 : `supabase-tests` vert sur la PR `dev` → `main` (run 43746943865), comme les 5 autres jobs.
-- [ ] **Y-16** (recette, obfuscation) Prochaine Release (`v0.1.1`) : elle contient aussi
+- [x] **Y-16** (recette, obfuscation) Prochaine Release (`v0.1.1`) : elle contient aussi
       `dupe-0.1.1-symbols-android.zip`, `…-linux.zip`, `…-windows.zip` ; l'APK et l'AppImage obfusqués démarrent
       et fonctionnent normalement (clés saisies et sources désactivées conservées après la mise à jour) ; le journal
       reste en français et lisible (causes des couvertures : « HTTP 404 », « pas de réseau »).
+      — OK 2026-11-16 : zips de symboles présents ; APK obfusqué fonctionnel, clés et réglages conservés, journal lisible.
 - [ ] **Y-13** (au bout de 60 jours sans push, si l'occasion se présente) `Keep Supabase awake` est toujours
       actif dans l'onglet *Actions* (efficacité non documentée de la réactivation par l'API).
 
@@ -352,19 +394,26 @@ Automatisé (phase 19) : ouverture du scan depuis le widget (au lancement et app
 et non renvoyés s'ils n'ont pas changé, découpage des phrases (« One Piece tome 107 », « tome 3 de Blacksad »,
 nombres en lettres jusqu'à 999 999), ouverture du tome dicté / absence / recherche normale, explication du micro
 une seule fois. Simulés : le plugin du widget et le micro.
-- [ ] **G-01** Ajouter le widget « Dupe » sur l'écran d'accueil : bouton « Scanner » et « N ouvrages » (puis
+- [x] **G-01** Ajouter le widget « Dupe » sur l'écran d'accueil : bouton « Scanner » et « N ouvrages » (puis
       « · N prêts en retard » s'il y en a).
-- [ ] **G-02** « Scanner » depuis l'écran d'accueil ouvre le scan en mode Magasin, appli fermée comme ouverte.
-- [ ] **G-03** Les compteurs suivent un ajout, une suppression, une synchro venant de l'autre appareil (en
+      — OK 2026-11-16 (Xiaomi, Android 14).
+- [x] **G-02** « Scanner » depuis l'écran d'accueil ouvre le scan en mode Magasin, appli fermée comme ouverte.
+      — OK 2026-11-16 (Xiaomi, Android 14).
+- [x] **G-03** Les compteurs suivent un ajout, une suppression, une synchro venant de l'autre appareil (en
       quelques secondes, appli ouverte).
-- [ ] **G-04** Chrono à froid (appli fermée, balayée des applis récentes) : du toucher sur « Scanner » à la
+      — OK 2026-11-16 (Xiaomi, Android 14).
+- [x] **G-04** Chrono à froid (appli fermée, balayée des applis récentes) : du toucher sur « Scanner » à la
       caméra prête, **objectif < 2 s**. Noter la mesure et le modèle de téléphone.
-- [ ] **V-01** Android : micro de la barre de recherche → explication (une seule fois) → autorisation du micro
+      — OK 2026-11-16 (Xiaomi, Android 14) : caméra prête en moins de 2 s (mesure non chiffrée).
+- [x] **V-01** Android : micro de la barre de recherche → explication (une seule fois) → autorisation du micro
       demandée par Android → « J'écoute… ».
-- [ ] **V-02** « One Piece tome 107 » (ou un tome possédé) : la fiche du tome s'ouvre ; un tome absent ouvre la
+      — OK 2026-11-16 (Xiaomi, Android 14).
+- [x] **V-02** « One Piece tome 107 » (ou un tome possédé) : la fiche du tome s'ouvre ; un tome absent ouvre la
       série avec « Tome N de … : absent de ta collection » ; « Dune » lance une recherche normale.
-- [ ] **V-03** Nombres dits en lettres (« Naruto volume douze »), et « Arrêter » / glisser le panneau vers le bas
+      — OK 2026-11-16 (Xiaomi, Android 14).
+- [x] **V-03** Nombres dits en lettres (« Naruto volume douze »), et « Arrêter » / glisser le panneau vers le bas
       arrête l'écoute.
+      — OK 2026-11-16 (Xiaomi, Android 14).
 - [ ] **V-04** Windows : la dictée fonctionne (reconnaissance vocale de Windows) ; Linux : pas de bouton micro.
 
 
@@ -374,25 +423,34 @@ supprimées ignorées, échecs comptés et retentés au passage suivant), Wi-Fi 
 perte de connexion puis reprise, désactivation, section Paramètres (état, taille, « Vider ») ; statistiques de
 lecture sur un jeu calculé à la main ; date de lecture remplie en choisissant « Lu » dans le formulaire ;
 filtres et texte partagés, image PNG produite. Simulés : la connexion (`connectivity_plus`) et le cache disque.
-- [ ] **O-01** Téléphone en Wi-Fi : Paramètres → Couvertures hors ligne passe à « Téléchargement : n / N » puis
+- [x] **O-01** Téléphone en Wi-Fi : Paramètres → Couvertures hors ligne passe à « Téléchargement : n / N » puis
       « N couvertures disponibles hors ligne », avec la place utilisée.
-- [ ] **O-02** **Critère de la phase** : mode avion, appli relancée : la collection (onglets, séries, fiches) et
+      — OK 2026-11-16 (« a l'air ok » : rien d'anormal constaté).
+- [x] **O-02** **Critère de la phase** : mode avion, appli relancée : la collection (onglets, séries, fiches) et
       les envies s'affichent **avec leurs couvertures**. Pareil sur Linux sans réseau, **après un redémarrage
       du PC** (les couvertures ne sont plus dans `/tmp`).
-- [ ] **O-03** Sur données mobiles (Wi-Fi coupé) : « En attente du Wi-Fi », rien n'est téléchargé ; couper le
+      — OK 2026-11-16 (« a l'air ok » : rien d'anormal constaté).
+- [x] **O-03** Sur données mobiles (Wi-Fi coupé) : « En attente du Wi-Fi », rien n'est téléchargé ; couper le
       Wi-Fi pendant un téléchargement l'interrompt ; « Wi-Fi seulement » décoché : le téléchargement reprend.
-- [ ] **O-04** « Vider » : la place retombe à ~0 Mo, les photos prises soi-même restent visibles ; toucher la
+      — OK 2026-11-16 (« a l'air ok » : rien d'anormal constaté).
+- [x] **O-04** « Vider » : la place retombe à ~0 Mo, les photos prises soi-même restent visibles ; toucher la
       ligne d'état relance le téléchargement.
-- [ ] **T-01** Statistiques → « Tomes lus par mois » : marquer un tome « Lu » (puce de la fiche, menu « lus
+      — OK 2026-11-16 (« a l'air ok » : rien d'anormal constaté).
+- [x] **T-01** Statistiques → « Tomes lus par mois » : marquer un tome « Lu » (puce de la fiche, menu « lus
       jusqu'au tome N », ou formulaire) l'ajoute au mois courant ; la vue tableau donne les mêmes chiffres.
-- [ ] **T-02** Pile à lire, plus ancien tome, délai achat → lecture et séries abandonnées correspondent à ce
+      — OK 2026-11-16 (« a l'air ok » : rien d'anormal constaté).
+- [x] **T-02** Pile à lire, plus ancien tome, délai achat → lecture et séries abandonnées correspondent à ce
       qu'on sait de sa collection (les tomes lus avant la v3, sans date, sont seulement signalés).
-- [ ] **E-01** Envies → Partager : filtres par type et priorité, aperçu avec couvertures (vignette grise pour une
+      — OK 2026-11-16 (« a l'air ok » : rien d'anormal constaté).
+- [x] **E-01** Envies → Partager : filtres par type et priorité, aperçu avec couvertures (vignette grise pour une
       couverture introuvable), « Afficher le prix max ».
-- [ ] **E-02** **Critère de la phase** : Android, « Partager l'image » → l'envoyer par message (WhatsApp,
+      — OK 2026-11-16 (« a l'air ok » : rien d'anormal constaté).
+- [x] **E-02** **Critère de la phase** : Android, « Partager l'image » → l'envoyer par message (WhatsApp,
       SMS…) : l'image est nette et lisible sur le téléphone du destinataire ; « Partager le texte » idem.
-- [ ] **E-03** Linux / Windows : « Partager l'image » ouvre « Enregistrer sous » (fichier PNG correct) ;
+      — OK 2026-11-16 (« a l'air ok » : rien d'anormal constaté).
+- [x] **E-03** Linux / Windows : « Partager l'image » ouvre « Enregistrer sous » (fichier PNG correct) ;
       « Partager le texte » copie la liste dans le presse-papiers.
+      — OK 2026-11-16 (« a l'air ok » : rien d'anormal constaté).
 
 ## 15. Retours de recette Android (2026-11-15)
 Automatisé (recette) : tome lu dans le titre (« Free Quest Tome 1 », « T01 »), collection d'éditeur numérotée
@@ -401,25 +459,41 @@ l'onglet, onglet toujours ouvert sur sa liste, couverture d'une série = celle d
 quitter, type du scan choisi et mémorisé, pastille « ? » pour un tome sans numéro, indicateur « lu »,
 proposition d'ajouter les tomes précédents, « Compléter les couvertures manquantes » (adresses cassées
 remplacées, photos gardées), vue et page par auteur. Simulés : les sources et le cache des couvertures.
-- [ ] **Q-01** Android : sur la liste d'un onglet, retour → « Appuie de nouveau sur retour pour quitter » ;
+- [x] **Q-01** Android : sur la liste d'un onglet, retour → « Appuie de nouveau sur retour pour quitter » ;
       un second appui dans les 2 s ferme l'appli, après 2 s il ne fait que réafficher le message.
-- [ ] **Q-02** Scanner en magasin un tome d'une série nouvelle (Free Quest 1, Jumeaux Fowl 3) : le formulaire
+      — OK 2026-11-18
+- [x] **Q-02** Scanner en magasin un tome d'une série nouvelle (Free Quest 1, Jumeaux Fowl 3) : le formulaire
       propose de créer la bonne série (pas « Folio junior ») avec le bon numéro.
-- [ ] **Q-03** Ajouter le tome 9 possédé d'une série qui n'a que le 1 : « Il te manque 7 tomes avant le 9 » →
+      — OK 2026-11-18
+- [x] **Q-03** Ajouter le tome 9 possédé d'une série qui n'a que le 1 : « Il te manque 7 tomes avant le 9 » →
       Ajouter → les tomes 2 à 8 apparaissent en vert.
-- [ ] **Q-04** Paramètres → « Compléter les couvertures manquantes » sur la vraie collection : progression,
+      — OK 2026-11-18
+- [x] **Q-04** Plus → Qualité → « Compléter les couvertures manquantes » (déplacé des Paramètres le 2026-11-16) sur la vraie collection : progression,
       couvertures ajoutées visibles dans les listes ; le journal liste les livres restés sans couverture et les
       sources qui ont répondu ; « Télécharger maintenant » liste les adresses en échec avec leur cause.
-- [ ] **Q-05** Scan ouvert depuis Plus / le journal : choisir « BD » dans le menu de type ; au scan suivant
+      — OK 2026-11-18
+- [x] **Q-05** Scan ouvert depuis Plus / le journal : choisir « BD » dans le menu de type ; au scan suivant
       ouvert hors d'un onglet, « BD » est déjà choisi.
-- [ ] **Q-06** Livres → « Par auteur » sur la vraie collection : un auteur écrit de deux façons selon la source
+      — OK 2026-11-18
+- [x] **Q-06** Livres → « Par auteur » sur la vraie collection : un auteur écrit de deux façons selon la source
       n'apparaît qu'une fois ; sa page liste toutes ses séries et livres ; toucher un nom d'auteur sur une fiche
       ouvre la même page.
-- [ ] **Q-07** Recherche (locale, et en ligne par texte) : l'ISBN apparaît dans le sous-titre des livres.
-- [ ] **Q-08** Séries sans nombre total de tomes : barre **grise** (possédés / plus haut tome), distincte de la barre
+      — OK 2026-11-18
+- [x] **Q-07** Recherche (locale, et en ligne par texte) : l'ISBN apparaît dans le sous-titre des livres.
+      — OK 2026-11-16 : ISBN affiché quand la source en donne un (pas toujours en recherche en ligne : Open
+      Library ou Comic Vine n'en fournissent pas pour tous les résultats).
+- [x] **Q-08** Séries sans nombre total de tomes : barre **grise** (possédés / plus haut tome), distincte de la barre
       normale des séries dont le total est connu ; un appui long sur la barre grise explique « Progression estimée ».
-- [ ] **Q-09** Page d'un auteur → menu ⋮ → « Marquer les livres hors série comme lus » / « Tout marquer comme lu » :
+      — OK 2026-11-16 : barre grise visible ; l'appui long sur la barre fine est difficile mais fonctionne.
+- [x] **Q-09** Page d'un auteur → menu ⋮ → « Marquer les livres hors série comme lus » / « Tout marquer comme lu » :
       confirmation avec le nombre de livres, puis livres marqués « Lu » avec la date du jour.
+      — OK 2026-11-16.
+- [x] **Q-10** Tome créé vide (« Ajouter des tomes », ou « Il te manque … → Ajouter ») puis scanné en mode Magasin :
+      « ISBN mémorisé », et la fiche du tome a maintenant couverture, auteurs, éditeur, prix (ce que tu avais saisi
+      reste inchangé).
+      — OK 2026-11-18
+- [x] **Q-11** Envies : glisser un livre vers la gauche le retire, « Annuler » le remet.
+      — OK 2026-11-18
 
 ## 16. Séries : nombre de tomes et vue liste (v4, phase 23)
 Automatisé (phase 23) : seul un titre identique propose un total ; vérification depuis le menu d'une série et en
@@ -427,10 +501,149 @@ lot (propositions décochables, rien d'enregistré avant « Appliquer ») ; ques
 « Plus tard ») ; vue liste avec titres propres, statut et choix mémorisé. Simulés : AniList et Comic Vine.
 - [ ] **U-01** Manga suivi sans total (ex. One Piece) : ⋮ → « Vérifier le nombre de tomes » → total AniList
       proposé (nombre japonais) → Enregistrer → les tomes manquants apparaissent en gris, la barre devient normale.
-- [ ] **U-02** Paramètres → Sources → « Vérifier le nombre de tomes des séries » sur la vraie collection :
+      — PARTIEL 2026-11-16 : mangas français (Free Quest, Everdark, Oneira) introuvables sur AniList (œuvres non
+      japonaises, comme Dreamland) ; comics : I hate Fairyland trouvé, nombre de l'édition américaine (annoncé) ;
+      BD et livres : pas d'action (pas de source) — l'utilisateur attendait au moins une saisie manuelle.
+      Corrigé : « Nombre total de tomes… » dans le menu de toutes les séries, saisie manuelle si rien n'est trouvé ;
+      à revoir sur Kaamelott (BD) et Free Quest (manga introuvable).
+- [x] **U-02** Plus → Qualité (anciennement Paramètres → Sources) → « Vérifier le nombre de tomes des séries » sur la vraie collection :
       propositions plausibles (titres identiques), décocher une erreur éventuelle, Appliquer.
+      — OK 2026-11-16 : seul I hate Fairyland trouvé (mêmes limites que `U-01`).
 - [ ] **U-03** Scanner le tome 1 d'une nouvelle série : « Combien de tomes compte la série ? » (pré-rempli pour un
       manga ou un comic si la source connaît la série, vide pour une BD) ; « Plus tard » ne change rien.
-- [ ] **U-04** Écran d'une série → icône liste : couvertures, « Tome N », titres propres des tomes (BnF), statut
+- [x] **U-04** Écran d'une série → icône liste : couvertures, « Tome N », titres propres des tomes (BnF), statut
       et « Lu » ; le choix liste/pastilles est conservé après redémarrage.
+      — OK 2026-11-16 pour la vue liste ; souhaits : titres aussi dans la vue pastilles, et un vrai titre de tome
+      (souvent seulement « Tome 1 » : le titre propre n'est connu que si la BnF le donne en titre principal).
+
+## 17. Titres des tomes (v4, phase 24)
+Automatisé (phase 24) : règle de remplissage (titre propre, sous-titre, vide), ajout depuis une source, tome vide
+complété au scan, remplissage en lot par ISBN, CSV, migrations locale (v3) et Supabase (local), affichage.
+- [ ] **I-00** **Avant d'installer cette version** : appliquer `supabase/migrations/20261116120000_volume_title.sql`
+      dans le SQL Editor du projet Supabase (sinon la synchro est refusée).
+- [ ] **I-01** Plus → Qualité → « Compléter les titres des tomes » : progression, puis des titres apparaissent
+      sous les pastilles et dans la vue liste (Kaamelott, Jumeaux Fowl…).
+- [ ] **I-02** Scanner le tome d'une série dont la notice a un titre propre : « Titre du tome » pré-rempli dans le
+      formulaire, affiché sur la fiche et sous la pastille ; modifiable.
+- [ ] **I-03** Synchro : un titre de tome saisi sur le téléphone arrive sur le PC ; l'export CSV a la colonne
+      « Titre du tome ».
+
+## 18. Qualité de la collection et ISBN manquants (v4, phase 22)
+Automatisé (phase 22) : compteurs (sans ISBN, sans couverture, sans numéro, ressemble à un tome, série sans total),
+complétion par scan avec ses contrôles (doublon, titre différent, passer), compteur qui baisse, puce de la fiche,
+point sur les pastilles. Simulées : les sources.
+- [ ] **C-01** Plus → Qualité de la collection : les compteurs correspondent à ce que tu sais de ta collection ;
+      chaque ligne ouvre la liste des livres (ou séries) concernés.
+- [ ] **C-02** **Critère de la phase** : « Compléter par scan » sur le téléphone, scanner **dix** livres à la suite ;
+      le compteur « sans ISBN » baisse de dix, les livres gagnent couverture et infos manquantes.
+- [ ] **C-03** Scanner un livre déjà dans la collection → « Cet ISBN est déjà celui de … » ; un autre livre que celui
+      affiché → demande de confirmation.
+- [ ] **C-04** Fiche d'un livre possédé sans ISBN → « ISBN manquant · scanner ». Par défaut : point sur les
+      pastilles concernées, icône sur les lignes de la vue liste des tomes, et sur les séries, livres et auteurs qui ont
+      des livres sans ISBN (nombre en appui long) ;
+      Qualité → « Signaler les ISBN manquants » décoché → plus aucun indicateur.
+
+## 19. Éditions et couvertures (v4, phase 25)
+Automatisé (phase 25) : correspondance d'une autre édition (titre, auteur, numéro), couverture proposée puis gardée,
+image refusée jamais reproposée (même sous une autre URL), autre image proposée, refus enregistré sur l'ouvrage
+pour la synchro (2026-11-20, schéma v7), « autre édition » d'un livre hors série en magasin et homonyme ignoré. Simulées : les sources.
+- [ ] **X-01** Plus → Qualité → « Compléter les couvertures manquantes » sur la vraie collection, puis
+      Qualité → « Couvertures proposées » : les images proposées sont bien celles des bons livres (autre édition).
+- [ ] **X-02** Garder une proposition → la couverture apparaît dans les listes ; en refuser une → cette image n'est
+      plus proposée pour ce livre (ni sur l'autre appareil après synchro) ; une autre image peut l'être. **Avant
+      d'installer** : appliquer `supabase/migrations/20261120120000_cover_refused.sql`.
+- [ ] **X-03** En magasin, scanner un roman que tu possèdes dans une autre édition (poche / grand format) : bandeau
+      vert « Tu as ce livre dans une autre édition ».
+
+## 20. Photos de couverture : redressement et recadrage (v4, phase 29)
+Automatisé (phase 29) : calcul de la perspective, orientation EXIF, suppression de l'EXIF, dimensions de sortie,
+éditeur (valider, quart de tour), scanner simulé, recadrage d'une photo existante, purge des originaux.
+- [ ] **P-01** Téléphone : fiche d'un livre → appareil photo → le scanner Google s'ouvre, détecte la couverture
+      posée de biais sur une table ; valider → couverture droite, sans bord de table, **en trois appuis au plus**.
+      Essayer aussi en faible lumière et avec une couverture brillante (reflets).
+- [ ] **P-02** Téléphone en mode avion, **première** utilisation du scanner (ou services Google Play absents) : l'appli
+      bascule sur l'appareil photo puis l'éditeur manuel (coins, loupe sous le doigt, quart de tour, ratio) ; aucun
+      blocage. Le traitement ne fige pas l'écran.
+- [ ] **P-03** PC : fiche → bouton photo → choisir une photo prise de biais → éditeur ; placer les coins (zoom à la
+      molette/pince) → Valider → couverture droite. Puis « Recadrer la couverture » (icône recadrage) → l'éditeur
+      rouvre l'original, on peut refaire.
+- [ ] **P-04** La couverture envoyée sur Supabase (téléchargée sur l'autre appareil) ne contient aucune donnée EXIF
+      (`exiftool` ou propriétés du fichier : ni position, ni appareil) ; Paramètres → « Photos originales » → Vider :
+      les couvertures restent affichées.
+
+## 21. Suggestions (v4, phase 30)
+**Avant d'installer** : appliquer `supabase/migrations/20261116180000_recommendation_feedback.sql` (sinon la synchro
+échoue). Automatisé : profil, classement, exclusions, moteur (réponses réelles), écran.
+- [ ] **G-01** Plus → Suggestions sur la vraie collection : au moins 5 des 10 premières paraissent pertinentes,
+      chacune avec une raison compréhensible.
+- [ ] **G-02** « Pas intéressé » sur le téléphone → après synchro, la suggestion n'apparaît plus sur le PC
+      (« Recalculer »). « Ajouter aux envies » → l'ouvrage est dans les envies.
+
+## 22. Série complète depuis la BnF (v4, phase 37)
+Automatisé : numéros BnF, regroupement par éditeur, choix de l'ISBN, plan sans doublon ni écrasement, écrans,
+bouton du mode Magasin. Simulée : la BnF.
+- [ ] **Z-01** Menu d'une série possédée sans ISBN (ex. Everdark) → « Compléter depuis la BnF » → Enregistrer : chaque
+      tome a son ISBN ; un scan en magasin les reconnaît ensuite tout de suite.
+- [ ] **Z-02** Onglet → « + » → « Série complète (BnF) » → une série de 20 tomes, « Possédés jusqu'au tome 12 »,
+      Enregistrer : 12 tomes possédés avec ISBN, en moins de cinq appuis.
+- [ ] **Z-03** Plus → Qualité → « Compléter les ISBN des séries (BnF) » sur la vraie collection : nombre d'ISBN
+      ajoutés plausible ; les séries « à faire depuis leur menu » ont bien plusieurs éditions. En magasin, scanner
+      un tome d'une série inconnue → « Ajouter la série complète » ouvre l'écran pré-rempli.
+
+## 23. Dédicaces (v4, phase 31)
+**Avant d'installer** : appliquer `supabase/migrations/20261117120000_signed_copies.sql` (sinon la synchro des ouvrages
+échoue). Automatisé : migration, champs, photo ajoutée, plein écran, filtre, stylo, statistiques, archive
+(restauration sur base vierge). Simulés : l'appareil photo, le stockage Supabase.
+- [ ] **W-01** Téléphone : modifier un tome → cocher « Dédicacé » (signataire pré-rempli), lieu, date, texte ; sur la
+      fiche, ajouter deux photos (appareil photo) → plein écran, zoom, balayage.
+- [ ] **W-02** Après synchro, sur le PC : la dédicace et les deux photos apparaissent ; stylo sur la pastille et dans
+      la liste ; filtre « Dédicacés » ; tuile « Dédicacés » des statistiques.
+- [ ] **W-03** Paramètres → « Archive complète » sur le téléphone, puis sur une installation propre (ou un autre
+      compte) « Restaurer une archive complète » : collection et photos de dédicace revenues.
+
+## 24. Nouvelles sources : MangaDex et MangaUpdates (v4, phase 32)
+Automatisé : couverture française par tome (réponses réelles), application dans « Compléter les couvertures », nombre
+de tomes MangaUpdates, repli AniList → MangaUpdates.
+- [ ] **SR-01** Plus → Qualité → « Compléter les couvertures manquantes » : les tomes de Dreamland (4 et suivants) et
+      d'Everdark reçoivent leur couverture française.
+- [ ] **SR-02** Menu de la série Dreamland → « Nombre total de tomes… » : MangaUpdates propose 22 tomes (en cours).
+      Paramètres → Sources : MangaDex et MangaUpdates désactivables.
+
+## 25. Alertes de nouveautés (v4, phase 33)
+**Avant d'installer** : appliquer `supabase/migrations/20261117180000_release_alerts.sql`. Automatisé : tomes suivants
+(réponses BnF réelles), relevé d'un auteur, alerte unique et ignorée pour de bon, ajout aux envies. Simulées : BnF,
+notifications.
+- [ ] **AL-01** Plus → Nouveautés → « Vérifier maintenant » sur la vraie collection : les tomes parus après ton dernier
+      tome d'une série suivie apparaissent (pas de déluge pour une série abandonnée : 3 au plus) ; notification
+      « N nouveautés dans tes séries » ; « Ajouter aux envies » range le tome dans sa série. Dès la première
+      vérification (recette 2026-11-20), les tomes et livres d'auteurs suivis parus cette année ou l'an dernier
+      apparaissent ; une réédition (poche, club) d'un livre déjà vu ou possédé n'est pas annoncée.
+      *2026-11-20 : une notification de nouveauté reçue sur le téléphone (le reste est encore à vérifier).*
+- [ ] **AL-02** Cloche sur la page d'un auteur → Paramètres → Nouveautés : « 1 auteur suivi ». Une alerte ignorée sur le
+      téléphone ne revient pas sur le PC après synchro (et pas en double si les deux vérifient).
+- [ ] **AL-03** Tâche de fond (Android, 2026-11-20) : l'appli **fermée** (balayée des applis récentes) depuis plus
+      d'un jour, en Wi-Fi, une nouveauté d'une série suivie donne la notification sans ouvrir l'appli ; l'alerte est
+      dans Plus → Nouveautés à l'ouverture et passe sur le PC après synchro. Couper « Nouveautés » dans Paramètres →
+      plus aucune vérification en fond. Automatisé : la tâche (vérifie, notifie, attend un jour, respecte le Wi-Fi) et
+      sa planification ; simulés : WorkManager, BnF, notifications. Certains téléphones (Xiaomi) bloquent les tâches
+      de fond : autoriser le démarrage automatique de Dupe si rien n'arrive.
+
+## 26. Compte : code par e-mail (v4, phase 34)
+Sans SMTP personnalisé, les e-mails Supabase n'ont qu'un lien : le **copier (appui long) sans l'ouvrir** et le coller
+dans le champ « Code ou lien ». Automatisé : confirmation par code (faux puis bon, renvoi), mot de passe oublié avec
+lien collé. Simulé : Supabase.
+- [ ] **K2-01** Créer un compte avec une nouvelle adresse : coller le lien de l'e-mail de confirmation dans l'appli →
+      connecté, synchro lancée.
+- [ ] **K2-02** Déconnecté : « Mot de passe oublié ? » → e-mail reçu → coller son lien + nouveau mot de passe →
+      connecté ; l'ancien mot de passe ne marche plus sur l'autre appareil.
+
+## 27. Que lire maintenant ? et Série complète ! (2026-11-21, avant la 1.0)
+Automatisé : choix d'un tome par série (le premier non lu, pas une série en cours de lecture, exemplaire lu compté),
+tirage pondéré, « Un autre », « Je le commence », pile vide ; série complète annoncée après un ajout ici, pas après une
+synchro ni un ajout en masse (plus de 5 séries). Simulé : rien (base en mémoire).
+- [ ] **Q-01** Plus → « Que lire maintenant ? » sur la vraie collection : la proposition est un livre possédé non
+      commencé, le tome suivant d'une série déjà commencée le dit ; « Un autre » change de livre ; « Je le commence »
+      le passe « En cours » ; « Voir la fiche » ouvre sa fiche.
+- [ ] **Q-02** Ajouter (scan, appui long sur une pastille, formulaire) le dernier tome manquant d'une série dont le
+      nombre de tomes est connu → « Série complète : … ! 🎉 ». L'autre appareil, après synchro, n'affiche rien.
 

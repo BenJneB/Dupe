@@ -2,6 +2,7 @@ import 'package:dupe/app/router.dart';
 import 'package:dupe/core/database/app_database.dart';
 import 'package:dupe/core/database/database_provider.dart';
 import 'package:dupe/core/database/local_stores.dart';
+import 'package:dupe/features/collection/data/collection_repository.dart';
 import 'package:dupe/features/collection/domain/collection_type.dart';
 import 'package:dupe/features/collection/domain/item.dart';
 import 'package:dupe/features/loans/data/loan_actions.dart';
@@ -100,6 +101,50 @@ void main() {
     expect(find.textContaining('Prêté à Bob · Rendu le'), findsOneWidget);
   });
 
+  testWidgets('history emptied after confirmation, current loans kept', (
+    tester,
+  ) async {
+    var id = 0;
+    final db = await pumpApp(
+      tester,
+      seed: (db) async {
+        await seedDune(db);
+        final loans = LoansRepository(
+          db,
+          now: () => DateTime(2026, 10),
+          newId: () => 'loan-${++id}',
+        );
+        await loans.markReturned(await loans.lend(dune.id, borrower: 'Bob'));
+        await loans.lend(dune.id, borrower: 'Eve');
+      },
+    );
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(Scaffold).first),
+    );
+    container.read(appRouterProvider).go(AppRoutes.loans);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('clearLoanHistory')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Le prêt rendu sera supprimé'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('confirmClearLoanHistory')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Historique des prêts vidé'), findsOneWidget);
+    expect(find.text('En cours (1)'), findsOneWidget);
+    expect(find.byKey(const Key('clearLoanHistory')), findsNothing);
+    await tester.tap(find.text('Historique'));
+    await tester.pumpAndSettle();
+    expect(find.text('Aucun prêt rendu'), findsOneWidget);
+    // Soft-deleted, to be synced to the other devices.
+    final bob = await tester.runAsync(
+      () => (db.select(
+        db.loansTable,
+      )..where((t) => t.borrowerName.equals('Bob'))).getSingle(),
+    );
+    expect((bob!.deletedAt != null, bob.syncPending), (true, true));
+  });
+
   test('desktop: overdue loans are notified once a day at start-up', () async {
     final db = AppDatabase.memory();
     addTearDown(db.close);
@@ -154,6 +199,112 @@ void main() {
     );
     expect(reminders.scheduled, {loan.id});
     await actions.markReturned(loan);
+    expect(reminders.scheduled, isEmpty);
+  });
+
+  test(
+    'start-up: reminders scheduled again, returned loans cancelled',
+    () async {
+      // Recette N-01: after a reinstall (or for loans of another device), no
+      // reminder was scheduled any more.
+      final db = AppDatabase.memory();
+      addTearDown(db.close);
+      final reminders = FakeLoanReminders(canSchedule: true);
+      final container = ProviderContainer(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          loanRemindersProvider.overrideWithValue(reminders),
+        ],
+      );
+      addTearDown(container.dispose);
+      await seedDune(db);
+      final repo = container.read(loansRepositoryProvider);
+      final soon = DateTime.now().add(const Duration(days: 3));
+      final active = await repo.lend(dune.id, borrower: 'Bob', dueAt: soon);
+      final returned = await repo.lend(dune.id, borrower: 'Eve', dueAt: soon);
+      await repo.markReturned(returned);
+      await repo.lend(dune.id, borrower: 'Zoé'); // No due date.
+      reminders.scheduled.add(returned.id); // Left over from before.
+
+      await container.read(loanActionsProvider).syncReminders();
+
+      expect(reminders.scheduled, {active.id});
+    },
+  );
+
+  test('a reminder will not show when notifications are off', () async {
+    final db = AppDatabase.memory();
+    addTearDown(db.close);
+    LoanActions actions(FakeLoanReminders reminders) => ProviderContainer(
+      overrides: [
+        appDatabaseProvider.overrideWithValue(db),
+        loanRemindersProvider.overrideWithValue(reminders),
+      ],
+    ).read(loanActionsProvider);
+    final due = DateTime.now().add(const Duration(days: 1));
+
+    final off = actions(FakeLoanReminders(canSchedule: true, allowed: false));
+    expect(await off.reminderWillShow(due), isFalse);
+    expect(await off.reminderWillShow(null), isTrue);
+    expect(
+      await actions(FakeLoanReminders(canSchedule: true)).reminderWillShow(due),
+      isTrue,
+    );
+    // Desktop: no scheduled reminders, nothing to warn about.
+    expect(
+      await actions(FakeLoanReminders(allowed: false)).reminderWillShow(due),
+      isTrue,
+    );
+  });
+
+  test('Android: a loan already overdue is notified at start-up', () async {
+    // A loan synced from a computer, or due today after the reminder time:
+    // no reminder can be scheduled any more.
+    final db = AppDatabase.memory();
+    addTearDown(db.close);
+    final reminders = FakeLoanReminders(canSchedule: true);
+    final container = ProviderContainer(
+      overrides: [
+        appDatabaseProvider.overrideWithValue(db),
+        clockProvider.overrideWithValue(() => DateTime(2026, 11, 14, 9)),
+        loanRemindersProvider.overrideWithValue(reminders),
+      ],
+    );
+    addTearDown(container.dispose);
+    await seedDune(db);
+    await container
+        .read(loansRepositoryProvider)
+        .lend(dune.id, borrower: 'Bob', dueAt: DateTime(2026, 11, 10));
+
+    await container.read(loanActionsProvider).notifyOverdueOnStartup();
+
+    expect(reminders.overdueShown.single.single.loan.borrowerName, 'Bob');
+  });
+
+  test('start-up: the reminder of a deleted volume is cancelled', () async {
+    final db = AppDatabase.memory();
+    addTearDown(db.close);
+    final reminders = FakeLoanReminders(canSchedule: true);
+    final container = ProviderContainer(
+      overrides: [
+        appDatabaseProvider.overrideWithValue(db),
+        loanRemindersProvider.overrideWithValue(reminders),
+      ],
+    );
+    addTearDown(container.dispose);
+    await seedDune(db);
+    final loan = await container
+        .read(loanActionsProvider)
+        .lend(
+          dune,
+          borrower: 'Bob',
+          dueAt: DateTime.now().add(const Duration(days: 3)),
+        );
+    expect(reminders.scheduled, {loan.id});
+
+    await container.read(collectionRepositoryProvider).deleteItem(dune.id);
+    await container.read(loanActionsProvider).syncReminders();
+
     expect(reminders.scheduled, isEmpty);
   });
 }

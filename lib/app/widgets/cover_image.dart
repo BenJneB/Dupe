@@ -8,11 +8,20 @@ import 'package:material_ui/material_ui.dart';
 /// Downloaded covers are kept on disk ([coverCacheManager]: shown offline,
 /// in shops).
 class CoverImage extends StatelessWidget {
-  const new({required this.url, this.width = 48, this.height = 72, super.key});
+  const new({
+    required this.url,
+    this.width = 48,
+    this.height = 72,
+    this.fit = BoxFit.cover,
+    super.key,
+  });
 
   final String? url;
   final double width;
   final double height;
+
+  /// Contain for a full screen photo.
+  final BoxFit fit;
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +37,10 @@ class CoverImage extends StatelessWidget {
       ),
     );
     final value = url;
+    // Decoded at the displayed size, not the full resolution.
+    final cacheHeight = height.isFinite
+        ? (height * MediaQuery.devicePixelRatioOf(context)).round()
+        : null;
     return ClipRRect(
       borderRadius: BorderRadius.circular(6),
       child: SizedBox(
@@ -39,11 +52,14 @@ class CoverImage extends StatelessWidget {
             ? UserCoverImage(
                 name: CoverPhotos.nameOf(value)!,
                 placeholder: placeholder,
+                fit: fit,
+                cacheHeight: cacheHeight,
               )
             : CachedNetworkImage(
                 imageUrl: value,
                 cacheManager: coverCacheManager,
-                fit: BoxFit.cover,
+                memCacheHeight: cacheHeight,
+                fit: fit,
                 placeholder: (_, _) => placeholder,
                 errorWidget: (_, _, _) => placeholder,
               ),

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:dupe/core/database/app_database.dart';
+import 'package:dupe/core/metadata/metadata_result.dart';
 import 'package:dupe/features/collection/domain/collection_type.dart';
 import 'package:dupe/features/collection/domain/enums.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,7 +27,6 @@ Future<void> seedOnePiece(AppDatabase db) async {
 void main() {
   testWidgets('an owned ISBN is recognised offline, with purchase details '
       '(phase 4 criterion)', (tester) async {
-    final stopwatch = Stopwatch()..start();
     await pumpApp(
       tester,
       size: desktopSize,
@@ -47,6 +47,9 @@ void main() {
     );
 
     await openScan(tester);
+    // From the scanned code to the verdict: the start of the test app
+    // depends on the machine load, not on the store check.
+    final stopwatch = Stopwatch()..start();
     await typeCode(tester, duneIsbn);
 
     expect(find.byKey(const Key('store_owned')), findsOneWidget);
@@ -55,7 +58,7 @@ void main() {
     expect(find.text('Acheté le 12 mars 2024'), findsOneWidget);
     expect(find.text('Emplacement : Salon, étagère 2'), findsOneWidget);
     // Simulated time does not measure real speed; this bounds the real
-    // time of start + local query in the test environment.
+    // time of the local lookup in the test environment.
     expect(stopwatch.elapsed, lessThan(const Duration(seconds: 3)));
   }, variant: linux);
 
@@ -103,6 +106,19 @@ void main() {
     expect(find.text('Tome 3 de One Piece'), findsOneWidget);
     expect(find.text('tu as 1, 2'), findsOneWidget);
     expect(find.byKey(const Key('addOwned')), findsOneWidget);
+
+    // Phase 37: the whole series from the BnF, its menu prefilled.
+    await tester.tap(find.byKey(const Key('storeWholeSeries')));
+    await tester.pumpAndSettle();
+    expect(find.text('Série complète'), findsOneWidget);
+    expect(find.text('Compléter depuis la BnF'), findsNothing);
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const Key('catalogQuery')))
+          .controller!
+          .text,
+      'One Piece',
+    );
   }, variant: linux);
 
   testWidgets('a volume owned without ISBN is recognised by series and '
@@ -130,6 +146,9 @@ void main() {
       )..where((t) => t.volumeNumber.equals('2'))).getSingle(),
     );
     expect(volume2!.isbn13, onePieceT3Isbn);
+    // Its empty fields are completed (recette: WARP 1-2 left empty).
+    expect(volume2.authors, ['Eiichirō Oda']);
+    expect(volume2.publisher, 'Glénat');
   }, variant: linux);
 
   testWidgets('unknown ISBN offline: grey banner and online search button', (
@@ -150,6 +169,8 @@ void main() {
       findsOneWidget,
     );
     expect(find.byKey(const Key('storeOnlineSearch')), findsOneWidget);
+    // Not a series volume: no whole series to offer.
+    expect(find.byKey(const Key('storeWholeSeries')), findsNothing);
   }, variant: linux);
 
   testWidgets('a series volume without number shows its own title', (
@@ -202,5 +223,56 @@ void main() {
       find.descendant(of: menu, matching: find.text('BD')),
       findsOneWidget,
     );
+  }, variant: linux);
+
+  testWidgets('a standalone book owned in another edition (title + author)', (
+    tester,
+  ) async {
+    // Owned: Dune, large format, no ISBN known for the pocket one.
+    const pocket = '9782266320481';
+    await pumpApp(
+      tester,
+      size: desktopSize,
+      overrides: [
+        fakeMetadataSources(
+          byIsbn: {
+            pocket: const MetadataResult(
+              source: MetadataSource.bnf,
+              sourceId: 'p',
+              title: 'Dune',
+              authors: ['Frank Herbert'],
+              publisher: 'Pocket',
+            ),
+            '9782070612758': const MetadataResult(
+              source: MetadataSource.bnf,
+              sourceId: 'n',
+              title: 'Dune',
+              authors: ['Ann Other'],
+            ),
+          },
+        ),
+      ],
+      seed: (db) async {
+        final repo = repoOf(db);
+        await repo.saveItem(
+          repo
+              .newItem(CollectionType.livre)
+              .copyWith(
+                title: 'Dune',
+                authors: ['Frank Herbert'],
+                publisher: 'Robert Laffont',
+              ),
+        );
+      },
+    );
+
+    await openScan(tester);
+    await typeCode(tester, pocket);
+    expect(find.byKey(const Key('store_owned')), findsOneWidget);
+    expect(find.text('Tu as ce livre dans une autre édition'), findsOneWidget);
+
+    // Same title by someone else: not "already owned".
+    await typeCode(tester, '9782070612758');
+    expect(find.byKey(const Key('store_owned')), findsNothing);
   }, variant: linux);
 }

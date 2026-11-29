@@ -100,7 +100,7 @@ final class CoverPrefetchProvider
   }
 }
 
-String _$coverPrefetchHash() => r'c0b99cf6c559b7bfd4175f487d62464a431303cc';
+String _$coverPrefetchHash() => r'a907649ed959b95c889dd4109385cc982f1a961d';
 
 /// Downloads in the background every cover not on the device yet, so that
 /// the collection shows its covers offline (PLAN_V3 phase 20). Runs at

@@ -22,23 +22,33 @@ Description détaillée des choix techniques et de l'organisation du code (dépl
   (`features/covers/data/cover_cache.dart`, flutter_cache_manager 3.5 : `<support>/cover_cache`, 20 000 fichiers,
   2 ans ; jamais le `DefaultCacheManager` : 200 fichiers dans le dossier temporaire). Index en sqflite sur Android,
   JSON sur Linux/Windows (pas besoin de sqflite desktop). Tout nouvel affichage d'image réseau passe par lui.
-- Notifications : flutter_local_notifications 23 + timezone (`features/loans/data/loan_reminders.dart`). Android
+- Notifications : flutter_local_notifications 23 + timezone ; plugin et initialisation unique (permission Android
+  comprise) partagés dans `core/notifications/local_notifications.dart` (prêts : `features/loans/data/loan_reminders.dart`,
+  nouveautés : `features/releases/data/release_notifications.dart`). Petite icône Android : silhouette blanche
+  vectorielle `res/drawable/ic_stat_dupe.xml` (jamais l'icône couleur : carré plein), gardée en release par
+  `res/raw/keep.xml`. Android
   seulement planifie (inexact, `zonedSchedule` à 10 h le jour de retour, instant absolu `tz.UTC`, pas de base
   de fuseaux) ; Linux n'a pas de planificateur et Windows hors MSIX ne sait pas annuler → sur desktop,
   notification « prêts en retard » au démarrage, une fois par jour (`loans_overdue_notified_on`).
   Android : compileSdk 37 + core library desugaring (`android/app/build.gradle.kts`), receivers dans le manifest.
+  Au démarrage, `LoanActions.syncReminders` reprogramme les rappels des prêts en cours et annule ceux des prêts
+  rendus (réinstallation, autre appareil) ; au prêt, `reminderWillShow` prévient si les notifications sont coupées.
   Tests : `pumpApp` injecte `FakeLoanReminders` (`test/helpers/fake_reminders.dart`), jamais le vrai plugin.
 - Graphiques : fl_chart 1.3 pour la seule courbe temporelle (`stats/presentation/monthly_chart.dart` : `MonthlyChart` /
   `MonthlyTable` génériques — dépenses et tomes lus —, infobulle au toucher + vue tableau) ; le reste en widgets simples (tuiles, barres classées `BarRow`).
   Couleurs : `chart_colors.dart` (bleu de la palette dataviz validée clair/sombre), textes aux couleurs du thème.
 - Supabase : package Dart pur `supabase` 2.16 (pas supabase_flutter : évite app_links/plugins natifs sur
   desktop). Session dans `app_settings` (`supabase_session`), flux implicite, connexion email + mot de passe.
-- Photos de couverture : image_picker 1.2 (caméra sur Android, sélecteur de fichier sur desktop).
+- Photos de couverture : image_picker 1.2 (caméra sur Android, sélecteur de fichier sur desktop),
+  google_mlkit_document_scanner 0.7 (Android, services Google Play), image 4.13 (redressement, Dart pur).
 
 ## Architecture (`lib/`)
 - `app/` : `app.dart` (MaterialApp.router), `router.dart` (go_router, `AppRoutes`), `theme.dart`,
   `adaptive_shell.dart` (NavigationBar < 600 px, NavigationRail ≥ 600, rail étendu ≥ 1100, enveloppé par
-  `exit_guard.dart` : double retour pour quitter sur Android), `widgets/` partagés. « Voir la série » = `context.go`
+  `exit_guard.dart` : double retour pour quitter sur Android), `widgets/` partagés (dont `LoadErrorView` pour l'état
+  d'erreur d'un provider, `ListSectionHeader` pour les titres de section de liste). Titre « Série — tome N » :
+  `Item.displayTitle(l10n)` (`collection/presentation/labels.dart`) ; même tome (« 07 » = « 7 ») :
+  `VolumeNumber.key` ; réglages on/off : `AppSettingsStore.getBool` / `setBool`. « Voir la série » = `context.go`
   (pile onglet > série), jamais `push`. Un onglet s'ouvre toujours sur sa liste (`initialLocation: true`).
 - `core/` : `config/env.dart`, `database/` (`app_database.dart`, `tables/` un fichier par table,
   `converters.dart`), `sync/`, `network/`, `metadata/`, `utils/`.
@@ -75,34 +85,66 @@ Description détaillée des choix techniques et de l'organisation du code (dépl
   de type de la barre (`scan_last_type`), Livres au départ.
   - Magasin : `StoreChecker` (data) → `StoreCheck` (domain). Recherche locale par ISBN d'abord (instantané,
     hors ligne), puis en ligne seulement pour reconnaître un tome d'une série de la collection (série + numéro) ;
-    un tome possédé sans ISBN reçoit l'ISBN scanné (« ISBN mémorisé ») pour les scans suivants.
+    un tome possédé sans ISBN reçoit l'ISBN scanné (« ISBN mémorisé ») pour les scans suivants, et ses champs vides
+    sont complétés depuis la source (`fillBlanks`, jamais une saisie écrasée).
     Bandeau `store/` (couleurs fixes vert/jaune/bleu, gris = thème).
   - Rafale : file persistée `scan_queue` (`ScanQueueRepository`), `ScanQueueWorker` séquentiel (sources
     limitées), relancé à l'ouverture du scan et de la revue ; `importScanQueue` ajoute en lot (séries créées au
-    fil de l'eau) ; revue `/scan/revue`, correction via `/scan/revue/ouvrage` (`ItemFormScreen(popOnSave)`).
+    fil de l'eau ; une entrée sans série ni numéro dont une source a échoué reste « échec », à réessayer) ;
+    revue `/scan/revue`, correction via `/scan/revue/ouvrage` (`ItemFormScreen(popOnSave)`).
   - `loadItemDraft` / `applyAttachment` : `features/collection/data/item_drafts.dart` (partagés formulaire/rafale).
 - Nombre de tomes (v4 phase 23) : `matchSeriesTotal` (titre identique seulement) + `checkVolumeCount` ;
   `series_total_actions.dart` (menu « Vérifier le nombre de tomes », question au premier tome numéroté d'une série
-  sans total, pré-remplie, délai 5 s) ; `VolumeCountScan` + `volume_counts_screen.dart` (Paramètres → Sources, en
+  sans total, pré-remplie, délai 5 s) ; `VolumeCountScan` + `volume_counts_screen.dart` (Plus → Qualité, en
   lot, propositions à valider). Vue liste des tomes : `volume_list_view.dart`, bascule `VolumesAsList`.
+- Éditions et couvertures (v4 phase 25) : `covers/domain/edition_match.dart` (`sameWork`, `sameStandaloneBook`) ;
+  « Compléter les couvertures manquantes » (`missing_covers.dart`) ne vérifie que les livres sans couverture ou
+  dont la couverture n'est pas en cache (`coverCandidates`, test local), et saute 30 jours un ISBN cherché sans
+  succès (`covers_not_found` dans `app_settings`) ; `proposeCover` (recherche texte sans BnF après échec par ISBN) → `CoverProposals` (mémoire) validées dans Qualité ; « Compléter les couvertures manquantes » n'est plus que dans
+  Qualité (`MissingCoversTile`) →
+  « Couvertures proposées », refus `RefusedCovers` : `items.refused_covers` (schéma v7, synchronisé, liste de clés `coverImageKey` de
+  `covers/domain/cover_image_key.dart` : id Google Books, id / ISBN Open Library, sinon hôte + chemin ; une image
+  refusée ne revient jamais pour ce livre, même sous une autre URL, d'autres images peuvent l'être ; anciens refus
+  locaux `cover_refused` `id|url` encore lus) ; `StoreChecker` reconnaît un livre hors
+  série possédé dans une autre édition (titre + auteur).
+- Qualité de la collection (v4 phase 22, `features/quality/`) : `computeQuality` / `collectionQualityProvider`
+  (en direct), écran Plus → Qualité (compteurs → listes), `IsbnAssignment` (contrôles doublon / titre via
+  `titlesFit`, puis `fillBlanks`) pour la complétion par scan (`isbn_completion_screen.dart`, caméra sur Android,
+  `CodeEntryField` ailleurs), puce « ISBN manquant » de la fiche, point optionnel sur les pastilles
+  (`MissingIsbnInGrid`, `grid_missing_isbn`, activé par défaut) et icône `MissingIsbnMark` sur les séries, livres et
+  auteurs des listes, et sur les lignes de la vue liste des tomes (`SeriesEntry.missingIsbnCount`).
+- Titre propre d'un tome (v4 phase 24) : `Item.volumeTitle` / `items.volume_title` (schéma v3, migration Supabase
+  `20261116120000_volume_title.sql`) ; `volumeTitleOf` (`metadata_mapping.dart`) pour l'ajout et le scan,
+  `VolumeTitleFill` (Plus → Qualité) pour l'existant, `VolumeSlot.ownTitle` (repli sur l'ancien titre) pour
+  l'affichage : vue liste, fiche, sous les pastilles ; colonne CSV « Titre du tome ».
+- Ligne de total en haut de l'onglet (`_TabSummary`, `collection_tab_screen.dart`) : séries · livres · possédés des
+  entrées visibles (suit les filtres) ; `ownedVolumes` partagé avec les groupes d'auteurs.
+- Nombre de tomes possédés (liste et grille) : avec un total, numéros simples de 1 au total ; sans total, tous les
+  tomes possédés distincts (« 3,5 », « HS 1 », sans numéro).
 - Progression des séries (`collection_tab/series_progress_bar.dart`) : barre réelle si `totalVolumes` est connu,
   sinon barre **indicative** grise (`SeriesEntry.indicativeProgress` = possédés / `highestVolume`, plus haut numéro
-  simple calculé en SQL dans `collection_entries_query.dart`).
+  simple). Tous les compteurs d'une série (possédés, à lire, couverture, ISBN manquants, dédicacés) viennent de
+  `VolumeGrid.compute` dans `collection_entries_query.dart` (calcul en Dart, plus de recopie SQL de la règle).
 - Recherche : l'ISBN est ajouté au sous-titre des résultats texte (`resultSubtitle(withIsbn: true)`) et des livres
   de la recherche locale ; pas dans le bandeau du magasin ni la revue de rafale (code qu'on vient de scanner).
 - Lecture (`collection/data/reading_actions.dart`, extension du repository) : statut en un appui
   (`ItemReadingBar`, puces qui passent à la ligne : un SegmentedButton déborde sur téléphone), « Marquer comme
-  lus jusqu'au tome N » (`series_menu.dart`), filtre « À lire » (`ViewSettings.toReadOnly`, `unreadCount` de
-  `collection_entries_query.dart`, statuts `toReadStatuses`).
-- Envies (`features/wishlist/`) : items `envie` triés par priorité ; « Prochains tomes à acheter » =
+  lus jusqu'au tome N » (`series_menu.dart`), filtre « À lire » (`ViewSettings.toReadOnly`, `unreadCount` =
+  `VolumeGrid.toReadCount`, statuts `toReadStatuses`).
+- Que lire maintenant ? (Plus, `collection/domain/next_read.dart` + `presentation/next_read/`) : un livre possédé non
+  commencé tiré au hasard, un par série (premier tome non lu), suite d'une série commencée favorisée.
+- Série complète ! (`collection/data/completed_series.dart`, `completedSeriesNewsProvider` écouté par `app.dart`) :
+  message quand un ajout fait ici complète une série (`sync_pending`), jamais après une synchro, rien au-delà de 5.
+- Envies (`features/wishlist/`) : items `envie` triés par priorité, retirés d'un glissement (avec « Annuler ») ; « Prochains tomes à acheter » =
   `nextVolumesToBuy` (séries suivies, manquants non déjà en envie), ajout en un appui.
 - Auteurs (`features/authors/`) : `groupByAuthor` (`authorKey` : « Nom, Prénom » remis dans l'ordre, sans accents ni
-  casse ; une série prend aussi les auteurs de ses tomes via `seriesItemAuthorsProvider`), vue « Par auteur » de
+  casse, mots triés : « Di Mio Federica » = « Federica Di Mio » ; une série prend aussi les auteurs de ses tomes via `seriesItemAuthorsProvider`), vue « Par auteur » de
   l'onglet (`ViewSettings.byAuthor`, suit les filtres), `AuthorScreen` (`AppRoutes.author`, non filtrée),
   `AuthorMenu` (page auteur : « Marquer comme lus », `markOwnedRead` de `reading_actions.dart`),
   `AuthorLinks` sur les fiches livre/série (`context.go`, comme « Voir la série »). `EntryTile` (`entries_list.dart`) partagé par l'onglet et la page auteur.
 - Prêts (`features/loans/`) : `LoansRepository` (lend/markReturned/borrowerNames), `LoanActions` (prêt + rappel),
-  `ItemLoanSection` sur la fiche, `LoansScreen` (en cours/historique, retards surlignés).
+  `ItemLoanSection` sur la fiche, `LoansScreen` (en cours/historique, retards surlignés ; « Vider l’historique » =
+  `clearHistory`, suppression logique synchronisée des prêts rendus, `clear_loan_history.dart`).
 - Exemplaires : plusieurs items par numéro (éditions) ; `VolumeSlot.copies`, badge ×N + `volume_copies_sheet` ;
   « Ajouter un exemplaire » = `newItem(copyOf:)` → `newCopy` ; en magasin `StoreCheck.otherEdition`.
 - Prix (phase 6) : « Je l'ai acheté » = `confirmBought` (`item/bought_action.dart`, prix pré-rempli par le prix
@@ -124,9 +166,13 @@ Description détaillée des choix techniques et de l'organisation du code (dépl
   auth.uid(), pas de DELETE, pas de FK entre tables, bucket privé `covers/<uid>/`).
 - Pull (phase 9) : pagination par clé `(server_updated_at, id)` (`SyncCursor`, filtre PostgREST `or` avec valeurs
   entre guillemets, instants envoyés en UTC `Z`) et relecture de `SyncEngine.overlap` (1 min) avant le curseur :
-  une ligne commitée tard peut porter un horodatage antérieur. `SyncCodec.apply` ignore une ligne déjà
+  une ligne commitée tard peut porter un horodatage antérieur. `SyncCodec.apply` n'écrit que les colonnes présentes
+  dans la ligne (serveur pas migré, vieille sauvegarde : valeur locale ou par défaut gardée) et ignore une ligne déjà
   identique (même `updated_at` + `user_id`) → suppose que deux écritures d'une ligne n'ont jamais le même
   `updated_at` (horloge µs ; le `Device` de test avance son horloge à chaque lecture, `test/helpers/sync_device.dart`).
+  Premières pages de toutes les tables lues en parallèle, appliquées dans l'ordre des tables. Rattrapage après
+  migration (recette 2026-11-19) : quand `schemaVersion` diffère de `sync_schema_version`, la synchro relit tout et
+  réécrit aussi les lignes de même `updated_at` (`apply(refetch: true)`), pour remplir les colonnes ajoutées.
 - Erreurs de synchro typées : `SyncException.failure` (`offline` / `session` / `rejected`), `SignInException`
   (`SupabaseSyncAuth` traduit les `AuthException`).
 - **Supabase local autorisé pour les tests** (phase 17, `PLAN_V3.md`) : `tool/supabase_tests.sh` (CLI 2.122.1,
@@ -143,12 +189,18 @@ Description détaillée des choix techniques et de l'organisation du code (dépl
   `test/helpers/fake_sync_remote.dart` (mêmes règles que les triggers) et `fake_sync_auth.dart`.
 - Photos (`features/covers/`) : URL `dupe-cover:<itemId>-<ms>.jpg`, fichier local `<support>/covers/`, upload
   après la synchro (`uploadPendingCovers`), téléchargement à l'affichage (`userCoverFileProvider`).
+  Redressement (v4 phase 29) : `presentation/crop/cover_capture.dart` (`captureCover` : scanner ML Kit
+  `coverScannerProvider` sur Android, sinon / s'il est indisponible `pickImage` puis éditeur ; `recropCover`),
+  éditeur `cover_crop_screen.dart` + `crop_canvas.dart` (coins, loupe, zoom), calcul `domain/perspective.dart`
+  (homographie), traitement `data/cover_processing.dart` (isolates, JPEG 85, 1200 px, EXIF vidé). Originaux non
+  synchronisés dans `covers/originals/<itemId>.jpg` (`CoverPhotos.saveOriginal`, purge : `CoverOriginalsTile`).
+  Tests : `FakeCoverScanner` (indisponible par défaut, param `coverScanner:` de `pumpApp`).
 - Sauvegarde/import (`features/backup/`, phase 8) : JSON = format de la synchro (`SyncCodec.toRemote`, lignes
   supprimées incluses), restauration = `SyncCodec.apply(pending: true)` (fusion, plus récent gagne, jamais
   d'effacement). CSV maison (`csv_codec.dart` : `;` + BOM en écriture, séparateur détecté en lecture, lignes
   vides gardées pour les numéros de ligne). Import : `guessMapping` (en-têtes FR/EN, Mangacollec, CLZ, notre
   export), écran de correspondance, doublons ignorés (ISBN / tome de série / livre isolé, autre ISBN =
-  nouvelle édition). Fichiers : `FileIo` (desktop : dialogues file_selector ; Android : feuille de partage
+  nouvelle édition) ; colonnes de dédicace relues (aller-retour sans perte). Fichiers : `FileIo` (desktop : dialogues file_selector ; Android : feuille de partage
   share_plus) — `FakeFileIo` en test.
 - Journal (phase 9, `core/logging/`) : global `appLog` (pas un provider, utilisable partout), 500 entrées,
   fichier JSON-lines `dupe_log.jsonl` du dossier support (attaché dans `main.dart`, compacté à 2× la capacité),
@@ -174,12 +226,14 @@ Description détaillée des choix techniques et de l'organisation du code (dépl
   `linux/runner/my_application.cc`. Pillow est cassé sur ce poste (pas de `_imaging`).
 - Packaging : `android/key.properties` (ignoré) → signature release, sinon clé debug ; `packaging/windows/dupe.iss`
   (Inno Setup, `/DAppVersion=`) ; `packaging/linux/build_appimage.sh` (appimagetool 1.9.1 épinglé).
-- CI (phases 12 et 16, `.github/workflows/`) : `ci.yml` (déclenché par les pull requests et à la main, plus
-  par les push depuis le 2026-11-15 ; badge du README filtré `?event=pull_request`) (format `--set-exit-if-changed`, code généré à jour —
-  build_runner + gen-l10n puis `git status --porcelain` vide —, analyze, `test --coverage` + récapitulatif
+- CI (phases 12 et 16, `.github/workflows/`) : `ci.yml` (déclenché par les pull requests et à la main, mais plus
+  par les push depuis le 2026-11-15, choix de l'utilisateur ; badge du README filtré `?event=pull_request`) (format `--set-exit-if-changed`, code généré à jour —
+  `tool/ci/check_generated.sh` : build_runner + gen-l10n, aucun fichier généré modifié ; aussi lancé par le hook
+  pré-commit —, analyze, `test --coverage` + récapitulatif
   `tool/ci/coverage_summary.sh` hors code généré, builds Linux/Android/Windows + Inno Setup 6.7.1 via choco) ;
   **toujours `dart format .` avant de stager** ; `.github/dependabot.yml` (pub + actions, vers `dev`, lu sur
-  la branche par défaut, `dev` depuis 2026-11-15) ; `release.yml` (tag `vX.Y.Z`, ou `vX.Y.Z-suffixe` → *pre-release* jamais proposée en mise à jour ; pubspec reçoit
+  la branche par défaut, `dev` depuis 2026-11-15) ; `release.yml` (job `verify` d'abord : format, code généré,
+  analyze, tests, car un tag peut viser un commit qu'aucune PR n'a vérifié ; tag `vX.Y.Z`, ou `vX.Y.Z-suffixe` → *pre-release* jamais proposée en mise à jour ; pubspec reçoit
   toujours `X.Y.Z+code`, le suffixe ne va que dans les noms de fichiers ; → `tool/ci/set_version.sh` → APK `--split-per-abi` signés, AppImage,
   installateur → Release ; refuse de publier sans les secrets ; binaires **obfusqués** + zips de symboles par
   plateforme dans la Release, `FLUTTER_BUILD_ARGS` pour `build_appimage.sh` ; jamais de `runtimeType` dans les
@@ -194,12 +248,25 @@ Description détaillée des choix techniques et de l'organisation du code (dépl
 - `SyncFailure.unavailable` : erreur 5xx (page non JSON → `PostgrestException.code` = statut HTTP), message
   « projet Supabase peut-être en pause ».
 - Rattachement auto d'un tome scanné (`features/collection/domain/series_matching.dart`) : titre de série
-  normalisé (accents, ponctuation, qualificatifs entre parenthèses ignorés) + éditeur compatible (inclusion).
-  Candidats : BnF 461$t, 225$a **seulement si numéroté ($v)** (sinon collection d'éditeur), titre du volume
-  s'il est numéroté. Sans correspondance → proposition de créer la série (`SeriesAttachment`). Le type de la
+  normalisé (accents, ponctuation, qualificatifs entre parenthèses ignorés) ; une autre édition rejoint la série
+  existante (recette 2026-11-19), mais d'un autre éditeur il faut aussi un auteur commun (`authorsCompatible`,
+  inconnu accepté) ; l'éditeur (compatible = inclusion ou même premier mot significatif : Panini France / Panini
+  comics) et le type départagent ensuite. Même règle de titre pour `CollectionRepository.findSeries` (import CSV,
+  série complète, suggestions).
+  Candidats : BnF 461$t, 225$a **seulement si numéroté ($v) et confirmé par le 461** (un 225 sans 461 est une
+  collection d'éditeur : Folio junior, Tracts Gallimard, Poches Jouvence), titre et sous-titre du volume
+  s'il est numéroté (pré-notice BnF sans 461 : 200 $a « Requiem (II), Finale » $h T. 04 $i « Jupiter's Legacy »).
+  Sous-titre BnF purement générique (« roman », « nouvelles »…) ignoré.
+  Sans correspondance → proposition de créer la série (`SeriesAttachment`). Rangement manuel (recette 2026-11-19) :
+  tuile « Série » du formulaire (`series_attachment_tile.dart` → `series_picker_sheet.dart` : série existante du même
+  type, nouvelle série nommée, ou aucune) ; `SeriesAttachment` scellée (`KeepSeries`, `AttachToSeries`,
+  `CreateSeries`, `DetachSeries`) : `loadItemDraft` part de la série actuelle (supprimée → détaché, pas encore
+  synchronisée → gardée) et `applyAttachment` applique le choix. Le type de la
   série trouvée prime sur le type de l'onglet.
-- Confort magasin (phase 13) : vibrations par verdict (`scan/presentation/store/store_haptics.dart`, retour
-  haptique système, `store_haptics_enabled`, déclenchées par `ref.listen` dans `StoreResultBanner` au verdict
+- Confort magasin (phase 13) : vibrations par verdict (`scan/presentation/store/store_haptics.dart` :
+  vraies vibrations à durées explicites via le canal `dev.dupe.dupe/vibration` de `MainActivity.kt`, permission
+  `VIBRATE` — les constantes de `HapticFeedback` donnaient le même petit clic partout ; aussi pour la rafale ;
+  `store_haptics_enabled`, déclenchées par `ref.listen` dans `StoreResultBanner` au verdict
   final), lampe torche (`camera_scanner_view.dart`), raccourci Android (`scan/data/app_shortcuts.dart`,
   quick_actions 1.1.1, icône `res/drawable/ic_shortcut_scan.xml`; `FakeAppShortcuts` injecté par `pumpApp`).
   Anti-doublon : `DetectionSpeed.noDuplicates` + `enqueue` qui refuse un ISBN déjà en file.
@@ -213,8 +280,9 @@ Description détaillée des choix techniques et de l'organisation du code (dépl
 - Phase 20 : **couvertures hors ligne** (`CoverPrefetch`, `cover_prefetch.dart` : URL distinctes des items et
   séries non supprimés, photos via `ensureUserCover`, démarrage + reprise + changement de connexion, Wi-Fi seulement
   par défaut `cover_prefetch_enabled` / `cover_prefetch_wifi_only`, annulé par compteur de passage ; les
-  adresses en échec sont journalisées avec leur cause, une seule fois tant que la liste ne change pas) ; connexion
-  `core/network/network_status.dart` (`connectivity_plus`, `NetworkKind` unmetered/metered/none) ; Paramètres
+  adresses en échec sont journalisées avec leur cause, une seule fois par exécution de l'appli tant que leur nombre
+  et la liste ne changent pas) ; connexion
+  `core/network/network_status.dart` (`connectivity_plus`, `NetworkKind` unmetered/metered/none, règle « Wi-Fi seulement » `NetworkKind.allows`) ; Paramètres
   `covers/presentation/offline_covers_section.dart`. `pumpApp` injecte `FakeNetworkStatus` (aucune connexion par
   défaut) et `FakeCoverCache` (`test/helpers/fake_covers.dart`). **Stats de lecture** :
   `stats/domain/reading_stats.dart` (`volumesOf` partagé avec `collection_stats.dart`). Choisir « Lu » remplit
@@ -230,3 +298,37 @@ Description détaillée des choix techniques et de l'organisation du code (dépl
   `scrollUntilVisible` puis `ensureVisible` avant `tap` (`tapTile` de `backup_screens_test.dart`).
 - `l10n/app_fr.arb` (template) → code généré dans `l10n/gen/`.
 - `supabase/migrations/` : SQL du schéma + RLS.
+- Suggestions (v4 phase 30, `features/recommendations/`) : profil local → BnF (`BnfProvider.searchByAuthor`) et
+  AniList (`AniListProvider.neighbours`) via `SuggestionSources` (faux en test) → `rankSuggestions` (règles en tête
+  du fichier) ; état `suggestionsProvider` (cache `suggestions_cache` 7 jours) ; refus synchronisés
+  (`recommendation_feedback`, schéma v4).
+- Série complète (v4 phase 37) : `BnfProvider.searchSeriesVolumes` (pages SRU) via `SeriesCatalogSource`
+  (`series_completion_service.dart`, faux en test) → `buildCatalog` (éditions par éditeur, ISBN le plus bas par
+  défaut) → `planCompletion` (complète / crée, jamais de doublon ni d'écrasement) → `completeSeries` (transaction).
+  Écran `presentation/series_completion/` (route `<onglet>/serie-complete?titre=&serie=`), action groupée Qualité
+  `SeriesIsbnFill` (`series_isbn_tile.dart`).
+- Dédicaces (v4 phase 31, schéma v5) : champs `is_signed`… sur `items`, table synchronisée `item_photos`
+  (`ItemPhotosRepository`, url `dupe-cover:` envoyée par `uploadPendingCovers`) ; formulaire
+  `item_signing_fields.dart`, fiche `item/signing/` (galerie, plein écran), `SignedMark`, filtre
+  `CompletionFilter.signed`. Archive complète : `backup/data/full_archive.dart` (zip `sauvegarde.json` + `photos/`).
+- Sources v4 phase 32 : MangaDex (`providers/mangadex/`, couvertures françaises par tome, `mangaDexCoversProvider`,
+  utilisé par `MissingCoversFill` après la recherche par ISBN) et MangaUpdates (`providers/mangaupdates/`,
+  `SeriesMetadataProvider`, après AniList dans `SeriesLookup` pour les mangas). `SourceId.mangaUpdates` / `mangadex`.
+- Nouveautés (v4 phase 33, schéma v6, `features/releases/`) : `ReleaseChecker` (démarrage, 1×/jour, Wi-Fi par
+  défaut ; sur Android aussi en tâche de fond, appli fermée : `release_background.dart`, WorkManager toutes les 12 h,
+  réseau requis, Wi-Fi si demandé, batterie pas faible, même `runIfDue` dans son propre `ProviderContainer` et sa
+  propre connexion à la base (`runReleaseTask`) ; replanifiée au démarrage et à chaque changement de réglage par
+  `ReleaseSettings.scheduleBackground`, annulée si les nouveautés sont coupées ; `busy_timeout` SQLite de 5 s pour
+  les écritures simultanées ; `FakeReleaseBackground` en test) → séries suivies via `SeriesCatalogSource` + `nextVolumes`, auteurs suivis via `SuggestionSources` +
+  `newBooks` → `ReleasesRepository.addIfNew` (id UUID v5 de la clé, une alerte par clé ou ISBN) →
+  `ReleaseNotifications`. Premier passage d'une série ou d'un auteur : seulement les sorties de l'année et de l'an
+  dernier (`isRecentRelease`, l'année de la notice), puis référence (relevés locaux `releases_base_*`,
+  `releases_seen_*` = ISBN + clés d'œuvre `workKey` : une réédition d'une œuvre vue ou possédée n'est pas une
+  nouveauté ; `release_author_check.dart`). Passage automatique : 12 séries à tour de rôle ; « Vérifier maintenant »
+  (`run(all: true)`) : toutes ; `closeOwned` passe « ajoutée » les alertes déjà en collection. Écran
+  `/plus/nouveautes`, réglages `ReleaseSettingsSection`, cloche `FollowAuthorButton`.
+- Compte (v4 phase 34) : confirmation d'inscription et mot de passe oublié par **code à 6 chiffres** de l'e-mail
+  Supabase (`verifyOTP` signup / recovery, `{{ .Token }}` dans les modèles d'e-mail, qui exige un SMTP) **ou lien de
+  l'e-mail collé** (`emailLinkToken` → `verifyOTP(tokenHash:)`) : `SyncAuth.confirmSignUp`,
+  `resendConfirmation`, `sendPasswordReset`, `resetPassword` ; écrans `sign_in_screen.dart` (champ du code) et
+  `reset_password_screen.dart` (`/connexion/mot-de-passe-oublie`). Pas de lien profond.

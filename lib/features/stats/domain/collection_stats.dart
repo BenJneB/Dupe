@@ -3,6 +3,7 @@ import 'package:dupe/features/collection/domain/enums.dart';
 import 'package:dupe/features/collection/domain/item.dart';
 import 'package:dupe/features/collection/domain/series.dart';
 import 'package:dupe/features/collection/domain/volume_grid.dart';
+import 'package:dupe/features/collection/domain/volume_number.dart';
 
 /// Statistics of the collection (PLAN.md §5: prices and statistics).
 ///
@@ -24,6 +25,7 @@ class CollectionStats {
     required this.spentByMonth,
     required this.completeSeries,
     required this.seriesWithTotal,
+    this.signedCopies = 0,
   });
 
   final String currency;
@@ -54,6 +56,9 @@ class CollectionStats {
   final int completeSeries;
   final int seriesWithTotal;
 
+  /// Owned signed copies (PLAN_V4 phase 31).
+  final int signedCopies;
+
   double get readShare => ownedVolumes == 0 ? 0 : readVolumes / ownedVolumes;
 
   /// Most used currency of [owned] (EUR when empty).
@@ -67,13 +72,14 @@ class CollectionStats {
   }
 }
 
-/// Copies of each volume: one entry per series + number, or per item for
-/// books outside a series.
+/// Copies of each volume: one entry per series + number ("07" = "7", as in
+/// the series grid), or per item for books outside a series.
 Map<String, List<Item>> volumesOf(Iterable<Item> owned) {
   final volumes = <String, List<Item>>{};
   for (final i in owned) {
-    final key = i.seriesId != null && i.volumeNumber != null
-        ? '${i.seriesId}#${i.volumeNumber!.trim()}'
+    final number = VolumeNumber.key(i.volumeNumber);
+    final key = i.seriesId != null && number != null
+        ? '${i.seriesId}#$number'
         : i.id;
     (volumes[key] ??= []).add(i);
   }
@@ -157,5 +163,6 @@ CollectionStats computeCollectionStats(
     ],
     completeSeries: complete,
     seriesWithTotal: withTotal.length,
+    signedCopies: owned.where((i) => i.isSigned).length,
   );
 }

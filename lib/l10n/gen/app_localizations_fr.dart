@@ -368,14 +368,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les tomes que tu n’as pas apparaîtront en gris dans la série.';
 
   @override
-  String get checkTotalAction => 'Vérifier le nombre de tomes';
+  String get checkTotalAction => 'Nombre total de tomes…';
 
   @override
   String get checkTotalTitle => 'Nombre total de tomes';
 
   @override
   String checkTotalNone(String title) {
-    return 'Aucun nombre de tomes trouvé pour « $title »';
+    return 'Aucun nombre de tomes trouvé en ligne pour « $title » : saisis-le.';
   }
 
   @override
@@ -445,6 +445,176 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get showVolumesAsGrid => 'Afficher les tomes en pastilles';
+
+  @override
+  String get loanReminderNotificationsOff =>
+      'Prêt enregistré, mais le rappel ne s’affichera pas : les notifications de Dupe sont désactivées (Paramètres Android → Applications → Dupe → Notifications).';
+
+  @override
+  String get totalNoSource =>
+      'Aucune source ne donne le nombre de tomes des BD et des livres : saisis-le.';
+
+  @override
+  String wishRemoved(String title) {
+    return '« $title » retiré des envies';
+  }
+
+  @override
+  String get volumeTitlesTile => 'Compléter les titres des tomes';
+
+  @override
+  String get volumeTitlesHelp =>
+      'Cherche par ISBN le titre propre des tomes déjà dans ta collection (sans rien changer d’autre)';
+
+  @override
+  String volumeTitlesProgress(int done, int total, int found) {
+    return '$done / $total tomes vérifiés · $found titre(s) trouvé(s)';
+  }
+
+  @override
+  String volumeTitlesDone(int found, int total) {
+    return '$found titre(s) ajouté(s) · $total tomes vérifiés';
+  }
+
+  @override
+  String get qualityTitle => 'Qualité de la collection';
+
+  @override
+  String get qualitySubtitle => 'ISBN, couvertures, numéros de tome manquants…';
+
+  @override
+  String get qualityHelp =>
+      'Ce qui manque dans ta collection. Touche une ligne pour voir les livres concernés et les corriger.';
+
+  @override
+  String get qualityNoIsbn => 'Livres possédés sans ISBN';
+
+  @override
+  String get qualityNoCover => 'Livres sans couverture';
+
+  @override
+  String get qualityNoVolumeNumber => 'Tomes sans numéro dans une série';
+
+  @override
+  String get qualityLooksLikeVolume =>
+      'Livres isolés qui ressemblent à un tome de série';
+
+  @override
+  String get qualitySeriesWithoutTotal => 'Séries sans nombre total de tomes';
+
+  @override
+  String get qualityAutomatic => 'Compléter automatiquement';
+
+  @override
+  String get missingIsbnInGrid => 'Signaler les ISBN manquants';
+
+  @override
+  String get missingIsbnInGridHelp =>
+      'Un point sur la pastille des tomes possédés sans ISBN, et une icône sur les séries, livres et auteurs concernés';
+
+  @override
+  String missingIsbnCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count livres possédés sans ISBN',
+      one: '1 livre possédé sans ISBN',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get missingIsbn => 'ISBN manquant · scanner';
+
+  @override
+  String get isbnCompletionTitle => 'Compléter les ISBN';
+
+  @override
+  String get isbnCompletionStart => 'Compléter par scan';
+
+  @override
+  String isbnCompletionProgress(int position, int total) {
+    return 'Livre $position sur $total';
+  }
+
+  @override
+  String get isbnCompletionScanThis =>
+      'Scanne le code-barres de ce livre (ou tape son ISBN).';
+
+  @override
+  String get isbnCompletionAlsoFill => 'Compléter aussi les infos manquantes';
+
+  @override
+  String get isbnCompletionSkip => 'Passer';
+
+  @override
+  String isbnCompletionDuplicate(String title) {
+    return 'Cet ISBN est déjà celui de « $title ».';
+  }
+
+  @override
+  String get isbnCompletionSeeDuplicate => 'Voir ce livre';
+
+  @override
+  String isbnCompletionMismatch(String found, String mine) {
+    return 'Le livre trouvé en ligne est « $found ». Est-ce bien « $mine » ?';
+  }
+
+  @override
+  String isbnCompletionOtherVolume(String found, String mine) {
+    return 'Le livre trouvé en ligne est le tome $found, pas le tome $mine. Garder quand même cet ISBN ?';
+  }
+
+  @override
+  String get isbnCompletionAssignAnyway => 'Oui, garder cet ISBN';
+
+  @override
+  String isbnCompletionSaved(String title) {
+    return 'ISBN enregistré pour « $title »';
+  }
+
+  @override
+  String isbnCompletionDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Terminé : $count ISBN enregistrés.',
+      one: 'Terminé : 1 ISBN enregistré.',
+      zero: 'Terminé : aucun ISBN enregistré.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get coverProposalsTitle => 'Couvertures proposées';
+
+  @override
+  String get coverProposalsTileHelp =>
+      'Trouvées pour d’autres éditions : à garder ou refuser';
+
+  @override
+  String get coverProposalsHelp =>
+      'Ces couvertures viennent d’une autre édition du même livre (recherche par titre et auteur). Garde celles qui conviennent ; une couverture refusée n’est plus proposée sur cet appareil.';
+
+  @override
+  String get coverProposalsNone => 'Aucune couverture à valider.';
+
+  @override
+  String get coverProposalsKeepAll => 'Tout garder';
+
+  @override
+  String get coverProposalKeep => 'Garder';
+
+  @override
+  String get coverProposalRefuse => 'Refuser';
+
+  @override
+  String coverProposalFrom(String source, String title) {
+    return 'Trouvée via $source : « $title »';
+  }
+
+  @override
+  String get storeOtherEditionBook => 'Tu as ce livre dans une autre édition';
 
   @override
   String get seeSeries => 'Voir la série';
@@ -523,7 +693,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get fieldFollowedHelper =>
-      'Les tomes non possédés comptent comme manquants';
+      'Les tomes non possédés comptent comme manquants ; nouveaux tomes signalés';
 
   @override
   String get fieldCoverUrl => 'URL de la couverture';
@@ -533,6 +703,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get fieldNotes => 'Notes';
+
+  @override
+  String get fieldVolumeTitle => 'Titre du tome';
+
+  @override
+  String get fieldVolumeTitleHelper =>
+      'Le titre propre de ce tome, s’il en a un (vide sinon)';
 
   @override
   String get fieldVolumeNumber => 'Numéro de tome';
@@ -706,7 +883,20 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get attachedToSeriesHelper => 'Rangé automatiquement dans cette série';
+  String get seriesNone => 'Aucune série';
+
+  @override
+  String get seriesUnknown =>
+      'Série pas encore synchronisée sur cet appareil (gardée)';
+
+  @override
+  String get seriesPickerHelper => 'Appuie pour choisir la série (ou aucune)';
+
+  @override
+  String get changeSeriesTooltip => 'Choisir la série';
+
+  @override
+  String get seriesPickerHint => 'Chercher une série ou nommer une nouvelle';
 
   @override
   String createSeriesNamed(String title) {
@@ -1082,6 +1272,29 @@ class AppLocalizationsFr extends AppLocalizations {
   String get loansHistoryEmpty => 'Aucun prêt rendu';
 
   @override
+  String get loansClearHistory => 'Vider l’historique';
+
+  @override
+  String get loansClearHistoryQuestion => 'Vider l’historique des prêts ?';
+
+  @override
+  String loansClearHistoryHelp(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Les $count prêts rendus seront supprimés',
+      one: 'Le prêt rendu sera supprimé',
+    );
+    return '$_temp0, sur tous tes appareils après synchro. Les prêts en cours sont gardés.';
+  }
+
+  @override
+  String get loansClearHistoryConfirm => 'Vider';
+
+  @override
+  String get loansHistoryCleared => 'Historique des prêts vidé';
+
+  @override
   String get wishlistItems => 'Envies';
 
   @override
@@ -1279,12 +1492,8 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String confirmEmailSent(String email) {
-    return 'Compte créé. Ouvre le lien envoyé à $email pour confirmer ton adresse (la page qui s’ouvre ensuite peut afficher une erreur « localhost » : c’est normal, l’adresse est confirmée), puis reviens ici et touche « Se connecter ».';
+    return 'Compte créé : colle ci-dessous le lien de l’e-mail envoyé à $email (appui long sur le lien → copier, sans l’ouvrir), ou son code s’il en a un.';
   }
-
-  @override
-  String get forgotPasswordHelp =>
-      'Mot de passe oublié : change-le depuis un appareil encore connecté (Paramètres → Mot de passe).';
 
   @override
   String get setPassword => 'Mot de passe';
@@ -1338,7 +1547,494 @@ class AppLocalizationsFr extends AppLocalizations {
   String get invalidEmail => 'Adresse email invalide';
 
   @override
+  String get moreSuggestions => 'Suggestions';
+
+  @override
+  String get moreSuggestionsSubtitle =>
+      'Des livres à découvrir, d’après ta collection';
+
+  @override
+  String get moreNextRead => 'Que lire maintenant ?';
+
+  @override
+  String get moreNextReadSubtitle =>
+      'Un livre tiré au hasard dans ta pile à lire';
+
+  @override
+  String get nextReadContinues => 'La suite d’une série commencée';
+
+  @override
+  String get nextReadEmpty =>
+      'Rien à proposer : tes livres possédés sont tous lus ou commencés.';
+
+  @override
+  String get nextReadAnother => 'Un autre';
+
+  @override
+  String get nextReadStart => 'Je le commence';
+
+  @override
+  String get nextReadOpen => 'Voir la fiche';
+
+  @override
+  String get nextReadStarted => 'Bonne lecture !';
+
+  @override
+  String seriesCompleted(String title) {
+    return 'Série complète : $title ! 🎉';
+  }
+
+  @override
+  String seriesCompletedMany(int count) {
+    return '$count séries complètes ! 🎉';
+  }
+
+  @override
+  String get suggestionsTitle => 'Suggestions';
+
+  @override
+  String get suggestionsRefresh => 'Recalculer';
+
+  @override
+  String suggestionsProgress(int done, int total) {
+    return 'Recherche des suggestions… $done/$total';
+  }
+
+  @override
+  String suggestionsComputedAt(String date) {
+    return 'Calculées le $date (d’après ta collection, tes lectures et tes notes)';
+  }
+
+  @override
+  String get suggestionsFailed =>
+      'Calcul impossible (hors ligne ?) : les suggestions précédentes restent affichées.';
+
+  @override
+  String get suggestionsEmpty =>
+      'Aucune suggestion pour l’instant. Plus ta collection est riche (lus, notes), plus elles sont précises.';
+
+  @override
+  String reasonSameAuthor(int count, String author) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count livres',
+      one: '1 livre',
+    );
+    return 'Parce que tu as $_temp0 de $author';
+  }
+
+  @override
+  String reasonCommunity(String series, int votes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      votes,
+      locale: localeName,
+      other: '$votes avis',
+      one: '1 avis',
+    );
+    return 'Les lecteurs de $series l’apprécient aussi ($_temp0 AniList)';
+  }
+
+  @override
+  String reasonRelated(String series) {
+    return 'Suite ou histoire liée de $series';
+  }
+
+  @override
+  String get suggestionAddWish => 'Ajouter aux envies';
+
+  @override
+  String get suggestionDismiss => 'Pas intéressé';
+
+  @override
+  String suggestionWished(String title) {
+    return '« $title » ajouté aux envies';
+  }
+
+  @override
+  String get suggestionDismissed =>
+      'Suggestion écartée : ce type de suggestion comptera moins';
+
+  @override
+  String get catalogTitle => 'Série complète';
+
+  @override
+  String get catalogQuery => 'Titre de la série';
+
+  @override
+  String get catalogHelp =>
+      'Les tomes et leurs ISBN viennent de la BnF : plus besoin de les scanner.';
+
+  @override
+  String get catalogBnfOff => 'La BnF est désactivée (Paramètres → Sources).';
+
+  @override
+  String get catalogNone =>
+      'Aucun tome numéroté trouvé à la BnF pour ce titre.';
+
+  @override
+  String catalogEdition(String publisher, int count) {
+    return '$publisher ($count tomes)';
+  }
+
+  @override
+  String get catalogUpTo => 'Possédés jusqu’au tome (vide : tous)';
+
+  @override
+  String get catalogMarkOwned => 'Marquer possédés';
+
+  @override
+  String catalogSave(int count) {
+    return 'Enregistrer ($count)';
+  }
+
+  @override
+  String catalogSaved(int created, int updated) {
+    String _temp0 = intl.Intl.pluralLogic(
+      created,
+      locale: localeName,
+      other: '$created tomes ajoutés',
+      one: '1 tome ajouté',
+      zero: 'Aucun tome ajouté',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      updated,
+      locale: localeName,
+      other: '$updated ISBN complétés',
+      one: '1 ISBN complété',
+      zero: 'aucun ISBN complété',
+    );
+    return '$_temp0, $_temp1';
+  }
+
+  @override
+  String get catalogComplete => 'Déjà dans la collection';
+
+  @override
+  String catalogIsbnAdded(String isbn) {
+    return 'Dans la collection sans ISBN → $isbn';
+  }
+
+  @override
+  String catalogOtherIsbns(int count) {
+    return '$count ISBN (réimpressions, éditions)';
+  }
+
+  @override
+  String get catalogSkip => 'Ignorer';
+
+  @override
+  String get addWholeSeries => 'Série complète (BnF)';
+
+  @override
+  String get completeFromBnf => 'Compléter depuis la BnF';
+
+  @override
+  String get storeWholeSeries => 'Ajouter la série complète';
+
+  @override
+  String get seriesIsbnTile => 'Compléter les ISBN des séries (BnF)';
+
+  @override
+  String get seriesIsbnHelp =>
+      'Les tomes possédés sans ISBN reçoivent celui de la BnF (première impression), sans rien rescanner';
+
+  @override
+  String seriesIsbnProgress(int done, int total, int found) {
+    return 'Série $done/$total · $found ISBN ajoutés';
+  }
+
+  @override
+  String seriesIsbnDone(int found, int ambiguous) {
+    return '$found ISBN ajoutés · $ambiguous séries à faire depuis leur menu (plusieurs éditions)';
+  }
+
+  @override
+  String get sectionSigning => 'Dédicace';
+
+  @override
+  String get fieldSigned => 'Dédicacé';
+
+  @override
+  String get fieldSignedBy => 'Dédicacé par';
+
+  @override
+  String get fieldSignedOn => 'Date de la dédicace';
+
+  @override
+  String get fieldSignedPlace => 'Lieu';
+
+  @override
+  String get fieldSignedPlaceHelper => 'Festival, librairie, salon…';
+
+  @override
+  String get fieldSigningNote => 'Texte de la dédicace (à qui…)';
+
+  @override
+  String get signedTitle => 'Dédicacé';
+
+  @override
+  String get itemPhotosTitle => 'Photos';
+
+  @override
+  String get addItemPhoto => 'Ajouter une photo';
+
+  @override
+  String get deletePhotoMessage => 'Cette photo sera supprimée.';
+
+  @override
+  String get filterSigned => 'Dédicacés';
+
+  @override
+  String get statsSigned => 'Dédicacés';
+
+  @override
+  String get fullArchiveExport => 'Archive complète (avec photos)';
+
+  @override
+  String get fullArchiveExportHelp =>
+      'Un fichier .zip : la sauvegarde JSON et toutes tes photos (couvertures, dédicaces)';
+
+  @override
+  String get fullArchiveImport => 'Restaurer une archive complète';
+
+  @override
+  String get fullArchiveImportHelp =>
+      'Fusionne la collection et remet les photos (rien n\'est effacé)';
+
+  @override
+  String fullArchiveRestored(int rows, int photos) {
+    return '$rows lignes et $photos photos restaurées';
+  }
+
+  @override
+  String fullArchiveSaved(int photos) {
+    return 'Archive enregistrée : $photos photos';
+  }
+
+  @override
+  String signedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count livres dédicacés',
+      one: '1 livre dédicacé',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sourceMangaUpdatesHelp =>
+      'Mangas, y compris français (nombre de tomes parus)';
+
+  @override
+  String get sourceMangaDexHelp => 'Couvertures françaises des tomes de manga';
+
+  @override
+  String totalFromMangaUpdates(String title, int total) {
+    return 'MangaUpdates : « $title », $total tomes';
+  }
+
+  @override
+  String get releasesTitle => 'Nouveautés';
+
+  @override
+  String get releasesSubtitle =>
+      'Nouveaux tomes de tes séries et auteurs suivis';
+
+  @override
+  String get releasesHelp =>
+      'Séries suivies : les tomes après ton dernier, et auteurs suivis : leurs nouveaux livres. Une nouveauté apparaît dès que la BnF la catalogue (souvent quelques semaines après la sortie) ; la première vérification montre les sorties de l’année et de l’an dernier. Vérifié une fois par jour au démarrage (12 séries à tour de rôle) ; « Vérifier maintenant » passe tout en revue.';
+
+  @override
+  String get releasesNone =>
+      'Aucune nouveauté pour l’instant. Suis une série (interrupteur « Série suivie ») ou un auteur (cloche sur sa page) pour être prévenu.';
+
+  @override
+  String get releasesCheckNow => 'Vérifier maintenant';
+
+  @override
+  String releasesFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nouveautés',
+      one: '1 nouveauté',
+      zero: 'Aucune nouveauté',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String releasesNotificationTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nouveautés dans tes séries',
+      one: '1 nouveauté dans tes séries',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get releasesNotificationBody =>
+      'Plus → Nouveautés pour les ajouter aux envies';
+
+  @override
+  String get notificationChannelReleases =>
+      'Nouveaux tomes des séries et auteurs suivis';
+
+  @override
+  String releaseVolume(String title, String volume) {
+    return '$title, tome $volume';
+  }
+
+  @override
+  String get releaseNew => 'Nouveau';
+
+  @override
+  String releaseByAuthor(String author) {
+    return 'de $author';
+  }
+
+  @override
+  String get releaseIgnore => 'Ignorer';
+
+  @override
+  String releaseWished(String title) {
+    return '« $title » ajouté aux envies';
+  }
+
+  @override
+  String releaseAlreadyOwned(String title) {
+    return '« $title » est déjà dans ta collection';
+  }
+
+  @override
+  String releaseWishFailed(String title) {
+    return 'Impossible d’ajouter « $title » : sa série n’existe plus';
+  }
+
+  @override
+  String get releasesEnabled => 'Rechercher les nouveautés';
+
+  @override
+  String get releasesEnabledHelp =>
+      'Séries suivies et auteurs suivis, une fois par jour';
+
+  @override
+  String get releasesNotify => 'Notification des nouveautés';
+
+  @override
+  String followedAuthorsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count auteurs suivis',
+      one: '1 auteur suivi',
+      zero: 'Aucun auteur suivi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get followedAuthorsHelp =>
+      'Suivre un auteur : cloche sur sa page (vue par auteur)';
+
+  @override
+  String get followAuthor => 'Suivre les nouveautés de cet auteur';
+
+  @override
+  String get unfollowAuthor => 'Ne plus suivre cet auteur';
+
+  @override
+  String get emailCodeLabel => 'Code ou lien reçu par e-mail';
+
+  @override
+  String get emailCodeHelp =>
+      'Le code à 6 chiffres, ou le lien de l’e-mail copié (appui long, sans l’ouvrir)';
+
+  @override
+  String get emailCodeMissing => 'Saisis le code de l’e-mail ou colle son lien';
+
+  @override
+  String get confirmCodeAction => 'Confirmer mon adresse';
+
+  @override
+  String get resendCode => 'Renvoyer le code';
+
+  @override
+  String get forgotPassword => 'Mot de passe oublié ?';
+
+  @override
+  String get resetHelp =>
+      'Saisis l’adresse de ton compte : un e-mail t’y sera envoyé pour choisir un nouveau mot de passe.';
+
+  @override
+  String resetCodeSent(String email) {
+    return 'Si un compte existe pour $email, un e-mail vient d’y être envoyé : colle son lien (appui long → copier, sans l’ouvrir) ou son code, avec ton nouveau mot de passe.';
+  }
+
+  @override
+  String get sendResetCode => 'Envoyer l’e-mail';
+
+  @override
+  String get newPasswordLabel => 'Nouveau mot de passe';
+
+  @override
+  String get resetPasswordAction => 'Changer le mot de passe';
+
+  @override
+  String get passwordResetDone => 'Mot de passe changé : tu es connecté';
+
+  @override
+  String get errorInvalidCode =>
+      'Code incorrect ou expiré : demande un nouveau code';
+
+  @override
   String get coverPhoto => 'Photographier la couverture';
+
+  @override
+  String get coverRecrop => 'Recadrer la couverture';
+
+  @override
+  String get cropTitle => 'Recadrer';
+
+  @override
+  String get cropHelp =>
+      'Place les quatre coins sur ceux de la couverture (pince pour zoomer).';
+
+  @override
+  String get cropRotate => 'Pivoter d’un quart de tour';
+
+  @override
+  String get cropReset => 'Réinitialiser le cadre';
+
+  @override
+  String get cropDone => 'Valider';
+
+  @override
+  String get cropAspectFree => 'Libre';
+
+  @override
+  String get cropAspectPocket => 'Manga / poche';
+
+  @override
+  String get cropAspectAlbum => 'Album BD';
+
+  @override
+  String get cropAspectComics => 'Comics';
+
+  @override
+  String get coverOriginals => 'Photos originales';
+
+  @override
+  String get coverOriginalsHelp =>
+      'gardées sur cet appareil pour recadrer à nouveau';
+
+  @override
+  String get coverOriginalsPurged =>
+      'Photos originales supprimées (les couvertures restent)';
 
   @override
   String coverPhotoError(String message) {
@@ -1428,6 +2124,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get autoBackupExport => 'Exporter ce fichier';
+
+  @override
+  String csvImportFailed(String message) {
+    return 'Import interrompu : $message Rien n\'a été ajouté.';
+  }
 
   @override
   String autoBackupFailed(String message) {
@@ -1649,7 +2350,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get storeHapticsHelp =>
-      'Mode Magasin : 1 forte = déjà possédé, 2 = en envie, 3 légères = tome manquant d’une série, 1 brève = inconnu';
+      'Mode Magasin : 1 longue = déjà possédé, 2 = en envie, 3 courtes = tome manquant d’une série, 1 brève = inconnu';
 
   @override
   String get voiceSearchTitle => 'Recherche vocale';
@@ -1803,7 +2504,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get missingCoversHelp =>
-      'Cherche par ISBN une couverture pour chaque livre qui n’en a pas ou dont la couverture ne se charge pas (sans rien changer d’autre ; tes photos sont gardées)';
+      'Cherche par ISBN une couverture pour chaque livre qui n’en a pas ou dont la couverture ne se charge pas (sans rien changer d’autre ; tes photos sont gardées). Un livre déjà cherché sans succès n’est retenté qu’après 30 jours.';
 
   @override
   String missingCoversProgress(int done, int total, int found) {

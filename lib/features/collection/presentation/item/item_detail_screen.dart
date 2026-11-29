@@ -1,15 +1,17 @@
-import 'package:dupe/app/error_text.dart';
 import 'package:dupe/app/router.dart';
 import 'package:dupe/app/widgets/cover_image.dart';
+import 'package:dupe/app/widgets/load_error_view.dart';
 import 'package:dupe/app/widgets/placeholder_body.dart';
 import 'package:dupe/core/utils/formatters.dart';
 import 'package:dupe/features/authors/presentation/author_links.dart';
 import 'package:dupe/features/collection/data/collection_repository.dart';
 import 'package:dupe/features/collection/domain/enums.dart';
 import 'package:dupe/features/collection/domain/item.dart';
+import 'package:dupe/features/collection/domain/item_checks.dart';
 import 'package:dupe/features/collection/presentation/confirm_delete_dialog.dart';
 import 'package:dupe/features/collection/presentation/item/bought_action.dart';
 import 'package:dupe/features/collection/presentation/item/item_reading_bar.dart';
+import 'package:dupe/features/collection/presentation/item/signing/item_signing_section.dart';
 import 'package:dupe/features/collection/presentation/labels.dart';
 import 'package:dupe/features/collection/presentation/providers/detail_providers.dart';
 import 'package:dupe/features/collection/presentation/undo_delete.dart';
@@ -36,7 +38,7 @@ class ItemDetailScreen extends ConsumerWidget {
       ),
       AsyncError(:final error) => Scaffold(
         appBar: AppBar(),
-        body: Center(child: Text(l10n.loadError(errorText(l10n, error)))),
+        body: LoadErrorView(error),
       ),
       _ => Scaffold(
         appBar: AppBar(),
@@ -80,9 +82,7 @@ class _ItemDetailView extends ConsumerWidget {
         v == null ? null : Formatters.price(v, item.currency, locale);
     String? date(DateTime? v) => v == null ? null : Formatters.date(v, locale);
 
-    final title = item.volumeNumber == null
-        ? item.title
-        : l10n.volumeTitle(item.title, item.volumeNumber!);
+    final title = item.displayTitle(l10n);
 
     final rows = <(String, String?)>[
       (l10n.fieldPublisher, item.publisher),
@@ -153,6 +153,13 @@ class _ItemDetailView extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(title, style: theme.textTheme.titleLarge),
+                    if (item.volumeTitle case final own?
+                        when own.trim().isNotEmpty)
+                      Text(
+                        own,
+                        key: const Key('itemVolumeTitle'),
+                        style: theme.textTheme.titleMedium,
+                      ),
                     AuthorLinks(type: item.type, authors: item.authors),
                     const SizedBox(height: 8),
                     Chip(
@@ -164,6 +171,15 @@ class _ItemDetailView extends ConsumerWidget {
                       ),
                       label: Text(item.ownership.label(l10n)),
                     ),
+                    if (item.lacksIsbn)
+                      ActionChip(
+                        key: const Key('missingIsbnChip'),
+                        avatar: const Icon(Icons.qr_code_2, size: 18),
+                        label: Text(l10n.missingIsbn),
+                        onPressed: () => context.push(
+                          AppRoutes.isbnCompletion(itemId: item.id),
+                        ),
+                      ),
                     if (item.ownership == Ownership.envie)
                       TextButton.icon(
                         key: const Key('boughtButton'),
@@ -193,6 +209,8 @@ class _ItemDetailView extends ConsumerWidget {
             const SizedBox(height: 8),
             ItemLoanSection(item: item),
           ],
+          const SizedBox(height: 8),
+          ItemSigningSection(item: item),
           const SizedBox(height: 8),
           for (final (label, value) in rows)
             if (value != null && value.isNotEmpty)

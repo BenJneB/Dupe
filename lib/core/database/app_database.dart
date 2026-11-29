@@ -3,9 +3,13 @@ import 'dart:io';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:dupe/core/database/app_database.drift.dart';
+import 'package:dupe/core/database/tables/item_photos_table.dart';
+import 'package:dupe/core/database/tables/item_photos_table.drift.dart';
 import 'package:dupe/core/database/tables/items_table.dart';
 import 'package:dupe/core/database/tables/loans_table.dart';
 import 'package:dupe/core/database/tables/local_tables.dart';
+import 'package:dupe/core/database/tables/recommendation_feedback_table.dart';
+import 'package:dupe/core/database/tables/releases_tables.dart';
 import 'package:dupe/core/database/tables/series_table.dart';
 import 'package:dupe/core/utils/text_fold.dart';
 import 'package:path/path.dart' as p;
@@ -17,6 +21,10 @@ import 'package:sqlite3/sqlite3.dart' as sqlite;
     SeriesTable,
     ItemsTable,
     LoansTable,
+    RecommendationFeedbackTable,
+    ItemPhotosTable,
+    ReleaseAlertsTable,
+    FollowedAuthorsTable,
     AppSettingsTable,
     MetadataCacheTable,
     ScanQueueTable,
@@ -45,7 +53,7 @@ class AppDatabase extends $AppDatabase {
       AppDatabase(NativeDatabase.memory(setup: setupConnection));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -57,6 +65,37 @@ class AppDatabase extends $AppDatabase {
         await m.createTable(metadataCacheTable);
         await m.createTable(scanQueueTable);
       }
+      if (from < 3) {
+        // v3: the volume's own title (PLAN_V4 phase 24).
+        await m.addColumn(itemsTable, itemsTable.volumeTitle);
+      }
+      if (from < 4) {
+        // v4: dismissed suggestions (PLAN_V4 phase 30).
+        await m.createTable(recommendationFeedbackTable);
+      }
+      if (from < 5) {
+        // v5: signed copies and their photos (PLAN_V4 phase 31).
+        for (final c in [
+          itemsTable.isSigned,
+          itemsTable.signedBy,
+          itemsTable.signedOn,
+          itemsTable.signedPlace,
+          itemsTable.signingNote,
+        ]) {
+          await m.addColumn(itemsTable, c);
+        }
+        await m.createTable(itemPhotosTable);
+        await m.createIndex(itemPhotosItemIdIdx);
+      }
+      if (from < 6) {
+        // v6: new release alerts and followed authors (PLAN_V4 phase 33).
+        await m.createTable(releaseAlertsTable);
+        await m.createTable(followedAuthorsTable);
+      }
+      if (from < 7) {
+        // v7: refused cover proposals, synced (2026-11-20).
+        await m.addColumn(itemsTable, itemsTable.refusedCovers);
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
@@ -66,15 +105,19 @@ class AppDatabase extends $AppDatabase {
 
 /// Registers custom SQL functions on every connection.
 void setupConnection(sqlite.Database db) {
-  db.createFunction(
-    functionName: 'fold',
-    argumentCount: const sqlite.AllowedArgumentCount(1),
-    deterministic: true,
-    function: (args) {
-      final value = args[0];
-      return value is String ? foldForSearch(value) : value;
-    },
-  );
+  // The background release check (Android) may write while the app does:
+  // wait for the other connection instead of failing at once.
+  db
+    ..execute('PRAGMA busy_timeout = 5000')
+    ..createFunction(
+      functionName: 'fold',
+      argumentCount: const sqlite.AllowedArgumentCount(1),
+      deterministic: true,
+      function: (args) {
+        final value = args[0];
+        return value is String ? foldForSearch(value) : value;
+      },
+    );
 }
 
 /// SQL `fold(expr)`: lowercase without diacritics.

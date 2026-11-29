@@ -100,7 +100,165 @@ final class MetadataAggregatorProvider
 }
 
 String _$metadataAggregatorHash() =>
-    r'19d8967741f5d12e52b9e69ffd65db923b5729a5';
+    r'0b3237d06c24241e8a14a2e70f4744fab1273119';
+
+/// The one Comic Vine client, shared by the volume lookups and the series
+/// lookups: its rate limiter (1 request/s, or Comic Vine blocks the key)
+/// then covers both. Null when the source is off or has no key.
+
+@ProviderFor(comicVineSource)
+final comicVineSourceProvider = ComicVineSourceProvider._();
+
+/// The one Comic Vine client, shared by the volume lookups and the series
+/// lookups: its rate limiter (1 request/s, or Comic Vine blocks the key)
+/// then covers both. Null when the source is off or has no key.
+
+final class ComicVineSourceProvider
+    extends
+        $FunctionalProvider<
+          ComicVineProvider?,
+          ComicVineProvider?,
+          ComicVineProvider?
+        >
+    with $Provider<ComicVineProvider?> {
+  /// The one Comic Vine client, shared by the volume lookups and the series
+  /// lookups: its rate limiter (1 request/s, or Comic Vine blocks the key)
+  /// then covers both. Null when the source is off or has no key.
+  ComicVineSourceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'comicVineSourceProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$comicVineSourceHash();
+
+  @$internal
+  @override
+  $ProviderElement<ComicVineProvider?> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  ComicVineProvider? create(Ref ref) {
+    return comicVineSource(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(ComicVineProvider? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<ComicVineProvider?>(value),
+    );
+  }
+}
+
+String _$comicVineSourceHash() => r'c2803cd94b433f1f401ae97ded654510b7f7ce89';
+
+/// The one BnF client (lookups and suggestions share its rate limiter);
+/// null when the source is off.
+
+@ProviderFor(bnfSource)
+final bnfSourceProvider = BnfSourceProvider._();
+
+/// The one BnF client (lookups and suggestions share its rate limiter);
+/// null when the source is off.
+
+final class BnfSourceProvider
+    extends $FunctionalProvider<BnfProvider?, BnfProvider?, BnfProvider?>
+    with $Provider<BnfProvider?> {
+  /// The one BnF client (lookups and suggestions share its rate limiter);
+  /// null when the source is off.
+  BnfSourceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'bnfSourceProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$bnfSourceHash();
+
+  @$internal
+  @override
+  $ProviderElement<BnfProvider?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  BnfProvider? create(Ref ref) {
+    return bnfSource(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(BnfProvider? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<BnfProvider?>(value),
+    );
+  }
+}
+
+String _$bnfSourceHash() => r'750cf7ced2f43e1d029607237b268e48ca328db7';
+
+/// The one AniList client (series lookups and suggestions); null when off.
+
+@ProviderFor(anilistSource)
+final anilistSourceProvider = AnilistSourceProvider._();
+
+/// The one AniList client (series lookups and suggestions); null when off.
+
+final class AnilistSourceProvider
+    extends
+        $FunctionalProvider<
+          AniListProvider?,
+          AniListProvider?,
+          AniListProvider?
+        >
+    with $Provider<AniListProvider?> {
+  /// The one AniList client (series lookups and suggestions); null when off.
+  AnilistSourceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'anilistSourceProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$anilistSourceHash();
+
+  @$internal
+  @override
+  $ProviderElement<AniListProvider?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  AniListProvider? create(Ref ref) {
+    return anilistSource(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AniListProvider? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AniListProvider?>(value),
+    );
+  }
+}
+
+String _$anilistSourceHash() => r'930b1af7a053f1cdfad192bfb95f806bed6fb667';
 
 /// Enabled series-level sources (AniList, Comic Vine).
 
@@ -146,4 +304,51 @@ final class SeriesLookupProvider
   }
 }
 
-String _$seriesLookupHash() => r'df7b1fcd6d3fcfe44d418758b646a42dcd083074';
+String _$seriesLookupHash() => r'd75f5ed453c38d5e08e51f76c51d9d3d5926e800';
+
+/// French manga covers by volume (phase 32); null when the source is off.
+
+@ProviderFor(mangaDexCovers)
+final mangaDexCoversProvider = MangaDexCoversProvider._();
+
+/// French manga covers by volume (phase 32); null when the source is off.
+
+final class MangaDexCoversProvider
+    extends
+        $FunctionalProvider<MangaDexCovers?, MangaDexCovers?, MangaDexCovers?>
+    with $Provider<MangaDexCovers?> {
+  /// French manga covers by volume (phase 32); null when the source is off.
+  MangaDexCoversProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'mangaDexCoversProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$mangaDexCoversHash();
+
+  @$internal
+  @override
+  $ProviderElement<MangaDexCovers?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  MangaDexCovers? create(Ref ref) {
+    return mangaDexCovers(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(MangaDexCovers? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<MangaDexCovers?>(value),
+    );
+  }
+}
+
+String _$mangaDexCoversHash() => r'd6424d4d50f30c130f6cd122bde47b5f697a5555';

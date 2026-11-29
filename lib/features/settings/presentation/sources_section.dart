@@ -1,10 +1,9 @@
-import 'package:dupe/app/router.dart';
+import 'package:dupe/app/widgets/form_helpers.dart';
 import 'package:dupe/core/metadata/api_keys.dart';
 import 'package:dupe/core/metadata/source_settings.dart';
 import 'package:dupe/features/settings/presentation/api_key_dialog.dart';
 import 'package:dupe/l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Switches to turn each metadata source on or off, and the API keys of the
@@ -22,13 +21,7 @@ class SourcesSection extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-          child: Text(
-            l10n.settingsSources,
-            style: Theme.of(context).textTheme.titleSmall,
-          ),
-        ),
+        ListSectionHeader(l10n.settingsSources),
         for (final id in SourceId.values) ...[
           SwitchListTile(
             key: Key('source_${id.name}'),
@@ -57,13 +50,6 @@ class SourcesSection extends ConsumerWidget {
               onTap: () => _editKey(context, id),
             ),
         ],
-        ListTile(
-          key: const Key('volumeCountsTile'),
-          leading: const Icon(Icons.fact_check_outlined),
-          title: Text(l10n.volumeCountsTile),
-          subtitle: Text(l10n.volumeCountsTileHelp),
-          onTap: () => context.push(AppRoutes.volumeCounts),
-        ),
       ],
     );
   }
@@ -85,6 +71,8 @@ class SourcesSection extends ConsumerWidget {
     SourceId.openLibrary => 'Open Library',
     SourceId.comicVine => 'Comic Vine',
     SourceId.anilist => 'AniList',
+    SourceId.mangaUpdates => 'MangaUpdates',
+    SourceId.mangadex => 'MangaDex',
   };
 
   static String _help(SourceId id, AppLocalizations l10n) => switch (id) {
@@ -93,5 +81,7 @@ class SourcesSection extends ConsumerWidget {
     SourceId.openLibrary => l10n.sourceOpenLibraryHelp,
     SourceId.comicVine => l10n.sourceComicVineHelp,
     SourceId.anilist => l10n.sourceAnilistHelp,
+    SourceId.mangaUpdates => l10n.sourceMangaUpdatesHelp,
+    SourceId.mangadex => l10n.sourceMangaDexHelp,
   };
 }

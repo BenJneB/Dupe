@@ -97,6 +97,37 @@ void main() {
     expect(t2.volumeNumber, '2');
   });
 
+  test('a numbered collection without series link is not a series', () async {
+    // Real record: 225 "Tracts Gallimard" $v 50, 410 collection, no 461.
+    http.on((u) => true, fixture('bnf/isbn_9782073047342.xml'));
+
+    final r = (await provider.searchByIsbn('9782073047342'))!;
+
+    expect(r.title, 'Antidote au culte de la performance');
+    expect(r.seriesTitle, isNull);
+    expect(r.volumeNumber, isNull);
+  });
+
+  test('a genre-only subtitle is dropped (« Les fourmis : roman »)', () {
+    final r = parseUnimarcResponse(fixture('bnf/isbn_9782253251378.xml'))
+        .single;
+
+    expect(r.title, 'Les fourmis');
+    expect(r.subtitle, isNull);
+  });
+
+  test('a record without 461 keeps its 200 i subtitle (series name)', () {
+    // Real prerecord of Jupiter's Legacy T. 04: 200 a « Requiem (II),
+    // Finale », h T. 04, i Jupiter's Legacy, no 461.
+    final r = parseUnimarcResponse(fixture('bnf/isbn_9791039142922.xml'))
+        .single;
+
+    expect(r.title, 'Requiem (II), Finale');
+    expect(r.volumeNumber, '04');
+    expect(r.seriesTitle, isNull);
+    expect(r.subtitle, "Jupiter's Legacy");
+  });
+
   test('volume labels are cleaned', () {
     expect(cleanVolumeNumber('Tome 2'), '2');
     expect(cleanVolumeNumber('T. 12'), '12');
@@ -123,5 +154,46 @@ void main() {
       provider.searchByIsbn('9782266320481'),
       throwsA(isA<MetadataException>()),
     );
+  });
+
+  test('author search: printed works of the author (real response)', () async {
+    http.on((u) => true, fixture('bnf/author_larcenet.xml'));
+
+    final results = await provider.searchByAuthor('Manu Larcenet');
+
+    final query = http.requests.single.queryParameters;
+    expect(
+      query['query'],
+      'bib.author all "Manu Larcenet" and bib.doctype any "a"',
+    );
+    expect(query['maximumRecords'], '50');
+    expect(results, hasLength(50));
+    expect(results.every((r) => r.authors.isNotEmpty), isTrue);
+    expect(
+      results.where((r) => r.seriesTitle == 'Le combat ordinaire'),
+      isNotEmpty,
+    );
+  });
+
+  test('series volumes: every page of the title search', () async {
+    http
+      ..on(
+        (u) => u.queryParameters['startRecord'] == '51',
+        fixture('bnf/series_blue_lock_p2.xml'),
+      )
+      ..on((u) => true, fixture('bnf/series_blue_lock_p1.xml'));
+
+    final results = await provider.searchSeriesVolumes('Blue lock');
+
+    expect(http.requests.map((u) => u.queryParameters['startRecord']), [
+      null,
+      '51',
+    ]);
+    expect(
+      http.requests.first.queryParameters['query'],
+      'bib.title all "Blue lock" and bib.doctype any "a"',
+    );
+    // 58 records: the second page has no next position.
+    expect(results, hasLength(58));
   });
 }

@@ -1,5 +1,6 @@
 import 'package:dupe/features/collection/domain/enums.dart';
 import 'package:dupe/features/collection/domain/item.dart';
+import 'package:dupe/features/collection/domain/series_matching.dart';
 import 'package:dupe/features/collection/domain/volume_number.dart';
 
 /// Status of one slot (pastille) in the series volume grid.
@@ -68,12 +69,11 @@ class VolumeGrid {
     final copies = <String, List<Item>>{};
     final unnumbered = <Item>[];
     for (final item in items) {
-      final label = item.volumeNumber?.trim() ?? '';
-      if (label.isEmpty) {
+      final key = VolumeNumber.key(item.volumeNumber);
+      if (key == null) {
         unnumbered.add(item);
         continue;
       }
-      final key = VolumeNumber.asInt(label)?.toString() ?? label;
       (copies[key] ??= []).add(item);
     }
     for (final list in copies.values) {
@@ -102,7 +102,8 @@ class VolumeGrid {
         ),
     ];
     final specials =
-        byLabel.keys.where((k) => VolumeNumber.asInt(k) == null).toList()
+        // "0" is not in 1..max: shown with the specials ("HS 1").
+        byLabel.keys.where((k) => (VolumeNumber.asInt(k) ?? 0) < 1).toList()
           ..sort(VolumeNumber.compare);
     for (final key in specials) {
       slots.add(
@@ -145,7 +146,10 @@ class VolumeGrid {
     return VolumeGrid(
       slots: slots,
       toReadCount: slots.where(isToRead).length,
-      ownedCount: numbered.where(isOwned).length,
+      // Without a total, every owned volume counts ("3,5", "HS 1", "?").
+      ownedCount: totalVolumes == null
+          ? slots.where(isOwned).length
+          : numbered.where(isOwned).length,
       totalVolumes: totalVolumes,
       missingNumbers: followed
           ? [
@@ -158,7 +162,8 @@ class VolumeGrid {
 
   final List<VolumeSlot> slots;
 
-  /// Owned (or loaned) numbered volumes within the series range.
+  /// Owned (or loaned) numbered volumes within the series total, or every
+  /// owned volume when the total is unknown.
   final int ownedCount;
   final int? totalVolumes;
   final List<int> missingNumbers;
@@ -197,5 +202,19 @@ extension VolumeGridCover on VolumeGrid {
       }
     }
     return null;
+  }
+}
+
+extension VolumeSlotTitle on VolumeSlot {
+  /// The volume's own title: its `volumeTitle`, else (volumes added before
+  /// that field) its title when it is not the series title.
+  String? ownTitle(String seriesTitle) {
+    for (final copy in copies) {
+      final own = copy.volumeTitle?.trim();
+      if (own != null && own.isNotEmpty) return own;
+    }
+    final title = item?.title.trim();
+    if (title == null || title.isEmpty) return null;
+    return normalizeTitle(title) == normalizeTitle(seriesTitle) ? null : title;
   }
 }

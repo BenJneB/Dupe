@@ -8,22 +8,30 @@ import 'package:dupe/features/backup/data/auto_backups.dart';
 import 'package:dupe/features/backup/data/csv_codec.dart';
 import 'package:dupe/features/backup/data/csv_export.dart';
 import 'package:dupe/features/backup/data/file_io.dart';
+import 'package:dupe/features/backup/data/full_archive.dart';
 import 'package:dupe/features/backup/data/json_backup.dart';
 import 'package:dupe/features/backup/presentation/restore_dialog.dart';
 import 'package:dupe/features/collection/domain/collection_type.dart';
+import 'package:dupe/features/collection/domain/volume_number.dart';
+import 'package:dupe/features/covers/data/cover_providers.dart';
 import 'package:dupe/l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Backup / export / import actions of the settings screen.
+///
+/// The texts and the provider container are taken at creation: an action
+/// carries on (restore, export after the share sheet) even when its screen
+/// is closed meanwhile; only dialogs and navigation need [context].
 class BackupActions {
-  const new(this.context, this.ref);
+  new(this.context)
+    : _l10n = AppLocalizations.of(context),
+      ref = ProviderScope.containerOf(context, listen: false);
 
   final BuildContext context;
-  final WidgetRef ref;
-
-  AppLocalizations get _l10n => AppLocalizations.of(context);
+  final ProviderContainer ref;
+  final AppLocalizations _l10n;
 
   String _stamp() {
     final d = ref.read(clockProvider)();
@@ -59,6 +67,40 @@ class BackupActions {
         );
     return saved ? _l10n.exportDone : null;
   });
+
+  /// Zip with the backup and every photo (phase 31).
+  Future<void> exportArchive() => _guard(() async {
+    final (:bytes, :photos) = await _archive().export(
+      now: ref.read(clockProvider)(),
+    );
+    final saved = await ref
+        .read(fileIoProvider)
+        .save(
+          'dupe-archive-${_stamp()}.zip',
+          bytes,
+          mimeType: 'application/zip',
+        );
+    return saved ? _l10n.fullArchiveSaved(photos) : null;
+  });
+
+  Future<void> restoreArchive() => _guard(() async {
+    final file = await ref
+        .read(fileIoProvider)
+        .open(
+          label: 'Zip',
+          extensions: const ['zip'],
+          mimeTypes: const ['application/zip'],
+        );
+    if (file == null) return null;
+    final (:rows, :photos) = await _archive().restore(file.bytes);
+    return _l10n.fullArchiveRestored(rows, photos);
+  });
+
+  FullArchive _archive() => FullArchive(
+    ref.read(appDatabaseProvider),
+    ref.read(coverPhotosProvider),
+    ref.read(coverStoreProvider),
+  );
 
   Future<void> restoreJson() => _guard(() async {
     final file = await ref
@@ -131,9 +173,7 @@ class BackupActions {
         series[b.seriesId]?.title ?? b.title,
       );
       if (byTitle != 0) return byTitle;
-      return (int.tryParse(a.volumeNumber ?? '') ?? 0).compareTo(
-        int.tryParse(b.volumeNumber ?? '') ?? 0,
-      );
+      return VolumeNumber.compare(a.volumeNumber, b.volumeNumber);
     });
     final saved = await ref
         .read(fileIoProvider)

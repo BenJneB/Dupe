@@ -26,8 +26,35 @@ class LoanActions {
     DateTime? dueAt,
   }) async {
     final loan = await _repo.lend(item.id, borrower: borrower, dueAt: dueAt);
-    if (dueAt != null) await _reminders.schedule(loan, item.title);
+    if (dueAt != null) await _reminders.schedule(loan, item);
     return loan;
+  }
+
+  /// A reminder of a loan due on [dueAt] would show: scheduling is possible
+  /// here and notifications are allowed (recette N-01: they were off).
+  Future<bool> reminderWillShow(DateTime? dueAt) async =>
+      dueAt == null ||
+      !_reminders.canSchedule ||
+      await _reminders.notificationsAllowed();
+
+  /// At start-up (Android): reminders of the current loans scheduled again,
+  /// those of returned loans and deleted volumes cancelled. Covers a
+  /// reinstalled app (scheduled reminders are lost) and loans created or
+  /// returned on another device. Scheduling a loan again replaces its
+  /// reminder (same id).
+  Future<void> syncReminders() async {
+    if (!_reminders.canSchedule) return;
+    for (final (:loan, :item) in await _repo.allLoans()) {
+      if (loan.dueAt == null) continue;
+      if (loan.isActive) {
+        await _reminders.schedule(loan, item);
+      } else {
+        await _reminders.cancel(loan);
+      }
+    }
+    for (final (:loan, item: _) in await _repo.loansOfDeletedItems()) {
+      await _reminders.cancel(loan);
+    }
   }
 
   Future<void> markReturned(Loan loan) async {
@@ -35,10 +62,11 @@ class LoanActions {
     await _reminders.cancel(loan);
   }
 
-  /// At start-up where reminders cannot be scheduled: one notification per
-  /// day listing the overdue loans.
+  /// At start-up: one notification per day listing the overdue loans. The
+  /// only reminder on desktop; on Android, it covers loans whose reminder
+  /// could not be scheduled (synced already overdue; lent after the reminder
+  /// time of its due day, notified the next day).
   Future<void> notifyOverdueOnStartup() async {
-    if (_reminders.canSchedule) return;
     final now = _now();
     final today =
         '${now.year}-${now.month.toString().padLeft(2, '0')}-'

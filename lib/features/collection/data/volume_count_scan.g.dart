@@ -50,7 +50,7 @@ final class VolumeCountScanProvider
   }
 }
 
-String _$volumeCountScanHash() => r'484ec9dd7970657ef2bb48bad225c6f41e721ee0';
+String _$volumeCountScanHash() => r'51b65cc7f805015b8fea85c8d343b3a689a9f74d';
 
 /// Checks, one by one (sources are rate limited), every series whose total
 /// is unknown and that has a series source; nothing is saved before the

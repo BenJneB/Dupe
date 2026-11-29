@@ -47,7 +47,7 @@ final class MissingCoversFillProvider
   }
 }
 
-String _$missingCoversFillHash() => r'5bcad8acff16109a4c317512546f4a0af5b06f8d';
+String _$missingCoversFillHash() => r'99eb1dbba3f0027d639d891a6abbc9d924ce0c43';
 
 /// Looks up, one by one, a cover for every item that has none or whose
 /// cover does not download.

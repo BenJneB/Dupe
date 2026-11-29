@@ -58,6 +58,12 @@ abstract final class ImportValues {
   };
 
   /// "7,20 €", "7.20", "$4.99" -> 7.2.
+  /// "oui" / "x" / "yes" / "1" (the export writes "oui"); empty is no.
+  static bool flag(String? v) => switch (v == null ? '' : _f(v)) {
+    'oui' || 'o' || 'x' || 'yes' || 'y' || 'true' || '1' => true,
+    _ => false,
+  };
+
   static double? price(String? v) => v == null
       ? null
       : Formatters.parseDecimal(v.replaceAll(RegExp(r'[^\d,.\-]'), ''));
@@ -78,8 +84,9 @@ abstract final class ImportValues {
   static DateTime? _date(String y, String m, String d) {
     final month = int.parse(m);
     final day = int.parse(d);
-    if (month < 1 || month > 12 || day < 1 || day > 31) return null;
-    return DateTime(int.parse(y), month, day);
+    final date = DateTime(int.parse(y), month, day);
+    // DateTime rolls over (31/02 -> 3 March): such a date is invalid.
+    return date.month == month && date.day == day ? date : null;
   }
 
   /// "A, B", "A; B", "A / B", "A & B".

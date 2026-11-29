@@ -5,9 +5,13 @@ import 'package:dupe/features/collection/data/collection_repository.dart';
 import 'package:dupe/features/collection/domain/collection_type.dart';
 import 'package:dupe/features/collection/domain/enums.dart';
 import 'package:dupe/features/collection/domain/item.dart';
+import 'package:dupe/features/collection/domain/item_checks.dart';
+import 'package:dupe/features/collection/domain/metadata_mapping.dart';
+import 'package:dupe/features/collection/domain/same_volume.dart';
 import 'package:dupe/features/collection/domain/series.dart';
 import 'package:dupe/features/collection/domain/series_matching.dart';
 import 'package:dupe/features/collection/domain/volume_number.dart';
+import 'package:dupe/features/covers/domain/edition_match.dart';
 import 'package:dupe/features/scan/domain/store_check.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -44,15 +48,35 @@ class StoreChecker {
       preferredType: type,
     );
     if (series == null) {
-      yield StoreCheck(verdict: StoreVerdict.unknown, metadata: metadata);
+      // A standalone book owned in another edition (phase 25): same main
+      // title and a common author, both required.
+      final other = (await _repo.listStandaloneItems())
+          .where(
+            (i) => sameStandaloneBook(
+              metadata,
+              title: i.title,
+              authors: i.authors,
+            ),
+          )
+          .firstOrNull;
+      yield other == null
+          ? StoreCheck(verdict: StoreVerdict.unknown, metadata: metadata)
+          : await _fromItem(other, otherEdition: metadata);
       return;
     }
     final items = await _repo.listSeriesItems(series.id);
-    final copy = _sameVolume(items, metadata.volumeNumber);
+    final copy = sameVolume(items, metadata.volumeNumber);
     if (copy != null) {
-      // Owned volume added without ISBN (grid, range): remember it.
-      final remember = copy.isbn13 == null;
-      final item = remember ? copy.copyWith(isbn13: isbn13) : copy;
+      // Volume added without ISBN (grid, range, previous volumes): remember
+      // the ISBN and fill its empty fields (recette: WARP 1-2 left empty).
+      final remember = copy.hasNoIsbn;
+      final item = remember
+          ? fillBlanks(
+              copy.copyWith(isbn13: isbn13),
+              metadata,
+              seriesTitle: series.title,
+            )
+          : copy;
       if (remember) await _repo.saveItem(item);
       yield await _fromItem(
         item,
@@ -68,20 +92,6 @@ class StoreChecker {
       ownedNumbers: _ownedNumbers(items),
       metadata: metadata,
     );
-  }
-
-  /// Copy of volume [number] in [items]; an owned copy wins over a wish.
-  Item? _sameVolume(List<Item> items, String? number) {
-    if (number == null) return null;
-    final wanted = VolumeNumber.asInt(number)?.toString() ?? number.trim();
-    final copies = items.where(
-      (i) =>
-          (VolumeNumber.asInt(i.volumeNumber)?.toString() ??
-              i.volumeNumber?.trim()) ==
-          wanted,
-    );
-    return copies.where((i) => i.ownership == Ownership.possede).firstOrNull ??
-        copies.firstOrNull;
   }
 
   List<int> _ownedNumbers(List<Item> items) => {

@@ -1,5 +1,6 @@
 import 'package:dupe/features/collection/domain/enums.dart';
 import 'package:dupe/features/collection/domain/item.dart';
+import 'package:dupe/features/collection/domain/item_checks.dart';
 import 'package:dupe/features/collection/domain/series.dart';
 
 /// One row of a collection tab: a series or a standalone item.
@@ -18,6 +19,8 @@ class SeriesEntry extends CollectionEntry {
     this.unreadCount = 0,
     this.firstVolumeCover,
     this.highestVolume,
+    this.missingIsbnCount = 0,
+    this.signedCount = 0,
   });
 
   final Series series;
@@ -27,6 +30,12 @@ class SeriesEntry extends CollectionEntry {
 
   /// Highest plain volume number among the items (owned or wished).
   final int? highestVolume;
+
+  /// Owned volumes without ISBN (quality marker).
+  final int missingIsbnCount;
+
+  /// Signed volumes (phase 31).
+  final int signedCount;
 
   /// Owned volumes (distinct numbers) not deleted.
   final int ownedCount;
@@ -62,6 +71,18 @@ class SeriesEntry extends CollectionEntry {
   }
 }
 
+/// Owned volumes among [entries]: series volumes (as counted in the list)
+/// plus owned standalone books.
+int ownedVolumes(Iterable<CollectionEntry> entries) => entries.fold(
+  0,
+  (sum, e) =>
+      sum +
+      switch (e) {
+        SeriesEntry(:final ownedCount) => ownedCount,
+        ItemEntry(:final item) => item.ownership == Ownership.possede ? 1 : 0,
+      },
+);
+
 extension EntryReading on CollectionEntry {
   /// In "Ma pile à lire": owned and not read yet.
   bool get isToRead => switch (this) {
@@ -86,4 +107,18 @@ class ItemEntry extends CollectionEntry {
 
 enum CollectionSort { title, recent, progress }
 
-enum CompletionFilter { all, complete, incomplete }
+enum CompletionFilter { all, complete, incomplete, signed }
+
+extension EntryMissingIsbn on CollectionEntry {
+  /// Owned books without ISBN in this row: a series' volumes, or the book.
+  int get missingIsbnCount => switch (this) {
+    SeriesEntry(:final missingIsbnCount) => missingIsbnCount,
+    ItemEntry(:final item) => item.lacksIsbn ? 1 : 0,
+  };
+
+  /// Signed books in this row (phase 31).
+  int get signedCount => switch (this) {
+    SeriesEntry(:final signedCount) => signedCount,
+    ItemEntry(:final item) => item.isSigned ? 1 : 0,
+  };
+}

@@ -3,79 +3,67 @@ import 'package:dupe/core/database/app_database.dart';
 import 'package:dupe/core/utils/streams.dart';
 import 'package:dupe/features/collection/domain/collection_entry.dart';
 import 'package:dupe/features/collection/domain/collection_type.dart';
-import 'package:dupe/features/collection/domain/enums.dart';
+import 'package:dupe/features/collection/domain/item.dart';
+import 'package:dupe/features/collection/domain/item_checks.dart';
+import 'package:dupe/features/collection/domain/series.dart';
+import 'package:dupe/features/collection/domain/volume_grid.dart';
+import 'package:dupe/features/collection/domain/volume_number.dart';
 
 /// Rows of a collection tab: series of [type] with their counts, plus
-/// standalone items.
+/// standalone items of [type].
+///
+/// The counts come from [VolumeGrid], the series grid itself: one rule for
+/// "owned", "to read", the cover… (they used to be rewritten in SQL, and
+/// drifted apart). A personal collection is a few thousand items: grouping
+/// them in Dart costs less than the correlated subqueries did.
 Stream<List<CollectionEntry>> watchCollectionEntries(
   AppDatabase db,
   CollectionType type,
+) => combineLatest(
+  (db.select(
+    db.seriesTable,
+  )..where((t) => t.type.equalsValue(type) & t.deletedAt.isNull())).watch(),
+  (db.select(db.itemsTable)..where((t) => t.deletedAt.isNull())).watch(),
+  (series, items) => collectionEntries(series, items, type),
+);
+
+/// [series] of [type] with their counts from [items], then the standalone
+/// items of [type].
+List<CollectionEntry> collectionEntries(
+  List<Series> series,
+  List<Item> items,
+  CollectionType type,
 ) {
-  final s = db.seriesTable;
-  final i = db.itemsTable;
-  final activeItem = i.deletedAt.isNull();
-  final owned = activeItem & i.ownership.equalsValue(Ownership.possede);
-  // Distinct volumes: several copies (editions) of a volume count once.
-  final volume = coalesce([i.volumeNumber, i.id]);
-  final ownedCount = volume.count(distinct: true, filter: owned);
-  final unreadCount = volume.count(
-    distinct: true,
-    filter: owned & i.readingStatus.isInValues(toReadStatuses),
+  final bySeries = <String, List<Item>>{};
+  for (final i in items) {
+    if (i.seriesId case final id?) (bySeries[id] ??= []).add(i);
+  }
+  return [
+    for (final s in series) _entry(s, bySeries[s.id] ?? const []),
+    for (final i in items)
+      if (i.seriesId == null && i.type == type) ItemEntry(i),
+  ];
+}
+
+SeriesEntry _entry(Series series, List<Item> items) {
+  final grid = VolumeGrid.compute(
+    items: items,
+    totalVolumes: series.totalVolumes,
+    followed: false,
   );
-  final itemCount = i.id.count(filter: activeItem);
-  // Cover of the first volume with one, numbered volumes first (as in the
-  // series grid).
-  const firstCover = CustomExpression<String>('''
-    (SELECT c.cover_url FROM items c
-     WHERE c.series_id = series.id AND c.deleted_at IS NULL
-       AND c.cover_url IS NOT NULL AND c.cover_url <> ''
-     ORDER BY c.volume_number GLOB '[0-9]*' DESC,
-       CAST(c.volume_number AS REAL), c.volume_number, c.created_at
-     LIMIT 1)''');
-  // Highest plain volume number ("12", not "HS 2").
-  const highestVolume = CustomExpression<int>('''
-    (SELECT MAX(CAST(c.volume_number AS INTEGER)) FROM items c
-     WHERE c.series_id = series.id AND c.deleted_at IS NULL
-       AND c.volume_number GLOB '[0-9]*'
-       AND c.volume_number NOT GLOB '*[^0-9]*')''');
-
-  final seriesQuery =
-      db.select(s).join([leftOuterJoin(i, i.seriesId.equalsExp(s.id))])
-        ..where(s.type.equalsValue(type) & s.deletedAt.isNull())
-        ..groupBy([s.id])
-        ..addColumns([
-          ownedCount,
-          unreadCount,
-          itemCount,
-          firstCover,
-          highestVolume,
-        ]);
-
-  final seriesStream = seriesQuery.watch().map(
-    (rows) => [
-      for (final row in rows)
-        SeriesEntry(
-          series: row.readTable(s),
-          ownedCount: row.read(ownedCount) ?? 0,
-          unreadCount: row.read(unreadCount) ?? 0,
-          itemCount: row.read(itemCount) ?? 0,
-          firstVolumeCover: row.read(firstCover),
-          highestVolume: row.read(highestVolume),
-        ),
-    ],
+  int? highest;
+  for (final i in items) {
+    final n = VolumeNumber.asInt(i.volumeNumber);
+    if (n != null && (highest == null || n > highest)) highest = n;
+  }
+  return SeriesEntry(
+    series: series,
+    ownedCount: grid.ownedCount,
+    unreadCount: grid.toReadCount,
+    itemCount: items.length,
+    firstVolumeCover: grid.firstCover,
+    highestVolume: highest,
+    missingIsbnCount: items.where((i) => i.lacksIsbn).length,
+    signedCount: items.where((i) => i.isSigned).length,
   );
-  final standalone =
-      (db.select(i)..where(
-            (t) =>
-                t.type.equalsValue(type) &
-                t.seriesId.isNull() &
-                t.deletedAt.isNull(),
-          ))
-          .watch();
-
-  // Both queries touch the items table, so drift re-runs them together on
-  // item changes; combine the latest values of each.
-  return combineLatest(seriesStream, standalone, (series, items) {
-    return <CollectionEntry>[...series, ...items.map(ItemEntry.new)];
-  });
 }
