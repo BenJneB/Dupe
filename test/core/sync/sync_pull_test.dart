@@ -137,4 +137,29 @@ void main() {
     // Done once: the next sync is incremental again.
     expect((await pc.sync()).pulled, 0);
   });
+  test('refused covers travel as a JSON array (jsonb), the old string form '
+      'pulled too', () async {
+    final id = await addBook(phone, 'Refusé');
+    final item = (await phone.repo.getItem(id))!;
+    await phone.repo.saveItem(item.copyWith(refusedCovers: ['k1']));
+    await phone.sync();
+    // jsonb on the server: a list, not its JSON text.
+    expect(remote.tables['items']![id]!['refused_covers'], ['k1']);
+    await pc.sync();
+    expect((await pc.repo.getItem(id))!.refusedCovers, ['k1']);
+
+    // A row pushed by the buggy version holds the JSON text.
+    final row = {...remote.tables['items']![id]!}..remove('server_updated_at');
+    final later = DateTime.parse(row['updated_at']! as String)
+        .add(const Duration(minutes: 1));
+    await remote.upsert('items', [
+      {
+        ...row,
+        'refused_covers': '["k1","k2"]',
+        'updated_at': later.toUtc().toIso8601String(),
+      },
+    ]);
+    await pc.sync();
+    expect((await pc.repo.getItem(id))!.refusedCovers, ['k1', 'k2']);
+  });
 }
