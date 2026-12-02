@@ -509,6 +509,9 @@ lot (propositions décochables, rien d'enregistré avant « Appliquer ») ; ques
 - [x] **U-02** Plus → Qualité (anciennement Paramètres → Sources) → « Vérifier le nombre de tomes des séries » sur la vraie collection :
       propositions plausibles (titres identiques), décocher une erreur éventuelle, Appliquer.
       — OK 2026-11-16 : seul I hate Fairyland trouvé (mêmes limites que `U-01`).
+- [ ] **U-07** (2026-12-02) « Vérifier le nombre de tomes des séries » se lance d'un appui dans Qualité, sans
+      ouvrir de page (progression dans la tuile, comme les couvertures) ; à la fin, « Nombres de tomes proposés (N) »
+      apparaît sous les compteurs, ouvre la liste à cocher, et disparaît après « Appliquer ».
 - [ ] **U-03** Scanner le tome 1 d'une nouvelle série : « Combien de tomes compte la série ? » (pré-rempli pour un
       manga ou un comic si la source connaît la série, vide pour une BD) ; « Plus tard » ne change rien.
 - [x] **U-04** Écran d'une série → icône liste : couvertures, « Tome N », titres propres des tomes (BnF), statut

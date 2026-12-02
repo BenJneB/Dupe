@@ -634,11 +634,29 @@ abstract class AppLocalizations {
   /// **'Combien de tomes compte la série ?'**
   String get nextVolumesTitle;
 
-  /// No description provided for @volumeCountsTitle.
+  /// No description provided for @volumeCountProposalsTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Nombre de tomes des séries'**
-  String get volumeCountsTitle;
+  /// **'Nombres de tomes proposés'**
+  String get volumeCountProposalsTitle;
+
+  /// No description provided for @volumeCountProposalsTileHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trouvés pour les séries sans total : à valider'**
+  String get volumeCountProposalsTileHelp;
+
+  /// No description provided for @volumeCountProposalsHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trouvés sur AniList (tomes japonais) ou Comic Vine : décoche ceux qui ne correspondent pas à ton édition. Rien n’est modifié avant ta validation.'**
+  String get volumeCountProposalsHelp;
+
+  /// No description provided for @volumeCountProposalsEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune proposition en attente : lance « Vérifier le nombre de tomes des séries » dans Qualité.'**
+  String get volumeCountProposalsEmpty;
 
   /// No description provided for @volumeCountsTile.
   ///
@@ -651,18 +669,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Mangas (AniList) et comics (Comic Vine) sans nombre total : propositions à valider'**
   String get volumeCountsTileHelp;
-
-  /// No description provided for @volumeCountsHelp.
-  ///
-  /// In fr, this message translates to:
-  /// **'Cherche le nombre total de tomes des séries qui n’en ont pas (mangas et comics). Rien n’est modifié avant ta validation.'**
-  String get volumeCountsHelp;
-
-  /// No description provided for @volumeCountsRun.
-  ///
-  /// In fr, this message translates to:
-  /// **'Lancer'**
-  String get volumeCountsRun;
 
   /// No description provided for @volumeCountsProgress.
   ///

@@ -95,8 +95,9 @@ Description détaillée des choix techniques et de l'organisation du code (dépl
   - `loadItemDraft` / `applyAttachment` : `features/collection/data/item_drafts.dart` (partagés formulaire/rafale).
 - Nombre de tomes (v4 phase 23) : `matchSeriesTotal` (titre identique seulement) + `checkVolumeCount` ;
   `series_total_actions.dart` (menu « Vérifier le nombre de tomes », question au premier tome numéroté d'une série
-  sans total, pré-remplie, délai 5 s) ; `VolumeCountScan` + `volume_counts_screen.dart` (Plus → Qualité, en
-  lot, propositions à valider). Vue liste des tomes : `volume_list_view.dart`, bascule `VolumesAsList`.
+  sans total, pré-remplie, délai 5 s) ; `VolumeCountScan` lancé par `VolumeCountsTile` (Plus → Qualité, en lot,
+  progression dans la tuile comme les autres actions) → entrée « Nombres de tomes proposés » de Qualité (si des
+  propositions attendent) → `volume_counts_screen.dart` (liste à cocher, rien d'écrit avant « Appliquer »). Vue liste des tomes : `volume_list_view.dart`, bascule `VolumesAsList`.
 - Éditions et couvertures (v4 phase 25) : `covers/domain/edition_match.dart` (`sameWork`, `sameStandaloneBook`) ;
   « Compléter les couvertures manquantes » (`missing_covers.dart`) ne vérifie que les livres sans couverture ou
   dont la couverture n'est pas en cache (`coverCandidates`, test local), et saute 30 jours un ISBN cherché sans

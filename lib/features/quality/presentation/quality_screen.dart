@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:dupe/app/router.dart';
 import 'package:dupe/app/widgets/form_helpers.dart';
+import 'package:dupe/features/collection/data/volume_count_scan.dart';
 import 'package:dupe/features/collection/presentation/series_completion/series_isbn_tile.dart';
+import 'package:dupe/features/collection/presentation/volume_counts/volume_counts_tile.dart';
 import 'package:dupe/features/collection/presentation/volume_titles/volume_titles_tile.dart';
 import 'package:dupe/features/covers/data/cover_proposals.dart';
 import 'package:dupe/features/covers/presentation/missing_covers_tile.dart';
@@ -25,6 +27,10 @@ class QualityScreen extends ConsumerWidget {
     final quality = ref.watch(collectionQualityProvider).value;
     final markIsbn = ref.watch(missingIsbnInGridProvider).value ?? false;
     final proposals = ref.watch(coverProposalsProvider).length;
+    // Totals found by "Vérifier le nombre de tomes", waiting for approval.
+    final totals = ref.watch(
+      volumeCountScanProvider.select((s) => s.running ? 0 : s.proposals.length),
+    );
     return Scaffold(
       appBar: AppBar(title: Text(l10n.qualityTitle)),
       body: ListView(
@@ -56,6 +62,15 @@ class QualityScreen extends ConsumerWidget {
               trailing: Text('$proposals', style: text.titleMedium),
               onTap: () => context.push(AppRoutes.coverProposals),
             ),
+          if (totals > 0)
+            ListTile(
+              key: const Key('qualityVolumeCountProposals'),
+              leading: const Icon(Icons.functions),
+              title: Text(l10n.volumeCountProposalsTitle),
+              subtitle: Text(l10n.volumeCountProposalsTileHelp),
+              trailing: Text('$totals', style: text.titleMedium),
+              onTap: () => context.push(AppRoutes.volumeCounts),
+            ),
           if ((quality?.count(QualityIssue.noIsbn) ?? 0) > 0)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -80,12 +95,7 @@ class QualityScreen extends ConsumerWidget {
           const MissingCoversTile(),
           const VolumeTitlesTile(),
           const SeriesIsbnTile(),
-          ListTile(
-            leading: const Icon(Icons.functions),
-            title: Text(l10n.volumeCountsTile),
-            subtitle: Text(l10n.volumeCountsTileHelp),
-            onTap: () => context.push(AppRoutes.volumeCounts),
-          ),
+          const VolumeCountsTile(),
         ],
       ),
     );

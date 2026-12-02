@@ -99,6 +99,11 @@ dans l'écran Journal. Une panne des nouveautés sur Android est donc muette.
   pendant que Paramètres est ouvert (relu à la prochaine ouverture). Les passages « rien à faire » ne sont pas
   journalisés (seulement gardés pour la tuile) pour ne pas remplir le journal deux fois par jour.
 - **Non vérifié** : sur le téléphone, appli fermée (`BG-01` à `BG-03`, avec `AL-03`).
+- **Ajout (2026-12-02, question de l'utilisateur)** : dans Qualité, « Vérifier le nombre de tomes des séries »
+  ouvrait une page avec un bouton « Lancer », contrairement aux autres actions automatiques. Désormais elle se lance
+  dans sa tuile (`VolumeCountsTile`, progression, échecs) ; les totaux trouvés attendent dans une entrée « Nombres de
+  tomes proposés (N) » sous les compteurs (comme « Couvertures proposées »), qui ouvre la liste à cocher
+  (validation gardée : AniList donne les tomes japonais). Test : `series_total_test.dart` ; réel : `U-07`.
 
 ### Phase 40 — Sauvegardes vérifiées
 Les sauvegardes automatiques et manuelles ne sont jamais relues : un fichier tronqué ne se découvre qu'au moment

@@ -232,7 +232,7 @@ void main() {
     expect(find.text('Combien de tomes compte la série ?'), findsNothing);
   });
 
-  testWidgets('settings: check every series, uncheck one, apply the rest', (
+  testWidgets('quality: checked in the tile, approved in the proposals', (
     tester,
   ) async {
     final db = await pumpApp(
@@ -251,8 +251,10 @@ void main() {
       },
       seriesLookup: SeriesLookup(anilist: FakeAniList()),
     );
-    await goTo(tester, AppRoutes.volumeCounts);
-    await tester.tap(find.byKey(const Key('volumeCountsRun')));
+    await goTo(tester, AppRoutes.quality);
+    expect(find.byKey(const Key('qualityVolumeCountProposals')), findsNothing);
+    // Runs in place, like the other automatic actions (no page).
+    await tapTile(tester, 'volumeCountsTile');
     await tester.pumpAndSettle();
 
     // 2 manga series without total (Kaamelott is a BD: no source; the
@@ -261,11 +263,19 @@ void main() {
       find.text('2 séries vérifiées · 1 nombre(s) de tomes trouvé(s)'),
       findsOneWidget,
     );
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('qualityVolumeCountProposals')),
+      -200,
+    );
+    await tester.tap(find.byKey(const Key('qualityVolumeCountProposals')));
+    await tester.pumpAndSettle();
     expect(find.text('One Piece : 107 tomes'), findsOneWidget);
     await tester.tap(find.byKey(const Key('volumeCountsApply')));
     await tester.pumpAndSettle();
 
     expect(find.text('1 série mise à jour'), findsOneWidget);
+    // Back in Quality: nothing left to approve.
+    expect(find.byKey(const Key('qualityVolumeCountProposals')), findsNothing);
     final totals = await tester.runAsync(
       () => db.select(db.seriesTable).map((s) => s.totalVolumes).get(),
     );

@@ -387,7 +387,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get nextVolumesTitle => 'Combien de tomes compte la série ?';
 
   @override
-  String get volumeCountsTitle => 'Nombre de tomes des séries';
+  String get volumeCountProposalsTitle => 'Nombres de tomes proposés';
+
+  @override
+  String get volumeCountProposalsTileHelp =>
+      'Trouvés pour les séries sans total : à valider';
+
+  @override
+  String get volumeCountProposalsHelp =>
+      'Trouvés sur AniList (tomes japonais) ou Comic Vine : décoche ceux qui ne correspondent pas à ton édition. Rien n’est modifié avant ta validation.';
+
+  @override
+  String get volumeCountProposalsEmpty =>
+      'Aucune proposition en attente : lance « Vérifier le nombre de tomes des séries » dans Qualité.';
 
   @override
   String get volumeCountsTile => 'Vérifier le nombre de tomes des séries';
@@ -395,13 +407,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get volumeCountsTileHelp =>
       'Mangas (AniList) et comics (Comic Vine) sans nombre total : propositions à valider';
-
-  @override
-  String get volumeCountsHelp =>
-      'Cherche le nombre total de tomes des séries qui n’en ont pas (mangas et comics). Rien n’est modifié avant ta validation.';
-
-  @override
-  String get volumeCountsRun => 'Lancer';
 
   @override
   String volumeCountsProgress(int done, int total) {
