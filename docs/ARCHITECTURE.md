@@ -207,6 +207,12 @@ Description détaillée des choix techniques et de l'organisation du code (dépl
   erreurs Flutter/non attrapées + `LogObserver` (échecs de providers) + synchro (une entrée par changement
   d'échec, pas toutes les 30 s) + sources de métadonnées. Jamais de secret dans le journal. Écran
   `/plus/a-propos/journal` (copier, partager via `FileIo`, vider). Tests : `appLog.clear()` en début de test.
+  Tâche de fond Android (v5 phase 39) : son propre fichier `dupe_log_bg.jsonl` (`AppLog.backgroundFileName` ;
+  jamais le fichier de l'appli, deux moteurs l'écriraient à la fois) ; l'appli le lit seulement
+  (`watchBackground` au démarrage, `reloadBackground` à l'ouverture du Journal), fusionne par date, marque
+  « tâche de fond » (`LogEntry.background`) ; « Vider » vide les deux. `LogEntry` dans `log_entry.dart`
+  (réexporté par `app_log.dart`). En test, `appLog` est créé dans la zone du premier test qui le touche :
+  `clear()` n'attend les écritures que s'il en a lancé.
 - Messages d'erreur : `app/error_text.dart` — `errorText(l10n, e)` (phrase française) / `reportError` (journal +
   phrase). Jamais `'$e'` à l'écran.
 - `AppRoutes` est dans `app/app_routes.dart` (réexporté par `router.dart`).
@@ -319,7 +325,8 @@ Description détaillée des choix techniques et de l'organisation du code (dépl
   réseau requis, Wi-Fi si demandé, batterie pas faible, même `runIfDue` dans son propre `ProviderContainer` et sa
   propre connexion à la base (`runReleaseTask`) ; replanifiée au démarrage et à chaque changement de réglage par
   `ReleaseSettings.scheduleBackground`, annulée si les nouveautés sont coupées ; `busy_timeout` SQLite de 5 s pour
-  les écritures simultanées ; `FakeReleaseBackground` en test) → séries suivies via `SeriesCatalogSource` + `nextVolumes`, auteurs suivis via `SuggestionSources` +
+  les écritures simultanées ; `FakeReleaseBackground` en test ; dernier passage `BackgroundRun` (`releases_background_last` :
+  date, `checked` / `skipped` / `failed`, nombre) affiché sur Android dans Paramètres → Nouveautés) → séries suivies via `SeriesCatalogSource` + `nextVolumes`, auteurs suivis via `SuggestionSources` +
   `newBooks` → `ReleasesRepository.addIfNew` (id UUID v5 de la clé, une alerte par clé ou ISBN) →
   `ReleaseNotifications`. Premier passage d'une série ou d'un auteur : seulement les sorties de l'année et de l'an
   dernier (`isRecentRelease`, l'année de la notice), puis référence (relevés locaux `releases_base_*`,

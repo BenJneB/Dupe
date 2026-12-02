@@ -55,4 +55,59 @@ void main() {
     log.info('x', 'still logged');
     expect(log.entries.single.message, 'still logged');
   });
+
+  group('background task journal (PLAN_V5 phase 39)', () {
+    test('its entries are shown merged by date and marked', () async {
+      final bgFile = File('${dir.path}/bg.jsonl');
+      final task = AppLog(now: now);
+      final app = AppLog(now: now)..info('sync', 'before');
+      await task.attach(bgFile);
+      task.error('releases', StateError('BnF down'));
+      await task.flush();
+      app.info('sync', 'after');
+
+      await app.watchBackground(bgFile);
+
+      expect(app.entries.map((e) => e.message), [
+        'before',
+        'Bad state: BnF down',
+        'after',
+      ]);
+      expect(app.entries.map((e) => e.background), [false, true, false]);
+      expect(app.export(), contains('[releases, background] Bad state'));
+    });
+
+    test('read again after a new run; a missing file is no error', () async {
+      final bgFile = File('${dir.path}/bg.jsonl');
+      final app = AppLog(now: now);
+      await app.watchBackground(bgFile);
+      expect(app.entries, isEmpty);
+
+      final task = AppLog(now: now);
+      await task.attach(bgFile);
+      task.info('releases', 'Background check: 2 new');
+      await task.flush();
+      await app.reloadBackground();
+
+      expect(app.entries.single.message, 'Background check: 2 new');
+    });
+
+    test('clearing the journal empties the background file too', () async {
+      final bgFile = File('${dir.path}/bg.jsonl');
+      final task = AppLog(now: now);
+      await task.attach(bgFile);
+      task.warning('releases', 'w');
+      await task.flush();
+      final app = AppLog(now: now);
+      await app.attach(File('${dir.path}/app.jsonl'));
+      await app.watchBackground(bgFile);
+      expect(app.entries, hasLength(1));
+
+      await app.clear();
+      await app.reloadBackground();
+
+      expect(app.entries, isEmpty);
+      expect(await bgFile.readAsString(), isEmpty);
+    });
+  });
 }

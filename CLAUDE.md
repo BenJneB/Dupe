@@ -2,12 +2,13 @@
 
 Application Flutter personnelle de gestion de collection (mangas, BD, comics, livres), pour Android, Linux et
 Windows, avec synchro Supabase optionnelle.
-**État courant et suite du projet : `PLAN_V4.md`** (à relire avant chaque phase ; tenir à jour son tableau §3 et
+**État courant et suite du projet : `PLAN_V5.md`** (à relire avant chaque phase ; tenir à jour son tableau §3 et
 ajouter un bilan « Réalisé / Écarts / Non vérifié » sous chaque phase terminée).
 Historique : `PLAN.md` (spécification v1, phases 0-8) et `PLAN_V2.md` (phases 9-13, état au 2026-11-14).
-Suite : `PLAN_V4.md` (phases 22-37, ordre d'exécution et décisions dans son §3). Phases 22-25, 29-34 et 37 faites ;
+v4 : `PLAN_V4.md` (phases 22-37, ordre d'exécution et décisions dans son §3). Phases 22-25, 29-34 et 37 faites ;
 PWA (36) et livres numériques (27-28) abandonnés pour le moment (2026-11-20) ; tests manuels (recette v3 restante
-et recette v4, phases 26 et 35) plus tard. En cours : corrections et améliorations tirées des écarts des bilans.
+et recette v4, phases 26 et 35) plus tard. Corrections tirées des écarts faites. **Suite : `PLAN_V5.md`** (phases 39-47 puis recette 38 + 35 à la toute fin : fiabilité,
+doublons, inventaire, clavier PC, nettoyages ; ordre dans son §3), rédigé le 2026-12-02.
 `PLAN_V3.md` prime en cas de contradiction (ex. Supabase **local** autorisé pour les tests, projet distant
 toujours interdit). Recettes (21, 26, 35) pilotées par l'utilisateur : il rapporte les échecs de
 `TESTS_MANUELS.md` et des workflows ; pour chaque échec, le reproduire par un test automatisé si possible, puis
@@ -108,7 +109,7 @@ sources de métadonnées, scan, synchro, sauvegardes, couvertures, CI…). Le me
   en mémoire, `goBack` car `tester.pageBack()` ne connaît pas le BackButton de material_ui),
   `test_repositories.dart` (repo + horloge contrôlable).
 - En test widget, la base se ferme via `tester.runAsync` (sinon blocage en temps simulé).
-  `dart_test.yaml` : timeout 30 s par test. Suite complète ~60 s (394 tests, 2026-11-22) : le temps vient surtout
+  `dart_test.yaml` : timeout 30 s par test. Suite complète ~70 s (403 tests, 2026-12-02) : le temps vient surtout
   de la compilation de chaque fichier de test widget. Helpers de navigation : `test/helpers/screen_helpers.dart`
   (`goTo`, `openSettings`, `tapTile`, `fillSignIn`) ; ne jamais importer un fichier `_test.dart` depuis un autre.
 

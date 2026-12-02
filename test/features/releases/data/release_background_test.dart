@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:dupe/core/database/app_database.dart';
 import 'package:dupe/core/database/database_provider.dart';
 import 'package:dupe/core/database/local_stores.dart';
+import 'package:dupe/core/logging/app_log.dart';
 import 'package:dupe/core/metadata/providers/bnf/unimarc_parser.dart';
 import 'package:dupe/core/network/network_status.dart';
 import 'package:dupe/features/collection/data/series_completion_service.dart';
@@ -9,6 +12,7 @@ import 'package:dupe/features/recommendations/data/suggestion_sources.dart';
 import 'package:dupe/features/releases/data/release_background.dart';
 import 'package:dupe/features/releases/data/release_notifications.dart';
 import 'package:dupe/features/releases/data/release_settings.dart';
+import 'package:dupe/features/releases/data/releases_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -45,7 +49,8 @@ void main() {
   });
   tearDown(() => db.close());
 
-  Future<bool> runTask() => runReleaseTask(
+  Future<bool> runTask({File? logFile}) => runReleaseTask(
+    logFile: logFile,
     overrides: [
       appDatabaseProvider.overrideWithValue(db),
       networkStatusProvider.overrideWithValue(network),
@@ -63,14 +68,54 @@ void main() {
     ],
   );
 
+  Future<BackgroundRun?> lastRun() async =>
+      BackgroundRun.tryParse(await AppSettingsStore(db).get(BackgroundRun.key));
+
   test('the background task checks, notifies, then waits a day', () async {
     expect(await runTask(), isTrue);
     expect(notifications.shown, [2]);
     expect(await db.select(db.releaseAlertsTable).get(), hasLength(2));
+    expect(
+      (await lastRun())?.outcome,
+      BackgroundOutcome.checked,
+      reason: 'kept for Settings',
+    );
+    expect((await lastRun())?.found, 2);
 
     // Run again by WorkManager a few hours later: nothing is checked.
     expect(await runTask(), isTrue);
     expect(notifications.shown, [2]);
+    expect((await lastRun())?.outcome, BackgroundOutcome.skipped);
+  });
+
+  test('a failed check is recorded as such', () async {
+    final failing = FakeSeriesCatalogSource();
+    final ok = await runReleaseTask(
+      overrides: [
+        appDatabaseProvider.overrideWithValue(db),
+        networkStatusProvider.overrideWithValue(network),
+        releaseNotificationsProvider.overrideWithValue(notifications),
+        suggestionSourcesProvider.overrideWithValue(FakeSuggestionSources()),
+        seriesCatalogSourceProvider.overrideWithValue(failing),
+        releasesRepositoryProvider.overrideWith(
+          (ref) => throw StateError('database locked'),
+        ),
+      ],
+    );
+    expect(ok, isTrue, reason: 'never fails the WorkManager task');
+    expect((await lastRun())?.outcome, BackgroundOutcome.failed);
+  });
+
+  test('BackgroundRun survives its text form', () {
+    final run = BackgroundRun(
+      DateTime(2026, 12, 2, 14, 3),
+      BackgroundOutcome.checked,
+      3,
+    );
+    final back = BackgroundRun.tryParse('$run')!;
+    expect((back.at, back.outcome, back.found), (run.at, run.outcome, 3));
+    expect(BackgroundRun.tryParse('garbage'), isNull);
+    expect(BackgroundRun.tryParse(null), isNull);
   });
 
   test('the background task respects "Wi-Fi only"', () async {
@@ -100,5 +145,21 @@ void main() {
       (enabled: true, wifiOnly: false, notify: true),
       (enabled: false, wifiOnly: false, notify: true),
     ]);
+  });
+
+  // Last: attaches the global journal to a file of its own.
+  test('the background task writes its own journal file', () async {
+    final dir = await Directory.systemTemp.createTemp('dupe_bg_log');
+    addTearDown(() => dir.delete(recursive: true));
+    final file = File('${dir.path}/${AppLog.backgroundFileName}');
+    await appLog.clear();
+
+    await runTask(logFile: file);
+
+    final lines = await file.readAsLines();
+    expect(
+      lines.map(LogEntry.tryParse).nonNulls.map((e) => e.message),
+      contains('Background check: 2 new'),
+    );
   });
 }

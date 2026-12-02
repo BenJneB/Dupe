@@ -56,7 +56,7 @@ final class ReleaseCheckerProvider
   }
 }
 
-String _$releaseCheckerHash() => r'232848aaacae46aa845d296c39c2c259256f19cf';
+String _$releaseCheckerHash() => r'4a7a426abe8b77a58f86688254f4b385e391da8e';
 
 /// Looks for new releases (PLAN_V4 phase 33), on the device, at most once a
 /// day (at start-up): followed series at the BnF (volumes after the last

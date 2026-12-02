@@ -11,9 +11,21 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The error journal ([appLog]), newest first, to copy or share when
-/// reporting a problem.
-class JournalScreen extends ConsumerWidget {
+/// reporting a problem. Includes the Android background task's entries,
+/// read again on opening (it may have run since start-up).
+class JournalScreen extends ConsumerStatefulWidget {
   const new({super.key});
+
+  @override
+  ConsumerState<JournalScreen> createState() => _JournalScreenState();
+}
+
+class _JournalScreenState extends ConsumerState<JournalScreen> {
+  @override
+  void initState() {
+    super.initState();
+    unawaited(appLog.reloadBackground());
+  }
 
   Future<void> _copy(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
@@ -24,7 +36,7 @@ class JournalScreen extends ConsumerWidget {
       ..showSnackBar(SnackBar(content: Text(l10n.journalCopied)));
   }
 
-  Future<void> _share(WidgetRef ref) async {
+  Future<void> _share() async {
     final d = ref.read(clockProvider)();
     await ref
         .read(fileIoProvider)
@@ -36,7 +48,7 @@ class JournalScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return StreamBuilder<void>(
       stream: appLog.changes,
@@ -57,7 +69,7 @@ class JournalScreen extends ConsumerWidget {
                 key: const Key('journalShare'),
                 tooltip: l10n.journalShare,
                 icon: const Icon(Icons.share_outlined),
-                onPressed: empty ? null : () => unawaited(_share(ref)),
+                onPressed: empty ? null : () => unawaited(_share()),
               ),
               IconButton(
                 key: const Key('journalClear'),
@@ -88,7 +100,8 @@ class _EntryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final locale = AppLocalizations.of(context).localeName;
+    final l10n = AppLocalizations.of(context);
+    final locale = l10n.localeName;
     final (icon, color) = switch (entry.level) {
       LogLevel.info => (Icons.info_outline, colors.onSurfaceVariant),
       LogLevel.warning => (Icons.warning_amber, colors.tertiary),
@@ -99,7 +112,8 @@ class _EntryTile extends StatelessWidget {
       leading: Icon(icon, color: color),
       title: Text(
         '${DateFormat.yMd(locale).add_Hms().format(entry.at)} · '
-        '${entry.source}',
+        '${entry.source}'
+        '${entry.background ? ' · ${l10n.journalBackground}' : ''}',
       ),
       subtitle: SelectableText(entry.message, maxLines: 6),
     );

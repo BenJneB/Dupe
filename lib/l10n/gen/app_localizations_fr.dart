@@ -2476,6 +2476,38 @@ class AppLocalizationsFr extends AppLocalizations {
   String get journalClear => 'Vider le journal';
 
   @override
+  String get journalBackground => 'tâche de fond';
+
+  @override
+  String get releasesBackgroundTitle => 'Dernier passage appli fermée';
+
+  @override
+  String get releasesBackgroundNever =>
+      'Pas encore : Android lance la vérification quand il le juge bon (toutes les 12 h environ)';
+
+  @override
+  String releasesBackgroundChecked(String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nouveautés',
+      one: '1 nouveauté',
+      zero: 'aucune nouveauté',
+    );
+    return '$date · $_temp0';
+  }
+
+  @override
+  String releasesBackgroundSkipped(String date) {
+    return '$date · rien à faire (déjà vérifié aujourd’hui, ou pas de réseau autorisé)';
+  }
+
+  @override
+  String releasesBackgroundFailed(String date) {
+    return '$date · échec, détails dans le journal';
+  }
+
+  @override
   String get offlineCoversSection => 'Couvertures hors ligne';
 
   @override

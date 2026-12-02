@@ -55,3 +55,43 @@ final class ReleaseBackgroundProvider
 }
 
 String _$releaseBackgroundHash() => r'9a0e2e3920fc325854176f82f2c59d3775cb8ae4';
+
+@ProviderFor(releaseBackgroundLastRun)
+final releaseBackgroundLastRunProvider = ReleaseBackgroundLastRunProvider._();
+
+final class ReleaseBackgroundLastRunProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<BackgroundRun?>,
+          BackgroundRun?,
+          FutureOr<BackgroundRun?>
+        >
+    with $FutureModifier<BackgroundRun?>, $FutureProvider<BackgroundRun?> {
+  ReleaseBackgroundLastRunProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'releaseBackgroundLastRunProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$releaseBackgroundLastRunHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<BackgroundRun?> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<BackgroundRun?> create(Ref ref) {
+    return releaseBackgroundLastRun(ref);
+  }
+}
+
+String _$releaseBackgroundLastRunHash() =>
+    r'0d94c9b8346571304e6bdc8d5865b8d0b6e082de';

@@ -1,10 +1,13 @@
 import 'dart:async';
 
 import 'package:dupe/app/widgets/form_helpers.dart';
+import 'package:dupe/features/releases/data/release_background.dart';
 import 'package:dupe/features/releases/data/release_settings.dart';
 import 'package:dupe/features/releases/data/releases_repository.dart';
 import 'package:dupe/l10n/gen/app_localizations.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Settings: new release checks (PLAN_V4 phase 33).
@@ -48,6 +51,8 @@ class ReleaseSettingsSection extends ConsumerWidget {
               ? (v) => unawaited(settings.set(notify: v))
               : null,
         ),
+        if (o.enabled && defaultTargetPlatform == TargetPlatform.android)
+          const _BackgroundRunTile(),
         ListTile(
           leading: const Icon(Icons.person_outline),
           title: Text(l10n.followedAuthorsTitle(authors.length)),
@@ -58,6 +63,38 @@ class ReleaseSettingsSection extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Android: when the background check last ran, and what it did.
+class _BackgroundRunTile extends ConsumerWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final run = ref.watch(releaseBackgroundLastRunProvider).value;
+    final date = run == null
+        ? ''
+        : DateFormat.yMMMd(l10n.localeName).add_Hm().format(run.at);
+    return ListTile(
+      key: const Key('releasesBackgroundTile'),
+      leading: Icon(
+        run?.outcome == BackgroundOutcome.failed
+            ? Icons.error_outline
+            : Icons.schedule,
+      ),
+      title: Text(l10n.releasesBackgroundTitle),
+      subtitle: Text(switch (run?.outcome) {
+        null => l10n.releasesBackgroundNever,
+        BackgroundOutcome.checked => l10n.releasesBackgroundChecked(
+          date,
+          run!.found,
+        ),
+        BackgroundOutcome.skipped => l10n.releasesBackgroundSkipped(date),
+        BackgroundOutcome.failed => l10n.releasesBackgroundFailed(date),
+      }),
     );
   }
 }

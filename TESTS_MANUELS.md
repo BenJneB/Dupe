@@ -5,7 +5,7 @@
 > Contexte : `PLAN_V3.md` (recette v3, phase 21) et `PLAN_V4.md` (sections 16 à 26). Chaque phase ajoute ses tests
 > ici et marque « automatisé (phase N) » ceux que ses tests automatiques couvrent désormais.
 
-Ce fichier liste ce que les **394 tests automatiques (et 4 parcours d'intégration) ne couvrent pas** : matériel (caméra, vibrations,
+Ce fichier liste ce que les **403 tests automatiques (et 4 parcours d'intégration) ne couvrent pas** : matériel (caméra, vibrations,
 notifications, raccourci), services réels (Supabase, API GitHub, sources de métadonnées), plateformes non
 compilées ici (Windows) et workflows GitHub (jamais exécutés).
 
@@ -646,4 +646,12 @@ synchro ni un ajout en masse (plus de 5 séries). Simulé : rien (base en mémoi
       le passe « En cours » ; « Voir la fiche » ouvre sa fiche.
 - [ ] **Q-02** Ajouter (scan, appui long sur une pastille, formulaire) le dernier tome manquant d'une série dont le
       nombre de tomes est connu → « Série complète : … ! 🎉 ». L'autre appareil, après synchro, n'affiche rien.
+
+## 28. Journal de la tâche de fond (v5, phase 39)
+- [ ] **BG-01** Téléphone, nouveautés activées : laisser l'appli fermée une journée → Paramètres → Nouveautés :
+  « Dernier passage appli fermée » donne une date récente et un résultat (nouveautés, rien à faire ou échec).
+- [ ] **BG-02** Couper le Wi-Fi avec « Wi-Fi seulement » actif, attendre un passage → résultat « rien à faire » ;
+  puis Plus → À propos → Journal : les entrées de la tâche portent « tâche de fond » ; « Copier » les inclut.
+- [ ] **BG-03** Journal → « Vider » : les entrées de la tâche disparaissent aussi et ne reviennent pas à la
+  réouverture.
 

@@ -3856,6 +3856,42 @@ abstract class AppLocalizations {
   /// **'Vider le journal'**
   String get journalClear;
 
+  /// No description provided for @journalBackground.
+  ///
+  /// In fr, this message translates to:
+  /// **'tâche de fond'**
+  String get journalBackground;
+
+  /// No description provided for @releasesBackgroundTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dernier passage appli fermée'**
+  String get releasesBackgroundTitle;
+
+  /// No description provided for @releasesBackgroundNever.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore : Android lance la vérification quand il le juge bon (toutes les 12 h environ)'**
+  String get releasesBackgroundNever;
+
+  /// No description provided for @releasesBackgroundChecked.
+  ///
+  /// In fr, this message translates to:
+  /// **'{date} · {count, plural, =0{aucune nouveauté} =1{1 nouveauté} other{{count} nouveautés}}'**
+  String releasesBackgroundChecked(String date, int count);
+
+  /// No description provided for @releasesBackgroundSkipped.
+  ///
+  /// In fr, this message translates to:
+  /// **'{date} · rien à faire (déjà vérifié aujourd’hui, ou pas de réseau autorisé)'**
+  String releasesBackgroundSkipped(String date);
+
+  /// No description provided for @releasesBackgroundFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'{date} · échec, détails dans le journal'**
+  String releasesBackgroundFailed(String date);
+
   /// No description provided for @offlineCoversSection.
   ///
   /// In fr, this message translates to:
