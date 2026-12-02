@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:dupe/core/database/app_database.dart';
 import 'package:dupe/core/database/database_provider.dart';
+import 'package:dupe/core/logging/app_log.dart';
+import 'package:dupe/features/backup/data/backup_check.dart';
 import 'package:dupe/features/backup/data/backup_store.dart';
 import 'package:dupe/features/backup/data/json_backup.dart';
 import 'package:flutter/foundation.dart' show immutable;
@@ -14,19 +16,23 @@ part 'auto_backups.g.dart';
 enum AutoBackupKind { weekly, beforeImport, beforeRestore }
 
 /// One automatic backup; its metadata is in its file name
-/// (`<kind>_<UTC instant>_<item count>.json`).
+/// (`<kind>_<UTC instant>_<item count>_<series count>.json`; no series count
+/// before PLAN_V5 phase 40).
 @immutable
 class AutoBackup {
-  const new(this.name, this.kind, this.at, this.items);
+  const new(this.name, this.kind, this.at, this.items, [this.series]);
 
   final String name;
   final AutoBackupKind kind;
   final DateTime at;
 
-  /// Items (not deleted) in the collection when it was taken.
+  /// Items and series (not deleted) in the collection when it was taken.
   final int items;
+  final int? series;
 
-  static final _pattern = RegExp(r'^(\w+)_(\d{8}T\d{6}Z)_(\d+)\.json$');
+  static final _pattern = RegExp(
+    r'^(\w+?)_(\d{8}T\d{6}Z)_(\d+)(?:_(\d+))?\.json$',
+  );
 
   static AutoBackup? parse(String name) {
     final m = _pattern.firstMatch(name);
@@ -34,17 +40,24 @@ class AutoBackup {
     final kind = AutoBackupKind.values.asNameMap()[m[1]];
     final at = DateTime.tryParse(m[2]!);
     if (kind == null || at == null) return null;
-    return AutoBackup(name, kind, at, int.parse(m[3]!));
+    final series = m[4] == null ? null : int.parse(m[4]!);
+    return AutoBackup(name, kind, at, int.parse(m[3]!), series);
   }
 
-  static String nameFor(AutoBackupKind kind, DateTime at, int items) {
+  static String nameFor(
+    AutoBackupKind kind,
+    DateTime at,
+    int items, [
+    int? series,
+  ]) {
     final stamp = at
         .toUtc()
         .toIso8601String()
         .replaceAll(RegExp('[-:]'), '')
         .split('.')
         .first;
-    return '${kind.name}_${stamp}Z_$items.json';
+    return '${kind.name}_${stamp}Z_$items${series == null ? '' : '_$series'}'
+        '.json';
   }
 }
 
@@ -67,26 +80,37 @@ class AutoBackups {
 
   Future<String> read(AutoBackup backup) => _store.read(backup.name);
 
+  /// Reads [backup] back without restoring it; throws
+  /// `BackupFormatException` when it is damaged.
+  Future<BackupSummary> check(AutoBackup backup) async =>
+      summarizeBackup(await read(backup));
+
   /// Takes a backup now; none when the collection is empty (nothing to
-  /// protect).
+  /// protect). The file is read back: a copy that differs is deleted and
+  /// [BackupVerifyException] thrown, before pruning (the previous good
+  /// backups are kept).
   Future<AutoBackup?> create(AutoBackupKind kind) async {
-    final items = await _db
-        .customSelect(
-          'SELECT COUNT(*) AS n FROM items WHERE deleted_at IS NULL',
-          readsFrom: {_db.itemsTable},
-        )
-        .getSingle();
-    final count = items.read<int>('n');
-    if (count == 0) return null;
     final now = _now();
     final json = await JsonBackup(_db).export(now: now);
+    final summary = summarizeBackup(json);
+    if (summary.items == 0) return null;
     final backup = AutoBackup(
-      AutoBackup.nameFor(kind, now, count),
+      AutoBackup.nameFor(kind, now, summary.items, summary.series),
       kind,
       now,
-      count,
+      summary.items,
+      summary.series,
     );
     await _store.write(backup.name, json);
+    try {
+      verifyReadBack(json, await _store.read(backup.name));
+    } on Object catch (e, stack) {
+      appLog.error('backup', e, stack);
+      await _store.delete(backup.name);
+      throw e is BackupVerifyException
+          ? e
+          : BackupVerifyException('unreadable copy ($e)');
+    }
     await _prune(kind);
     return backup;
   }

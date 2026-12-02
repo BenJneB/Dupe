@@ -31,7 +31,7 @@ PC) et des nettoyages.
 | Ordre | Phase | Sujet | État | Tests auto | Vérifié en réel |
 |---|---|---|---|---|---|
 | 1 | 39 | Journal de la tâche de fond visible | ✅ fait (2026-12-02) | oui | non (`BG-*`) |
-| 2 | 40 | Sauvegardes vérifiées | à faire | — | — |
+| 2 | 40 | Sauvegardes vérifiées | ✅ fait (2026-12-02) | oui | non (`BV-*`) |
 | 3 | 41 | Doublons probables (Qualité) | à faire | — | — |
 | — | 42 | Mode inventaire | idée pour plus tard (décision du 2026-12-02) | — | — |
 | 4 | 43 | Raccourcis clavier sur PC | à faire | — | — |
@@ -116,6 +116,30 @@ d'en avoir besoin.
 - Tests : fichier tronqué, JSON invalide, photo manquante dans le zip, rotation préservée. Tests manuels : `BV-*`.
 
 *Critère : un fichier de sauvegarde coupé en deux est signalé comme invalide, sans toucher à la collection.*
+
+**Bilan (2026-12-02)**
+- **Réalisé** :
+  - `backup/data/backup_check.dart` : `summarizeBackup` (lignes par table, livres / séries / prêts non supprimés,
+    date ; fichier tronqué ou étranger → `BackupFormatException`), `verifyReadBack` (copie identique à ce qui a été
+    écrit), `summarizeArchive` (zip décodé avec vérification CRC, `sauvegarde.json` lisible, photos du zip et photos
+    de la collection absentes du zip).
+  - `AutoBackups.create` relit chaque sauvegarde automatique : copie différente ou illisible → journal, fichier
+    supprimé, `BackupVerifyException`, et **pas d'élagage** (les 8 bonnes restent). Import CSV et restauration
+    s'arrêtent alors comme avant (message existant) ; hebdomadaire ratée → message au démarrage. Le nom porte aussi
+    le nombre de séries (`…_<livres>_<séries>.json`, anciens noms encore lus).
+  - Exports JSON et archive complète relus **en mémoire** avant d'être enregistrés / partagés (archive : toutes les
+    photos annoncées présentes dans le zip).
+  - Paramètres → **« Vérifier un fichier de sauvegarde »** (JSON ou zip) : dialogue date, ouvrages · séries · prêts,
+    photos et photos manquantes ; rien n'est restauré. Écran des sauvegardes automatiques : nombre de séries, action
+    **« Vérifier les sauvegardes »** (icône lisible / illisible par fichier, « N sur M lisibles »).
+  - Tests : `backup_check_test.dart` (résumé, fichier tronqué / étranger, disque qui tronque → rien gardé ni élagué,
+    anciens noms, archive : photos manquantes, zip tronqué), `backup_check_screens_test.dart` (dialogue, fichier coupé,
+    sauvegarde automatique abîmée signalée). 411 tests verts, builds Linux et APK OK.
+- **Écarts** : les fichiers exportés sont vérifiés avant de quitter l'appli, pas après (Android passe par la feuille
+  de partage : l'appli ne sait pas où le fichier est écrit) ; « Vérifier un fichier » le fait après coup. Le nombre
+  de séries n'est pas affiché quand il vaut zéro. Pas de vérification automatique des anciennes sauvegardes à
+  l'ouverture de l'écran (lecture de chaque fichier) : seulement à la demande.
+- **Non vérifié** : sur le téléphone et le PC (`BV-01` à `BV-03`).
 
 ### Phase 41 — Doublons probables
 L'écran Qualité ne repère pas les doublons créés par erreur (import CSV puis scan, double saisie).

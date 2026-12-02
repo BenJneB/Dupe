@@ -223,7 +223,14 @@ Description détaillée des choix techniques et de l'organisation du code (dépl
   hebdomadaire au démarrage (`weeklyIfDue` dans `app.dart`), avant import CSV (import annulé si elle échoue) et
   avant restauration ; 8 gardées par type ; nom de fichier = métadonnées (`<kind>_<UTC>_<n>.json`) ;
   `BackupStore` : dossier `<support>/backups` (écriture .part puis renommage), `MemoryBackupStore` injecté par
-  `pumpApp`. Restauration : choix fusion (`restore`) ou **remplacement** (`JsonBackup.replace` : lignes de la
+  `pumpApp`. Vérification (v5 phase 40, `backup/data/backup_check.dart`) : `summarizeBackup` (JSON → lignes par table,
+  livres / séries / prêts vivants ; `BackupFormatException` si tronqué ou étranger), `verifyReadBack`,
+  `summarizeArchive` (zip vérifié par CRC, photos référencées absentes). `AutoBackups.create` relit le fichier écrit :
+  copie différente → supprimée, `BackupVerifyException`, **pas d'élagage** (les bonnes restent) ; hebdomadaire ratée →
+  message au démarrage (`app.dart`). Nom `<kind>_<UTC>_<livres>_<séries>.json` (sans séries avant la v5, encore lu).
+  Exports JSON / archive relus en mémoire avant de quitter l'appli. Paramètres → « Vérifier un fichier de
+  sauvegarde » (`backup_check_dialog.dart`, rien restauré) ; écran des sauvegardes automatiques : « Vérifier »
+  (lisible / illisible par fichier). Restauration : choix fusion (`restore`) ou **remplacement** (`JsonBackup.replace` : lignes de la
   sauvegarde réécrites à `now` via `SyncCodec.apply(force:)`, autres lignes supprimées ; gagne à la synchro). Lire
   le fichier avant la sauvegarde « avant restauration » (la rotation peut le supprimer).
 - Thème : `AppThemeMode` (système/clair/sombre dans `app_settings`). À propos : version via package_info_plus,

@@ -2131,6 +2131,99 @@ class AppLocalizationsFr extends AppLocalizations {
   String get autoBackupExport => 'Exporter ce fichier';
 
   @override
+  String autoBackupSeries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count séries',
+      one: '1 série',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get autoBackupsCheck => 'Vérifier les sauvegardes';
+
+  @override
+  String get autoBackupReadable => 'Lisible';
+
+  @override
+  String get autoBackupDamaged => 'Illisible : ne pas l’utiliser';
+
+  @override
+  String autoBackupsChecked(int ok, int total) {
+    return '$ok sur $total sauvegardes lisibles';
+  }
+
+  @override
+  String get weeklyBackupFailed =>
+      'Sauvegarde hebdomadaire ratée (détails dans le journal) : les précédentes sont gardées';
+
+  @override
+  String get backupCheckTile => 'Vérifier un fichier de sauvegarde';
+
+  @override
+  String get backupCheckTileHelp =>
+      'JSON ou archive complète : dit s’il est lisible et ce qu’il contient, sans rien restaurer';
+
+  @override
+  String get backupCheckTitle => 'Sauvegarde lisible';
+
+  @override
+  String backupCheckDate(String date) {
+    return 'Faite le $date';
+  }
+
+  @override
+  String backupCheckContents(int items, int series, int loans) {
+    String _temp0 = intl.Intl.pluralLogic(
+      items,
+      locale: localeName,
+      other: '$items ouvrages',
+      one: '1 ouvrage',
+      zero: 'Aucun ouvrage',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      series,
+      locale: localeName,
+      other: '$series séries',
+      one: '1 série',
+      zero: 'aucune série',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      loans,
+      locale: localeName,
+      other: '$loans prêts',
+      one: '1 prêt',
+      zero: 'aucun prêt',
+    );
+    return '$_temp0 · $_temp1 · $_temp2';
+  }
+
+  @override
+  String backupCheckPhotos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos',
+      one: '1 photo',
+      zero: 'Aucune photo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupCheckMissingPhotos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos de la collection absentes de l’archive',
+      one: '1 photo de la collection absente de l’archive',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String csvImportFailed(String message) {
     return 'Import interrompu : $message Rien n\'a été ajouté.';
   }

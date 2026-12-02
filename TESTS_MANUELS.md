@@ -5,7 +5,7 @@
 > Contexte : `PLAN_V3.md` (recette v3, phase 21) et `PLAN_V4.md` (sections 16 à 26). Chaque phase ajoute ses tests
 > ici et marque « automatisé (phase N) » ceux que ses tests automatiques couvrent désormais.
 
-Ce fichier liste ce que les **403 tests automatiques (et 4 parcours d'intégration) ne couvrent pas** : matériel (caméra, vibrations,
+Ce fichier liste ce que les **411 tests automatiques (et 4 parcours d'intégration) ne couvrent pas** : matériel (caméra, vibrations,
 notifications, raccourci), services réels (Supabase, API GitHub, sources de métadonnées), plateformes non
 compilées ici (Windows) et workflows GitHub (jamais exécutés).
 
@@ -657,4 +657,13 @@ synchro ni un ajout en masse (plus de 5 séries). Simulé : rien (base en mémoi
   puis Plus → À propos → Journal : les entrées de la tâche portent « tâche de fond » ; « Copier » les inclut.
 - [ ] **BG-03** Journal → « Vider » : les entrées de la tâche disparaissent aussi et ne reviennent pas à la
   réouverture.
+
+## 29. Sauvegardes vérifiées (v5, phase 40)
+- [ ] **BV-01** Paramètres → « Vérifier un fichier de sauvegarde » sur une sauvegarde JSON exportée, puis sur une
+  archive complète (téléphone et PC) : date, nombres d'ouvrages / séries / prêts et de photos plausibles ; rien n'a
+  changé dans la collection.
+- [ ] **BV-02** Copier une sauvegarde sur le PC, en couper la fin dans un éditeur, la vérifier : « Ce fichier n'est
+  pas une sauvegarde Dupe ».
+- [ ] **BV-03** Paramètres → Sauvegardes automatiques → icône « Vérifier les sauvegardes » : toutes lisibles,
+  « N sur N sauvegardes lisibles » ; les nouvelles affichent aussi le nombre de séries.
 

@@ -3322,6 +3322,84 @@ abstract class AppLocalizations {
   /// **'Exporter ce fichier'**
   String get autoBackupExport;
 
+  /// No description provided for @autoBackupSeries.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 série} other{{count} séries}}'**
+  String autoBackupSeries(int count);
+
+  /// No description provided for @autoBackupsCheck.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifier les sauvegardes'**
+  String get autoBackupsCheck;
+
+  /// No description provided for @autoBackupReadable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lisible'**
+  String get autoBackupReadable;
+
+  /// No description provided for @autoBackupDamaged.
+  ///
+  /// In fr, this message translates to:
+  /// **'Illisible : ne pas l’utiliser'**
+  String get autoBackupDamaged;
+
+  /// No description provided for @autoBackupsChecked.
+  ///
+  /// In fr, this message translates to:
+  /// **'{ok} sur {total} sauvegardes lisibles'**
+  String autoBackupsChecked(int ok, int total);
+
+  /// No description provided for @weeklyBackupFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sauvegarde hebdomadaire ratée (détails dans le journal) : les précédentes sont gardées'**
+  String get weeklyBackupFailed;
+
+  /// No description provided for @backupCheckTile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifier un fichier de sauvegarde'**
+  String get backupCheckTile;
+
+  /// No description provided for @backupCheckTileHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'JSON ou archive complète : dit s’il est lisible et ce qu’il contient, sans rien restaurer'**
+  String get backupCheckTileHelp;
+
+  /// No description provided for @backupCheckTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sauvegarde lisible'**
+  String get backupCheckTitle;
+
+  /// No description provided for @backupCheckDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Faite le {date}'**
+  String backupCheckDate(String date);
+
+  /// No description provided for @backupCheckContents.
+  ///
+  /// In fr, this message translates to:
+  /// **'{items, plural, =0{Aucun ouvrage} =1{1 ouvrage} other{{items} ouvrages}} · {series, plural, =0{aucune série} =1{1 série} other{{series} séries}} · {loans, plural, =0{aucun prêt} =1{1 prêt} other{{loans} prêts}}'**
+  String backupCheckContents(int items, int series, int loans);
+
+  /// No description provided for @backupCheckPhotos.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucune photo} =1{1 photo} other{{count} photos}}'**
+  String backupCheckPhotos(int count);
+
+  /// No description provided for @backupCheckMissingPhotos.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 photo de la collection absente de l’archive} other{{count} photos de la collection absentes de l’archive}}'**
+  String backupCheckMissingPhotos(int count);
+
   /// No description provided for @csvImportFailed.
   ///
   /// In fr, this message translates to:
