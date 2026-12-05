@@ -39,6 +39,7 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["appLabel"] = "Dupe"
     }
 
     signingConfigs {
@@ -57,6 +58,16 @@ android {
             signingConfig = signingConfigs.findByName("release")
                 ?: signingConfigs.getByName("debug")
         }
+    }
+}
+
+// Profiling (PLAN_V5 phase 44): "Dupe profil" is installed beside the real
+// app, with its own data, never over it (other signature). Set on the variant:
+// the profile build type is copied to the plugins, which cannot take a suffix.
+androidComponents {
+    onVariants(selector().withBuildType("profile")) { variant ->
+        variant.applicationId.set("dev.dupe.dupe.profile")
+        variant.manifestPlaceholders.put("appLabel", "Dupe profil")
     }
 }
 

@@ -5,7 +5,7 @@
 > Contexte : `PLAN_V3.md` (recette v3, phase 21) et `PLAN_V4.md` (sections 16 à 26). Chaque phase ajoute ses tests
 > ici et marque « automatisé (phase N) » ceux que ses tests automatiques couvrent désormais.
 
-Ce fichier liste ce que les **429 tests automatiques (et 4 parcours d'intégration) ne couvrent pas** : matériel (caméra, vibrations,
+Ce fichier liste ce que les **434 tests automatiques (et 5 parcours d'intégration) ne couvrent pas** : matériel (caméra, vibrations,
 notifications, raccourci), services réels (Supabase, API GitHub, sources de métadonnées), plateformes non
 compilées ici (Windows) et workflows GitHub (jamais exécutés).
 
@@ -695,3 +695,16 @@ l'ouverture du scan, après le choix du mode et après chaque code, aucun raccou
 - [ ] **KB-03** Fiche d'un livre : Ctrl+E ouvre la modification, Échap revient ; Suppr demande confirmation, Échap annule.
   Pendant une saisie (formulaire, recherche), Suppr et les lettres restent du texte.
 - [ ] **KB-04** Connecté : F5 lance la synchro (icône de la barre de recherche).
+
+## 32. Grosse collection (v5, phase 44)
+Automatisé : temps de calcul des onglets, de Qualité, des statistiques et de « Que lire maintenant ? » sur 5 300
+livres et 400 séries (`large_collection_test.dart`, seuils) ; temps d'image du défilement d'un onglet et de
+l'ouverture d'une série de 170 tomes en mode profil sur le téléphone (`integration_test/large_collection_perf_test.dart`,
+lancé avec `flutter drive --profile`, voir son en-tête ; sauté en CI). Simulé : les couvertures (aucune image).
+- [ ] **PF-01** Téléphone : `flutter test tool/large_collection_backup_test.dart`, puis installer l'APK de profil et
+  copier `build/dupe-large-collection.json` dans Téléchargements (commandes en tête de ce fichier). L'appli
+  « Dupe profil » s'installe **à côté** de Dupe (la vraie collection reste intacte) ; y restaurer le fichier
+  (Plus → Paramètres → « Restaurer une sauvegarde » → Fusionner) : le défilement des onglets reste fluide, « Grande
+  série » s'ouvre sans à-coup, ses pastilles sont alignées en colonnes régulières (« HS » et numéros à trois
+  chiffres lisibles, titres des tomes sous leur pastille), cocher un tome met les compteurs à jour tout de suite. Désinstaller ensuite
+  « Dupe profil » (`adb uninstall dev.dupe.dupe.profile`).

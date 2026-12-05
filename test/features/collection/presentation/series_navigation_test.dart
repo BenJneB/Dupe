@@ -188,16 +188,16 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('volumeList')), findsOneWidget);
-    expect(find.text('Tome 9'), findsOneWidget);
-    expect(find.text('Les renforts maléfiques · Possédé · Lu'), findsOneWidget);
     // Same title as the series: not repeated.
     expect(find.text('Possédé'), findsNWidgets(2));
+    expect(find.text('Manquant'), findsWidgets);
+    // Rows are built as they scroll into view (phase 44).
     await tester.scrollUntilVisible(
-      find.text('Tome 3'),
+      find.text('Tome 9'),
       100,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(find.text('Manquant'), findsWidgets);
+    expect(find.text('Les renforts maléfiques · Possédé · Lu'), findsOneWidget);
 
     // Leaving and coming back keeps the list.
     await goBack(tester);

@@ -109,7 +109,7 @@ sources de métadonnées, scan, synchro, sauvegardes, couvertures, CI…). Le me
   en mémoire, `goBack` car `tester.pageBack()` ne connaît pas le BackButton de material_ui),
   `test_repositories.dart` (repo + horloge contrôlable).
 - En test widget, la base se ferme via `tester.runAsync` (sinon blocage en temps simulé).
-  `dart_test.yaml` : timeout 30 s par test. Suite complète ~80 s (429 tests, 2026-12-05) : le temps vient surtout
+  `dart_test.yaml` : timeout 30 s par test. Suite complète ~80 s (434 tests, 2026-12-05) : le temps vient surtout
   de la compilation de chaque fichier de test widget. Helpers de navigation : `test/helpers/screen_helpers.dart`
   (`goTo`, `openSettings`, `tapTile`, `fillSignIn`) ; ne jamais importer un fichier `_test.dart` depuis un autre.
 
@@ -127,6 +127,11 @@ Windows ne se compile pas depuis Linux (à vérifier sur un PC Windows).
 - `package:flutter/material.dart` est déprécié mais encore présent : des packages tiers (ex. go_router,
   pages d'erreur) l'utilisent encore. Si un widget tiers Material manque de thème/localisations dans
   notre arbre, utiliser `MaterialUiCompatibilityBridge` dans `MaterialApp.builder`.
+
+- Téléphone de l'utilisateur : la vraie appli (`dev.dupe.dupe`, signée release) porte sa collection ; ne jamais
+  y installer un build debug par-dessus (autre signature → désinstallation). Mesures : build **profile**
+  (`dev.dupe.dupe.profile`, « Dupe profil », installé à côté) et collection générée (phase 44,
+  `integration_test/large_collection_perf_test.dart`).
 
 ## Données de l'utilisateur
 - Collection de départ (bouton + `starter_*.dart`) supprimée le 2026-11-14 à la demande de l'utilisateur :

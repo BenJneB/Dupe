@@ -35,7 +35,7 @@ PC) et des nettoyages.
 | 3 | 41 | Doublons probables (Qualité) | ✅ fait (2026-12-02) | oui | téléphone OK (PC restant) |
 | — | 42 | Mode inventaire | idée pour plus tard (décision du 2026-12-02) | — | — |
 | 4 | 43 | Raccourcis clavier sur PC | ✅ fait (2026-12-05) | oui | non (`KB-*`) |
-| 5 | 44 | Performances sur une grosse collection | à faire | — | — |
+| 5 | 44 | Performances sur une grosse collection | ✅ fait (2026-12-05) | oui | téléphone (profil, collection générée) |
 | 6 | 45 | Même couverture servie par deux sources | à faire | — | — |
 | 7 | 46 | Serveur Supabase pas à jour : message clair | à faire | — | — |
 | 8 | 47 | Nettoyages (identifiants de tests, fichiers longs, MangaDex 1.1, accessibilité) | à faire | — | — |
@@ -258,6 +258,52 @@ Les compteurs des séries sont recalculés en Dart sur toute la collection (`Vol
   la vraie base), défilement de l'onglet et ouverture d'une grosse série.
 
 *Critère : un test échoue si le calcul de l'onglet dépasse le seuil retenu ; le bilan donne les temps mesurés.*
+
+**Bilan (2026-12-05)**
+- **Réalisé** :
+  - Générateur `test/helpers/large_collection.dart` : 400 séries, 5 000 tomes (longue traîne : la plus grosse,
+    « Grande série », a 170 exemplaires), 300 livres hors série, exemplaires en double, envies, tous les statuts de
+    lecture ; déterministe. Jamais la vraie base.
+  - Test de charge `test/features/collection/large_collection_test.dart` (3 tests). Temps mesurés (meilleur de 5,
+    VM JIT de `flutter test`, PC) et seuils retenus :
+
+    | Calcul | Mesuré | Seuil |
+    |---|---|---|
+    | Entrées des 4 onglets (Dart seul) | 20 ms | 250 ms |
+    | Qualité (dont doublons) | 4-5 ms | 250 ms |
+    | Statistiques (collection + lecture) | 7-8 ms | 250 ms |
+    | « Que lire maintenant ? » | 3 ms | 250 ms |
+    | Grille de la plus grosse série | 0,1 ms | 20 ms |
+    | Onglet Mangas lu en base + compteurs | 38-41 ms | 1 s |
+    | Même onglet, de l'écriture au nouvel affichage | 58-65 ms | 1 s |
+
+    Aucun seuil approché : **ni calcul incrémental ni isolate** (la décision prévue n'a pas lieu d'être).
+  - Profil réel sur le téléphone (Xiaomi, mode profil) : `integration_test/large_collection_perf_test.dart`
+    (`watchPerformance`, base en mémoire générée) via `flutter drive --profile --no-dds` + `test_driver/`.
+    Défilement de l'onglet Mangas (255 images) : build moyen 2,2 ms, 99e centile 7,7 ms, pire 8,4 ms, **aucune image
+    manquée**. Ouverture de « Grande série » puis défilement de sa grille (100 images) : moyenne 2,1 ms mais **une
+    image de 103 ms** (et 26 ms, 18 ms) à l'ouverture, 3 images manquées, puis fluide.
+  - Build Android **profile** sous l'identifiant `dev.dupe.dupe.profile` (« Dupe profil », `androidComponents` dans
+    `build.gradle.kts`, libellé du manifeste en `${appLabel}`) : installé à côté de la vraie appli. Outil
+    `tool/large_collection_backup_test.dart` : sauvegarde générée à restaurer dans « Dupe profil » (fait une fois sur
+    le téléphone : 5 300 ouvrages restaurés). Test manuel `PF-01`.
+- **Écarts** :
+  - L'à-coup de ~100 ms à l'ouverture d'une très grosse série ne venait pas du calcul (grille : 0,1 ms) mais de
+    la construction de toutes les pastilles d'un coup (`Wrap` dans un `ListView`). **Corrigé à la demande de
+    l'utilisateur (2026-12-05)** : page série en `CustomScrollView`, grille et vue liste en slivers construits au
+    défilement (`VolumeGridSliver`, `VolumeListSliver`, en-tête `series_header.dart`, pastille
+    `volume_pastille.dart`). La grille passe d'un `Wrap` à largeurs variables à des colonnes régulières (cellule de
+    52, 84 avec titres) ; une pastille plus large rétrécit dans sa cellule. Test `big_series_test.dart` (2 : seules
+    les pastilles / lignes visibles existent). **Mesure après correction sur le téléphone à refaire** (l'invite
+    MIUI d'installation par USB doit être validée à la main).
+  - Le temps de rasterisation n'est pas mesuré par `watchPerformance` ici (0 ms rapporté) ; pas de couvertures
+    dans la collection générée (URL inexistantes, image de repli) : le coût des images n'est pas mesuré.
+  - Test d'intégration sauté hors mode profil (en CI) : en debug ses temps n'ont pas de sens et il frôle le délai
+    de 30 s (26 s sous Linux). `flutter drive` exige `--no-dds` pour `watchPerformance`, et MIUI demande de valider
+    chaque installation par USB (validée à distance par uiautomator ici).
+  - Un seuil à 10× ne détecte pas forcément une boucle quadratique légère (5 300² opérations simples ≈ 100 ms) ;
+    il attrape les vraies régressions d'ordre de grandeur.
+- **Non vérifié** : PC Linux / Windows en mode profil ; ressenti à la main dans « Dupe profil » (`PF-01`).
 
 ### Phase 45 — Même couverture servie par deux sources
 Limite notée le 2026-11-20 : une image refusée chez Google Books peut revenir via Open Library (clé

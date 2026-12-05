@@ -8,7 +8,7 @@
     <!-- Store mode: one vibration pattern per verdict (MainActivity). -->
     <uses-permission android:name="android.permission.VIBRATE" />
     <application
-        android:label="Dupe"
+        android:label="${appLabel}"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

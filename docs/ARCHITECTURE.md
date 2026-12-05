@@ -253,6 +253,22 @@ Description détaillée des choix techniques et de l'organisation du code (dépl
   `linux/runner/my_application.cc`. Pillow est cassé sur ce poste (pas de `_imaging`).
 - Packaging : `android/key.properties` (ignoré) → signature release, sinon clé debug ; `packaging/windows/dupe.iss`
   (Inno Setup, `/DAppVersion=`) ; `packaging/linux/build_appimage.sh` (appimagetool 1.9.1 épinglé).
+- Grosse collection (v5 phase 44) : `test/helpers/large_collection.dart` (`largeCollection` : 400 séries, 5 300
+  livres générés, déterministe ; `seedLargeCollection` en un batch). `test/features/collection/large_collection_test.dart`
+  : seuils (≈ 10× les temps mesurés) sur les entrées des onglets, Qualité, statistiques, « Que lire » et
+  l'onglet lu en base après une écriture. Mode profil sur le téléphone : `integration_test/large_collection_perf_test.dart`
+  (`watchPerformance`, sauté hors profil donc en CI) via `flutter drive --profile --no-dds` et
+  `test_driver/integration_test.dart` (résultats dans `build/integration_response_data.json`) ; à la main :
+  `tool/large_collection_backup_test.dart` écrit une sauvegarde générée à restaurer dans « Dupe profil ». Le build
+  **profile** Android a son propre identifiant `dev.dupe.dupe.profile` et le libellé « Dupe profil »
+  (`androidComponents.onVariants` dans `android/app/build.gradle.kts` : un `applicationIdSuffix` sur le build type
+  est recopié aux plugins, qui le refusent) : installé à côté de la vraie appli, jamais par-dessus (autre signature
+  → désinstallation = perte de la collection). MIUI demande de valider chaque installation par USB.
+- Page série (`collection/presentation/series/`) : `CustomScrollView` ; en-tête `series_header.dart`, légende
+  `VolumeGridLegend`, puis `VolumeGridSliver` (lignes de cellules de largeur fixe — 52, ou 84 si un tome a son titre
+  —, construites au défilement ; une pastille plus large, « HS 12 » lu et dédicacé, rétrécit dans sa cellule) ou
+  `VolumeListSliver` ; pastille `volume_pastille.dart`. Avant (phase 44) un `Wrap` construisait toutes les
+  pastilles à l'ouverture : 100 ms d'à-coup pour 170 tomes. Test : `series/big_series_test.dart`.
 - CI (phases 12 et 16, `.github/workflows/`) : `ci.yml` (déclenché par les pull requests et à la main, mais plus
   par les push depuis le 2026-11-15, choix de l'utilisateur ; badge du README filtré `?event=pull_request`) (format `--set-exit-if-changed`, code généré à jour —
   `tool/ci/check_generated.sh` : build_runner + gen-l10n, aucun fichier généré modifié ; aussi lancé par le hook

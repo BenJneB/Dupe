@@ -1,20 +1,18 @@
 import 'dart:async';
 
 import 'package:dupe/app/router.dart';
-import 'package:dupe/app/widgets/cover_image.dart';
 import 'package:dupe/app/widgets/load_error_view.dart';
 import 'package:dupe/app/widgets/placeholder_body.dart';
 import 'package:dupe/core/database/database_provider.dart';
 import 'package:dupe/core/utils/formatters.dart';
-import 'package:dupe/features/authors/presentation/author_links.dart';
 import 'package:dupe/features/collection/data/collection_repository.dart';
 import 'package:dupe/features/collection/data/purchase_actions.dart';
 import 'package:dupe/features/collection/domain/enums.dart';
 import 'package:dupe/features/collection/domain/series.dart';
 import 'package:dupe/features/collection/domain/volume_grid.dart';
-import 'package:dupe/features/collection/presentation/labels.dart';
 import 'package:dupe/features/collection/presentation/providers/detail_providers.dart';
 import 'package:dupe/features/collection/presentation/providers/volume_view_provider.dart';
+import 'package:dupe/features/collection/presentation/series/series_header.dart';
 import 'package:dupe/features/collection/presentation/series/series_menu.dart';
 import 'package:dupe/features/collection/presentation/series/volume_copies_sheet.dart';
 import 'package:dupe/features/collection/presentation/series/volume_grid_view.dart';
@@ -140,8 +138,6 @@ class _SeriesDetailView extends ConsumerWidget {
             for (final slot in grid.slots)
               for (final copy in slot.copies) ...copy.authors,
           }.toList();
-    final subtitleParts = [?series.publisher, ?series.collection];
-
     final asList = ref.watch(volumesAsListProvider).value ?? false;
     return Scaffold(
       appBar: AppBar(
@@ -163,76 +159,66 @@ class _SeriesDetailView extends ConsumerWidget {
           SeriesMenu(series: series, grid: grid),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              CoverImage(
-                url: _nonEmpty(series.coverUrl) ?? grid.firstCover,
-                width: 96,
-                height: 144,
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(series.title, style: theme.textTheme.titleLarge),
-                    if (series.originalTitle case final original?)
-                      Text(original, style: theme.textTheme.bodyMedium),
-                    AuthorLinks(type: series.type, authors: authors),
-                    const SizedBox(height: 4),
-                    if (subtitleParts.isNotEmpty)
-                      Text(subtitleParts.join(' · ')),
-                    const SizedBox(height: 4),
-                    Text(
-                      series.statusPublication.label(l10n),
-                      style: theme.textTheme.bodySmall,
-                    ),
-                  ],
+      // Slivers: the volumes are built as they scroll into view.
+      body: CustomScrollView(
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+            sliver: SliverList.list(
+              children: [
+                SeriesHeader(series: series, grid: grid, authors: authors),
+                const SizedBox(height: 16),
+                Text(
+                  _summary(l10n),
+                  key: const Key('seriesSummary'),
+                  style: theme.textTheme.titleMedium,
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Text(
-            _summary(l10n),
-            key: const Key('seriesSummary'),
-            style: theme.textTheme.titleMedium,
-          ),
-          if (grid.toReadCount > 0)
-            Text(
-              l10n.volumesToRead(grid.toReadCount),
-              key: const Key('seriesToRead'),
+                if (grid.toReadCount > 0)
+                  Text(
+                    l10n.volumesToRead(grid.toReadCount),
+                    key: const Key('seriesToRead'),
+                  ),
+                const SizedBox(height: 12),
+                if (grid.slots.isEmpty)
+                  Text(l10n.noVolumesYet)
+                else if (!asList)
+                  const VolumeGridLegend(),
+              ],
             ),
-          const SizedBox(height: 12),
-          if (grid.slots.isEmpty)
-            Text(l10n.noVolumesYet)
-          else if (asList)
-            VolumeListView(
-              series: series,
-              grid: grid,
-              onTap: (slot) => _onTap(context, slot),
-              onLongPress: (slot) => _onLongPress(context, ref, slot),
-            )
-          else
-            VolumeGridView(
-              grid: grid,
-              seriesTitle: series.title,
-              onTap: (slot) => _onTap(context, slot),
-              onLongPress: (slot) => _onLongPress(context, ref, slot),
+          ),
+          if (grid.slots.isNotEmpty)
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              sliver: asList
+                  ? VolumeListSliver(
+                      series: series,
+                      grid: grid,
+                      onTap: (slot) => _onTap(context, slot),
+                      onLongPress: (slot) => _onLongPress(context, ref, slot),
+                    )
+                  : VolumeGridSliver(
+                      grid: grid,
+                      seriesTitle: series.title,
+                      onTap: (slot) => _onTap(context, slot),
+                      onLongPress: (slot) => _onLongPress(context, ref, slot),
+                    ),
             ),
-          if (series.description case final description?) ...[
-            const SizedBox(height: 24),
-            Text(description),
-          ],
-          if (series.notes case final notes?) ...[
-            const SizedBox(height: 16),
-            Text(l10n.fieldNotes, style: theme.textTheme.titleSmall),
-            Text(notes),
-          ],
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
+            sliver: SliverList.list(
+              children: [
+                if (series.description case final description?) ...[
+                  const SizedBox(height: 16),
+                  Text(description),
+                ],
+                if (series.notes case final notes?) ...[
+                  const SizedBox(height: 16),
+                  Text(l10n.fieldNotes, style: theme.textTheme.titleSmall),
+                  Text(notes),
+                ],
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -249,5 +235,3 @@ class _SeriesDetailView extends ConsumerWidget {
     return '$owned, ${l10n.missingVolumes(list)}';
   }
 }
-
-String? _nonEmpty(String? s) => s == null || s.isEmpty ? null : s;
