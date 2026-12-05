@@ -131,6 +131,17 @@ void main() {
       expect(full.missingPhotos, 0);
     });
 
+    test('a mistyped table or column is no photo, not a crash', () {
+      final odd = {
+        ...backup,
+        'items': [
+          {'id': 'a', 'cover_url': 12, 'deleted_at': null},
+        ],
+        'item_photos': <String, Object?>{},
+      };
+      expect(summarizeArchive(zip(odd, [])).missingPhotos, 0);
+    });
+
     test('a truncated zip is not a backup', () {
       final bytes = zip(backup, ['a.jpg', 'sig.jpg']);
       expect(

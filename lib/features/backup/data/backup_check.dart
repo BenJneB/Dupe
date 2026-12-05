@@ -115,11 +115,15 @@ BackupSummary summarizeArchive(Uint8List zip) {
         f.name.substring(FullArchive.photosDir.length),
   };
   final decoded = JsonBackup.decode(json);
+  // Tolerant like summarizeBackup: a mistyped table or column is no photo,
+  // not a crash.
   Iterable<String> referenced(String table, String column) sync* {
-    for (final row in (decoded[table] as List?) ?? const []) {
-      if (row case {'deleted_at': null}) {
-        if (CoverPhotos.nameOf(row[column] as String?) case final name?) {
-          yield name;
+    if (decoded[table] case final List<dynamic> rows) {
+      for (final row in rows) {
+        if (row case {'deleted_at': null}) {
+          if (row[column] case final String? url) {
+            if (CoverPhotos.nameOf(url) case final name?) yield name;
+          }
         }
       }
     }

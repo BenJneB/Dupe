@@ -24,7 +24,8 @@ class VolumePastille extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = volumeSlotColors(slot.status, Theme.of(context).colorScheme);
+    final theme = Theme.of(context);
+    final colors = volumeSlotColors(slot.status, theme.colorScheme);
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(24),
       side: colors.border == null
@@ -44,50 +45,36 @@ class VolumePastille extends StatelessWidget {
           isLabelVisible: missingIsbn,
           smallSize: 9,
           alignment: AlignmentDirectional.bottomEnd,
-          backgroundColor: Theme.of(context).colorScheme.tertiary,
-          child: Material(
+          backgroundColor: theme.colorScheme.tertiary,
+          // Ink on the page's Material, not a Material per pastille: a
+          // series of 170 volumes built them all at once (phase 44).
+          child: Ink(
             key: ValueKey('slot-${slot.label}'),
-            color: colors.background,
-            shape: shape,
+            decoration: ShapeDecoration(color: colors.background, shape: shape),
             child: InkWell(
               customBorder: shape,
               onTap: onTap,
               onLongPress: onLongPress,
-              child: Container(
+              child: ConstrainedBox(
                 constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                alignment: Alignment.center,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (slot.isRead)
-                      Padding(
-                        padding: const EdgeInsets.only(right: 2),
-                        child: Icon(
-                          Icons.check,
-                          key: ValueKey('read-${slot.label}'),
-                          size: 14,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      if (slot.isRead) _mark(Icons.check, 'read', colors),
+                      if (slot.copies.any((c) => c.isSigned))
+                        _mark(Icons.draw, 'signed', colors),
+                      Text(
+                        slot.label,
+                        style: theme.textTheme.labelLarge?.copyWith(
                           color: colors.foreground,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
-                    if (slot.copies.any((c) => c.isSigned))
-                      Padding(
-                        padding: const EdgeInsets.only(right: 2),
-                        child: Icon(
-                          Icons.draw,
-                          key: ValueKey('signed-${slot.label}'),
-                          size: 14,
-                          color: colors.foreground,
-                        ),
-                      ),
-                    Text(
-                      slot.label,
-                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        color: colors.foreground,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -96,18 +83,30 @@ class VolumePastille extends StatelessWidget {
       ),
     );
   }
+
+  /// Small icon before the number: read, signed.
+  Widget _mark(IconData icon, String name, VolumeSlotColors colors) => Padding(
+    padding: const EdgeInsets.only(right: 2),
+    child: Icon(
+      icon,
+      key: ValueKey('$name-${slot.label}'),
+      size: 14,
+      color: colors.foreground,
+    ),
+  );
 }
 
-/// Legend dot: the color of a status.
+/// Dot of a status's color: legend, rows of the list view.
 class VolumeDot extends StatelessWidget {
-  const new({required this.colors, super.key});
+  const new({required this.colors, this.size = 12, super.key});
 
-  final ({Color background, Color foreground, Color? border}) colors;
+  final VolumeSlotColors colors;
+  final double size;
 
   @override
   Widget build(BuildContext context) => Container(
-    width: 12,
-    height: 12,
+    width: size,
+    height: size,
     decoration: BoxDecoration(
       color: colors.background,
       shape: BoxShape.circle,

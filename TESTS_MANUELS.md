@@ -5,7 +5,7 @@
 > Contexte : `PLAN_V3.md` (recette v3, phase 21) et `PLAN_V4.md` (sections 16 à 26). Chaque phase ajoute ses tests
 > ici et marque « automatisé (phase N) » ceux que ses tests automatiques couvrent désormais.
 
-Ce fichier liste ce que les **434 tests automatiques (et 5 parcours d'intégration) ne couvrent pas** : matériel (caméra, vibrations,
+Ce fichier liste ce que les **439 tests automatiques (et 5 parcours d'intégration) ne couvrent pas** : matériel (caméra, vibrations,
 notifications, raccourci), services réels (Supabase, API GitHub, sources de métadonnées), plateformes non
 compilées ici (Windows) et workflows GitHub (jamais exécutés).
 
@@ -705,6 +705,6 @@ lancé avec `flutter drive --profile`, voir son en-tête ; sauté en CI). Simul�
   copier `build/dupe-large-collection.json` dans Téléchargements (commandes en tête de ce fichier). L'appli
   « Dupe profil » s'installe **à côté** de Dupe (la vraie collection reste intacte) ; y restaurer le fichier
   (Plus → Paramètres → « Restaurer une sauvegarde » → Fusionner) : le défilement des onglets reste fluide, « Grande
-  série » s'ouvre sans à-coup, ses pastilles sont alignées en colonnes régulières (« HS » et numéros à trois
+  série » s'ouvre sans à-coup (ses lignes de pastilles apparaissent pendant l'animation, sans saut gênant), ses pastilles sont alignées en colonnes régulières (« HS » et numéros à trois
   chiffres lisibles, titres des tomes sous leur pastille), cocher un tome met les compteurs à jour tout de suite. Désinstaller ensuite
   « Dupe profil » (`adb uninstall dev.dupe.dupe.profile`).

@@ -70,3 +70,16 @@ Future<void> createSeries(
   await tester.tap(find.byKey(const Key('saveButton')));
   await tester.pumpAndSettle();
 }
+
+/// The vertical scrollables (lists, pages), not the horizontal chip rows.
+final Finder verticalScrollable = find.byWidgetPredicate(
+  (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+);
+
+/// Widgets whose `ValueKey<String>` starts with [prefix] (`slot-`…).
+Finder keyPrefix(String prefix) => find.byWidgetPredicate(
+  (w) => switch (w.key) {
+    ValueKey<String>(:final value) => value.startsWith(prefix),
+    _ => false,
+  },
+);

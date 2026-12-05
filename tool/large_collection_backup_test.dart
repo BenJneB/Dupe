@@ -6,8 +6,8 @@
 //   adb push build/dupe-large-collection.json /sdcard/Download/
 // then Plus → Paramètres → « Restaurer une sauvegarde » → Fusionner in
 // "Dupe profil" (dev.dupe.dupe.profile, installed beside the real app, with
-// its own data). Never restore this file
-// in the real app: it would replace the collection.
+// its own data). Never restore this file in the real app: it would replace
+// the collection.
 // Covers point to a non-existent host: no network noise while profiling.
 import 'dart:io';
 

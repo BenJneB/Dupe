@@ -28,7 +28,11 @@ class _State extends ConsumerState<AutoBackupsScreen> {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final store = ref.read(autoBackupsProvider);
-    setState(() => _checking = true);
+    // Only this check: older results may name backups pruned since.
+    setState(() {
+      _checking = true;
+      _readable.clear();
+    });
     for (final b in backups) {
       var ok = true;
       try {

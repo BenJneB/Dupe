@@ -288,14 +288,40 @@ Les compteurs des séries sont recalculés en Dart sur toute la collection (`Vol
     `tool/large_collection_backup_test.dart` : sauvegarde générée à restaurer dans « Dupe profil » (fait une fois sur
     le téléphone : 5 300 ouvrages restaurés). Test manuel `PF-01`.
 - **Écarts** :
-  - L'à-coup de ~100 ms à l'ouverture d'une très grosse série ne venait pas du calcul (grille : 0,1 ms) mais de
-    la construction de toutes les pastilles d'un coup (`Wrap` dans un `ListView`). **Corrigé à la demande de
-    l'utilisateur (2026-12-05)** : page série en `CustomScrollView`, grille et vue liste en slivers construits au
-    défilement (`VolumeGridSliver`, `VolumeListSliver`, en-tête `series_header.dart`, pastille
-    `volume_pastille.dart`). La grille passe d'un `Wrap` à largeurs variables à des colonnes régulières (cellule de
-    52, 84 avec titres) ; une pastille plus large rétrécit dans sa cellule. Test `big_series_test.dart` (2 : seules
-    les pastilles / lignes visibles existent). **Mesure après correction sur le téléphone à refaire** (l'invite
-    MIUI d'installation par USB doit être validée à la main).
+  - À-coup à l'ouverture d'une très grosse série : il ne venait pas du calcul (grille : 0,1 ms) mais de la
+    construction de toutes les pastilles d'un coup (`Wrap` dans un `ListView`). **Corrigé à la demande de
+    l'utilisateur (2026-12-05)**, par étapes, chacune mesurée sur le téléphone (« Grande série » : ouverture puis
+    trois défilements de la grille) :
+
+    | Version | Pire image | 99e centile | Images manquées | Image par nouvelle ligne |
+    |---|---|---|---|---|
+    | Avant (`Wrap`, tout construit) | 103 ms | 25 ms | 3 | — |
+    | Lignes via `SliverLayoutBuilder` | 73 ms | 41 ms | 6 | 11-14 ms (tout reconstruit à chaque image) |
+    | `SliverGrid` + délégué de cellules | 74 ms | 23 ms | 5 | 5-7 ms |
+    | + pastille sans `Material` propre (`Ink`) | 74 ms | 17 ms | 2 | 4-9 ms |
+    | + réglage « tomes en liste » lu par `select` | 73 ms | 18 ms | 2 | 6-9 ms |
+    | + ouverture progressive, 2 lignes par image | 37 ms | 21 ms | 2 | 6-9 ms |
+    | **+ ouverture progressive, 1 ligne par image** | **28 ms** | **16 ms** | 2 | 6-9 ms |
+
+    Les 2 images manquées restantes : l'appui (16 ms) et la première image de la page (28 ms : en-tête et première
+    ligne). `select` : le chargement du réglage « tomes en liste » reconstruisait toute la page juste après la
+    première image (17 ms → 1 ms). Ouverture progressive (`_VolumeGridSliverState`) : une ligne (7 pastilles) de
+    plus par image (~10 ms chacune) jusqu'à la série entière, caché dans l'animation d'ouverture ; les cellules déjà
+    construites sont rendues telles quelles (cache vidé à toute autre reconstruction : données, thème, réglage),
+    sinon chaque image reconstruirait tout ce qui est à l'écran. Page série en `CustomScrollView`
+    (`VolumeGridSliver`, `VolumeListSliver`, en-tête `series_header.dart`, pastille `volume_pastille.dart`,
+    `Material` transparent découpé pour l'`Ink`) ; la grille passe à des colonnes régulières (cellule 52, 84 avec
+    titres), une pastille plus large rétrécit. Test `big_series_test.dart` (3). Non vérifié à l'œil sur le téléphone
+    (`PF-01`) : l'apparition ligne par ligne pendant l'animation et le nouvel alignement.
+  - **Revue de code et nettoyage avant commit (2026-12-05)** : cache des cellules vidé sur changement réel (réglage
+    ISBN pendant l'ouverture : les premières pastilles gardaient l'ancien état ; test), titres calculés une fois par
+    grille (et non à chaque image d'ouverture), repeinte des `Ink` quand la grille bouge sans défilement, hauteur du
+    titre calculée avec son vrai style (grande police Android), ouverture progressive arrêtée à 210 pastilles.
+    Hors phase 44, corrigés aussi : groupe de doublons ignoré qui faisait réapparaître ses sous-groupes (phase 41,
+    2 tests), « Vérifier » des sauvegardes automatiques qui comptait d'anciennes sauvegardes et archive mal typée
+    qui plantait au lieu d'être déclarée illisible (phase 40, 1 test). Écartés : un `Material` par pastille (≈ 28 %
+    plus cher, mesuré sur l'hôte) au lieu de l'`Ink` ; un simple drapeau « en croissance » pour le cache (c'est la
+    version qui laissait des pastilles périmées).
   - Le temps de rasterisation n'est pas mesuré par `watchPerformance` ici (0 ms rapporté) ; pas de couvertures
     dans la collection générée (URL inexistantes, image de repli) : le coût des images n'est pas mesuré.
   - Test d'intégration sauté hors mode profil (en CI) : en debug ses temps n'ont pas de sens et il frôle le délai

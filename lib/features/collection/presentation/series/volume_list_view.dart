@@ -4,6 +4,7 @@ import 'package:dupe/features/collection/domain/item_checks.dart';
 import 'package:dupe/features/collection/domain/series.dart';
 import 'package:dupe/features/collection/domain/volume_grid.dart';
 import 'package:dupe/features/collection/presentation/labels.dart';
+import 'package:dupe/features/collection/presentation/series/volume_pastille.dart';
 import 'package:dupe/features/collection/presentation/series/volume_slot_colors.dart';
 import 'package:dupe/features/collection/presentation/signed_mark.dart';
 import 'package:dupe/features/quality/presentation/missing_isbn_mark.dart';
@@ -60,20 +61,9 @@ class VolumeListSliver extends StatelessWidget {
                 count: slot.copies.where((c) => c.lacksIsbn).length,
               ),
               const SizedBox(width: 8),
-              Container(
-                width: 14,
-                height: 14,
-                decoration: BoxDecoration(
-                  color: volumeSlotColors(slot.status, scheme).background,
-                  shape: BoxShape.circle,
-                  border: switch (volumeSlotColors(
-                    slot.status,
-                    scheme,
-                  ).border) {
-                    final color? => Border.all(color: color),
-                    null => null,
-                  },
-                ),
+              VolumeDot(
+                colors: volumeSlotColors(slot.status, scheme),
+                size: 14,
               ),
             ],
           ),

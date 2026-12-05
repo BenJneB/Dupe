@@ -43,7 +43,7 @@ List<DuplicateGroup> findDuplicates(
     final group = DuplicateGroup(
       [...found]..sort((a, b) => a.createdAt.compareTo(b.createdAt)),
     );
-    if (!ignored.contains(group.key)) groups[group.key] = group;
+    groups[group.key] = group;
   }
 
   byIsbn.values.forEach(add);
@@ -57,15 +57,15 @@ List<DuplicateGroup> findDuplicates(
     }
   }
   // A group included in a larger one (same ISBN and same volume) is shown
-  // once.
+  // once; one included in wanted copies is wanted too. Compared with every
+  // group, the ignored ones included: else ignoring a group brought back its
+  // subgroups.
   final all = groups.values.toList();
+  bool inside(DuplicateGroup g, DuplicateGroup o) =>
+      o.items.length > g.items.length && g.items.every(o.items.contains);
   return [
     for (final g in all)
-      if (!all.any(
-        (o) =>
-            o.items.length > g.items.length && g.items.every(o.items.contains),
-      ))
-        g,
+      if (!ignored.contains(g.key) && !all.any((o) => inside(g, o))) g,
   ]..sort((a, b) => a.items.first.createdAt.compareTo(b.items.first.createdAt));
 }
 

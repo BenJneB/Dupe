@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../test/helpers/app_harness.dart';
 import '../test/helpers/large_collection.dart';
+import '../test/helpers/screen_helpers.dart';
 
 /// Frame timings on a generated collection (5 000 volumes, 400 series,
 /// PLAN_V5 phase 44), on an in-memory database: never the user's data.
@@ -29,21 +30,17 @@ void main() {
         size: view.physicalSize / view.devicePixelRatio,
         seed: (db) => seedLargeCollection(db, largeCollection()),
       );
-      // The vertical list (the filter chips scroll horizontally).
-      Finder vertical() => find.byWidgetPredicate(
-        (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
-      );
-      final list = vertical().first;
+      final list = verticalScrollable.first;
+      Future<void> flings(Finder target, double dy, int times) async {
+        for (var i = 0; i < times; i++) {
+          await tester.fling(target, Offset(0, dy), 3000);
+          await tester.pumpAndSettle();
+        }
+      }
 
       await binding.watchPerformance(() async {
-        for (var i = 0; i < 4; i++) {
-          await tester.fling(list, const Offset(0, -600), 3000);
-          await tester.pumpAndSettle();
-        }
-        for (var i = 0; i < 4; i++) {
-          await tester.fling(list, const Offset(0, 600), 3000);
-          await tester.pumpAndSettle();
-        }
+        await flings(list, -600, 4);
+        await flings(list, 600, 4);
       }, reportKey: 'tab_scrolling');
 
       // "Grande série" (~170 volumes) comes first in the tab.
@@ -52,11 +49,7 @@ void main() {
       await binding.watchPerformance(() async {
         await tester.tap(find.text('Grande série'));
         await tester.pumpAndSettle();
-        final grid = vertical().last;
-        for (var i = 0; i < 3; i++) {
-          await tester.fling(grid, const Offset(0, -600), 3000);
-          await tester.pumpAndSettle();
-        }
+        await flings(verticalScrollable.last, -600, 3);
       }, reportKey: 'big_series');
     },
   );

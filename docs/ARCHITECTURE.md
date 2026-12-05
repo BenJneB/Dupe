@@ -267,8 +267,17 @@ Description détaillée des choix techniques et de l'organisation du code (dépl
 - Page série (`collection/presentation/series/`) : `CustomScrollView` ; en-tête `series_header.dart`, légende
   `VolumeGridLegend`, puis `VolumeGridSliver` (lignes de cellules de largeur fixe — 52, ou 84 si un tome a son titre
   —, construites au défilement ; une pastille plus large, « HS 12 » lu et dédicacé, rétrécit dans sa cellule) ou
-  `VolumeListSliver` ; pastille `volume_pastille.dart`. Avant (phase 44) un `Wrap` construisait toutes les
-  pastilles à l'ouverture : 100 ms d'à-coup pour 170 tomes. Test : `series/big_series_test.dart`.
+  `VolumeListSliver` ; pastille `volume_pastille.dart` (`Ink` + `InkWell` sur le `Material` transparent découpé qui
+  entoure la page, pas un `Material` par pastille : 2× plus cher). Pas de `SliverLayoutBuilder` pour les lignes (son
+  builder repasse à chaque image de défilement et reconstruit tout) : `SliverGrid` + `_CellGridDelegate`. Le réglage
+  « tomes en liste » est lu par `select` (son chargement reconstruisait la page). À l'ouverture, la grille s'affiche une ligne
+  (7 pastilles) par image (`_VolumeGridSliverState._grow`), en rendant les cellules déjà construites telles quelles
+  (`_cells`, vidé quand ce qu'elles montrent change : grille, réglage ISBN, thème, taille du texte) ; au-delà de
+  210 pastilles l'écran est plein, toute la série est listée (grille paresseuse). Les fonds `Ink` sont repeints par
+  un `SizeChangedLayoutNotification` après chaque nouvelle grille : tout ce qui déplacerait la grille sans nouvelle
+  donnée devrait aussi reconstruire `VolumeGridSliver`. Mesuré : première image 28 ms au lieu de 103. Avant (phase 44) un `Wrap`
+  construisait toutes les pastilles à l'ouverture : 100 ms d'à-coup pour 170 tomes. Test :
+  `series/big_series_test.dart`.
 - CI (phases 12 et 16, `.github/workflows/`) : `ci.yml` (déclenché par les pull requests et à la main, mais plus
   par les push depuis le 2026-11-15, choix de l'utilisateur ; badge du README filtré `?event=pull_request`) (format `--set-exit-if-changed`, code généré à jour —
   `tool/ci/check_generated.sh` : build_runner + gen-l10n, aucun fichier généré modifié ; aussi lancé par le hook

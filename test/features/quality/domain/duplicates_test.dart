@@ -90,6 +90,29 @@ void main() {
     expect(findDuplicates([a, b, c], ignored: {key}).single.items, [a, b, c]);
   });
 
+  test('ignoring a group does not bring back the groups inside it', () {
+    // Same ISBN for a and b: {a, b}; same volume for the three: {a, b, c}.
+    final a = item(volume: '3', isbn: '9782505000003');
+    final b = item(volume: '3', isbn: '9782505000003');
+    final c = item(volume: '3');
+    final shown = findDuplicates([a, b, c]).single;
+    expect(shown.items, [a, b, c]);
+
+    expect(findDuplicates([a, b, c], ignored: {shown.key}), isEmpty);
+  });
+
+  test('nor the pairs of editions it was made of', () {
+    // a and c differ (publishers), b may be either: {a, b} and {b, c} are
+    // inside {a, b, c}, the only group shown.
+    final a = item(volume: '5', publisher: 'Dargaud');
+    final b = item(volume: '5');
+    final c = item(volume: '5', publisher: 'Le Lombard');
+    final shown = findDuplicates([a, b, c]).single;
+    expect(shown.items, [a, b, c]);
+
+    expect(findDuplicates([a, b, c], ignored: {shown.key}), isEmpty);
+  });
+
   test('Quality counts the groups', () {
     final a = item(isbn: '9782266320481');
     final b = item(isbn: '9782266320481');

@@ -1,9 +1,15 @@
 import 'package:dupe/features/collection/domain/volume_grid.dart';
 import 'package:material_ui/material_ui.dart';
 
+typedef VolumeSlotColors = ({
+  Color background,
+  Color foreground,
+  Color? border,
+});
+
 /// Background/foreground colors of a volume pastille, consistent with the
 /// store mode colors (green owned, amber wished, blue loaned).
-({Color background, Color foreground, Color? border}) volumeSlotColors(
+VolumeSlotColors volumeSlotColors(
   VolumeSlotStatus status,
   ColorScheme scheme,
 ) => switch (status) {

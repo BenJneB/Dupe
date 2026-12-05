@@ -15,6 +15,7 @@ import 'package:dupe/features/collection/presentation/providers/volume_view_prov
 import 'package:dupe/features/collection/presentation/series/series_header.dart';
 import 'package:dupe/features/collection/presentation/series/series_menu.dart';
 import 'package:dupe/features/collection/presentation/series/volume_copies_sheet.dart';
+import 'package:dupe/features/collection/presentation/series/volume_grid_legend.dart';
 import 'package:dupe/features/collection/presentation/series/volume_grid_view.dart';
 import 'package:dupe/features/collection/presentation/series/volume_list_view.dart';
 import 'package:dupe/features/collection/presentation/series/volume_range_dialog.dart';
@@ -138,7 +139,13 @@ class _SeriesDetailView extends ConsumerWidget {
             for (final slot in grid.slots)
               for (final copy in slot.copies) ...copy.authors,
           }.toList();
-    final asList = ref.watch(volumesAsListProvider).value ?? false;
+    // Only a real change rebuilds the page (not the setting loading: it
+    // rebuilt every pastille right after the first frame, phase 44).
+    void onTap(VolumeSlot slot) => _onTap(context, slot);
+    void onLongPress(VolumeSlot slot) => _onLongPress(context, ref, slot);
+    final asList = ref.watch(
+      volumesAsListProvider.select((v) => v.value ?? false),
+    );
     return Scaffold(
       appBar: AppBar(
         title: Text(series.title),
@@ -159,67 +166,72 @@ class _SeriesDetailView extends ConsumerWidget {
           SeriesMenu(series: series, grid: grid),
         ],
       ),
-      // Slivers: the volumes are built as they scroll into view.
-      body: CustomScrollView(
-        slivers: [
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-            sliver: SliverList.list(
-              children: [
-                SeriesHeader(series: series, grid: grid, authors: authors),
-                const SizedBox(height: 16),
-                Text(
-                  _summary(l10n),
-                  key: const Key('seriesSummary'),
-                  style: theme.textTheme.titleMedium,
-                ),
-                if (grid.toReadCount > 0)
-                  Text(
-                    l10n.volumesToRead(grid.toReadCount),
-                    key: const Key('seriesToRead'),
-                  ),
-                const SizedBox(height: 12),
-                if (grid.slots.isEmpty)
-                  Text(l10n.noVolumesYet)
-                else if (!asList)
-                  const VolumeGridLegend(),
-              ],
-            ),
-          ),
-          if (grid.slots.isNotEmpty)
+      // Slivers: the volumes are built as they scroll into view. The
+      // pastilles' Ink is painted on this Material, clipped to the page.
+      body: Material(
+        type: MaterialType.transparency,
+        clipBehavior: Clip.hardEdge,
+        child: CustomScrollView(
+          slivers: [
             SliverPadding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              sliver: asList
-                  ? VolumeListSliver(
-                      series: series,
-                      grid: grid,
-                      onTap: (slot) => _onTap(context, slot),
-                      onLongPress: (slot) => _onLongPress(context, ref, slot),
-                    )
-                  : VolumeGridSliver(
-                      grid: grid,
-                      seriesTitle: series.title,
-                      onTap: (slot) => _onTap(context, slot),
-                      onLongPress: (slot) => _onLongPress(context, ref, slot),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+              sliver: SliverList.list(
+                children: [
+                  SeriesHeader(series: series, grid: grid, authors: authors),
+                  const SizedBox(height: 16),
+                  Text(
+                    _summary(l10n),
+                    key: const Key('seriesSummary'),
+                    style: theme.textTheme.titleMedium,
+                  ),
+                  if (grid.toReadCount > 0)
+                    Text(
+                      l10n.volumesToRead(grid.toReadCount),
+                      key: const Key('seriesToRead'),
                     ),
-            ),
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
-            sliver: SliverList.list(
-              children: [
-                if (series.description case final description?) ...[
-                  const SizedBox(height: 16),
-                  Text(description),
+                  const SizedBox(height: 12),
+                  if (grid.slots.isEmpty)
+                    Text(l10n.noVolumesYet)
+                  else if (!asList)
+                    const VolumeGridLegend(),
                 ],
-                if (series.notes case final notes?) ...[
-                  const SizedBox(height: 16),
-                  Text(l10n.fieldNotes, style: theme.textTheme.titleSmall),
-                  Text(notes),
-                ],
-              ],
+              ),
             ),
-          ),
-        ],
+            if (grid.slots.isNotEmpty)
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                sliver: asList
+                    ? VolumeListSliver(
+                        series: series,
+                        grid: grid,
+                        onTap: onTap,
+                        onLongPress: onLongPress,
+                      )
+                    : VolumeGridSliver(
+                        grid: grid,
+                        seriesTitle: series.title,
+                        onTap: onTap,
+                        onLongPress: onLongPress,
+                      ),
+              ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
+              sliver: SliverList.list(
+                children: [
+                  if (series.description case final description?) ...[
+                    const SizedBox(height: 16),
+                    Text(description),
+                  ],
+                  if (series.notes case final notes?) ...[
+                    const SizedBox(height: 16),
+                    Text(l10n.fieldNotes, style: theme.textTheme.titleSmall),
+                    Text(notes),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
