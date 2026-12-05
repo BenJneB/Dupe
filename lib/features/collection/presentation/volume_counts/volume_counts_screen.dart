@@ -8,8 +8,8 @@ import 'package:material_ui/material_ui.dart';
 
 /// Quality → "Nombres de tomes proposés": the totals found by
 /// `VolumeCountsTile` for the series without one, applied only once checked
-/// by the user (AniList gives the Japanese count: the French edition may
-/// differ).
+/// by the user (sources often give the original edition's count: the French
+/// one may differ).
 class VolumeCountsScreen extends ConsumerStatefulWidget {
   const new({super.key});
 

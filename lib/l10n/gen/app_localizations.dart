@@ -649,7 +649,7 @@ abstract class AppLocalizations {
   /// No description provided for @volumeCountProposalsHelp.
   ///
   /// In fr, this message translates to:
-  /// **'Trouvés sur AniList (tomes japonais) ou Comic Vine : décoche ceux qui ne correspondent pas à ton édition. Rien n’est modifié avant ta validation.'**
+  /// **'Trouvés sur AniList, MangaUpdates (mangas) ou Comic Vine (comics), souvent pour l’édition d’origine : décoche ceux qui ne correspondent pas à ton édition. Rien n’est modifié avant ta validation.'**
   String get volumeCountProposalsHelp;
 
   /// No description provided for @volumeCountProposalsEmpty.
@@ -667,7 +667,7 @@ abstract class AppLocalizations {
   /// No description provided for @volumeCountsTileHelp.
   ///
   /// In fr, this message translates to:
-  /// **'Mangas (AniList) et comics (Comic Vine) sans nombre total : propositions à valider'**
+  /// **'Mangas (AniList, MangaUpdates) et comics (Comic Vine) sans nombre total : propositions à valider'**
   String get volumeCountsTileHelp;
 
   /// No description provided for @volumeCountsProgress.
@@ -807,6 +807,54 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Séries sans nombre total de tomes'**
   String get qualitySeriesWithoutTotal;
+
+  /// No description provided for @qualityDuplicates.
+  ///
+  /// In fr, this message translates to:
+  /// **'Doublons probables'**
+  String get qualityDuplicates;
+
+  /// No description provided for @duplicatesHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Même ISBN, ou même tome d’une série saisi plusieurs fois (import puis scan, double saisie). Garde le bon et supprime l’autre, ou indique que ce sont des exemplaires voulus.'**
+  String get duplicatesHelp;
+
+  /// No description provided for @duplicatesEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun doublon probable.'**
+  String get duplicatesEmpty;
+
+  /// No description provided for @duplicateSameIsbn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Même ISBN {isbn}'**
+  String duplicateSameIsbn(String isbn);
+
+  /// No description provided for @duplicateSameVolume.
+  ///
+  /// In fr, this message translates to:
+  /// **'Même tome'**
+  String get duplicateSameVolume;
+
+  /// No description provided for @duplicateAdded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouté le {date}'**
+  String duplicateAdded(String date);
+
+  /// No description provided for @duplicateDelete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer celui-ci'**
+  String get duplicateDelete;
+
+  /// No description provided for @duplicateWanted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce sont des exemplaires voulus'**
+  String get duplicateWanted;
 
   /// No description provided for @qualityAutomatic.
   ///
@@ -3643,7 +3691,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutSourcesText.
   ///
   /// In fr, this message translates to:
-  /// **'Bibliothèque nationale de France (catalogue SRU), Open Library, Google Books, AniList, Comic Vine. Les données appartiennent à leurs auteurs ; Dupe ne fait que les consulter.'**
+  /// **'Bibliothèque nationale de France (catalogue SRU), Open Library, Google Books, AniList, MangaUpdates, Comic Vine. Les données appartiennent à leurs auteurs ; Dupe ne fait que les consulter.'**
   String get aboutSourcesText;
 
   /// No description provided for @aboutComicVine.

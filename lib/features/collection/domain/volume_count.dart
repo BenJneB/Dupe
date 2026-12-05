@@ -16,13 +16,18 @@ class VolumeCountProposal {
 
 /// The result of [results] that is [series] (same normalized title or
 /// original title) and gives a volume count. Only exact titles: a wrong total
-/// would draw false missing volumes.
-SeriesMetadata? matchSeriesTotal(Series series, List<SeriesMetadata> results) {
+/// would draw false missing volumes. A total below [atLeast] (a volume
+/// already in the series) is another edition's: skipped.
+SeriesMetadata? matchSeriesTotal(
+  Series series,
+  List<SeriesMetadata> results, {
+  int atLeast = 0,
+}) {
   final wanted = normalizeTitle(series.title);
   if (wanted.isEmpty) return null;
   for (final r in results) {
     final total = r.totalVolumes;
-    if (total == null || total <= 0) continue;
+    if (total == null || total <= 0 || total < atLeast) continue;
     final titles = [r.title, ?r.originalTitle].map(normalizeTitle);
     if (titles.contains(wanted)) return r;
   }

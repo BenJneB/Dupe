@@ -228,8 +228,7 @@ void main() {
 
     // Turned off in Qualité: no marker anywhere.
     await goTo(tester, AppRoutes.quality);
-    await tester.tap(find.byKey(const Key('missingIsbnGridSwitch')));
-    await tester.pumpAndSettle();
+    await tapTile(tester, 'missingIsbnGridSwitch');
     await goTo(tester, AppRoutes.series(CollectionType.bd, kaamelott.id));
     expect(find.byKey(const ValueKey('noIsbn-1')), findsNothing);
     await goTo(tester, AppRoutes.base(CollectionType.bd));

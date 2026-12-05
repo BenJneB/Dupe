@@ -49,8 +49,10 @@ GoRouter appRouter(Ref ref) {
     initialLocation: AppRoutes.base(CollectionType.manga),
     routes: [
       StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) =>
-            AdaptiveShell(navigationShell: navigationShell),
+        builder: (context, state, navigationShell) => AdaptiveShell(
+          navigationShell: navigationShell,
+          location: state.uri.path,
+        ),
         branches: [
           for (final type in CollectionType.values) _collectionBranch(type),
           StatefulShellBranch(

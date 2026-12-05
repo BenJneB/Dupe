@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dupe/core/database/database_provider.dart';
 import 'package:dupe/core/metadata/metadata_providers.dart';
 import 'package:dupe/features/collection/data/collection_repository.dart';
@@ -12,7 +14,34 @@ part 'quality_providers.g.dart';
 @riverpod
 Future<CollectionQuality> collectionQuality(Ref ref) async {
   final c = await ref.watch(liveCollectionProvider.future);
-  return computeQuality(c.items, c.series);
+  final ignored = await ref.watch(ignoredDuplicatesProvider.future);
+  return computeQuality(c.items, c.series, ignoredDuplicates: ignored);
+}
+
+/// Duplicate groups the user said are wanted copies (`DuplicateGroup.key`),
+/// kept on this device only (`app_settings`).
+@Riverpod(keepAlive: true)
+class IgnoredDuplicates extends _$IgnoredDuplicates {
+  static const settingKey = 'quality_duplicates_ignored';
+
+  @override
+  Future<Set<String>> build() async {
+    final raw = await ref.watch(appSettingsStoreProvider).get(settingKey);
+    if (raw == null) return const {};
+    try {
+      return {...(jsonDecode(raw) as List<dynamic>).cast<String>()};
+    } on Object {
+      return const {};
+    }
+  }
+
+  Future<void> add(String key) async {
+    final next = {...await future, key};
+    state = AsyncData(next);
+    await ref
+        .read(appSettingsStoreProvider)
+        .set(settingKey, jsonEncode(next.toList()..sort()));
+  }
 }
 
 /// Setting: mark the owned volumes without ISBN (dot on the series grid,

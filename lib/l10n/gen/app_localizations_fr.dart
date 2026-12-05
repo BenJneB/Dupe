@@ -395,7 +395,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get volumeCountProposalsHelp =>
-      'Trouvés sur AniList (tomes japonais) ou Comic Vine : décoche ceux qui ne correspondent pas à ton édition. Rien n’est modifié avant ta validation.';
+      'Trouvés sur AniList, MangaUpdates (mangas) ou Comic Vine (comics), souvent pour l’édition d’origine : décoche ceux qui ne correspondent pas à ton édition. Rien n’est modifié avant ta validation.';
 
   @override
   String get volumeCountProposalsEmpty =>
@@ -406,7 +406,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get volumeCountsTileHelp =>
-      'Mangas (AniList) et comics (Comic Vine) sans nombre total : propositions à valider';
+      'Mangas (AniList, MangaUpdates) et comics (Comic Vine) sans nombre total : propositions à valider';
 
   @override
   String volumeCountsProgress(int done, int total) {
@@ -506,6 +506,35 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get qualitySeriesWithoutTotal => 'Séries sans nombre total de tomes';
+
+  @override
+  String get qualityDuplicates => 'Doublons probables';
+
+  @override
+  String get duplicatesHelp =>
+      'Même ISBN, ou même tome d’une série saisi plusieurs fois (import puis scan, double saisie). Garde le bon et supprime l’autre, ou indique que ce sont des exemplaires voulus.';
+
+  @override
+  String get duplicatesEmpty => 'Aucun doublon probable.';
+
+  @override
+  String duplicateSameIsbn(String isbn) {
+    return 'Même ISBN $isbn';
+  }
+
+  @override
+  String get duplicateSameVolume => 'Même tome';
+
+  @override
+  String duplicateAdded(String date) {
+    return 'Ajouté le $date';
+  }
+
+  @override
+  String get duplicateDelete => 'Supprimer celui-ci';
+
+  @override
+  String get duplicateWanted => 'Ce sont des exemplaires voulus';
 
   @override
   String get qualityAutomatic => 'Compléter automatiquement';
@@ -2386,7 +2415,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get aboutSourcesText =>
-      'Bibliothèque nationale de France (catalogue SRU), Open Library, Google Books, AniList, Comic Vine. Les données appartiennent à leurs auteurs ; Dupe ne fait que les consulter.';
+      'Bibliothèque nationale de France (catalogue SRU), Open Library, Google Books, AniList, MangaUpdates, Comic Vine. Les données appartiennent à leurs auteurs ; Dupe ne fait que les consulter.';
 
   @override
   String get aboutComicVine => 'Données comics fournies par Comic Vine';

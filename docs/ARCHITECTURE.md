@@ -44,7 +44,9 @@ Description détaillée des choix techniques et de l'organisation du code (dépl
 
 ## Architecture (`lib/`)
 - `app/` : `app.dart` (MaterialApp.router), `router.dart` (go_router, `AppRoutes`), `theme.dart`,
-  `adaptive_shell.dart` (NavigationBar < 600 px, NavigationRail ≥ 600, rail étendu ≥ 1100, enveloppé par
+  `adaptive_shell.dart` (NavigationBar < 600 px, NavigationRail ≥ 600, rail étendu ≥ 1100 ; sur écran étroit, le
+  bouton flottant Scanner est masqué sur les écrans qui ont leur propre bouton flottant, liste `_ownFloatingAction`
+  à compléter si un écran en ajoute un ; enveloppé par
   `exit_guard.dart` : double retour pour quitter sur Android), `widgets/` partagés (dont `LoadErrorView` pour l'état
   d'erreur d'un provider, `ListSectionHeader` pour les titres de section de liste). Titre « Série — tome N » :
   `Item.displayTitle(l10n)` (`collection/presentation/labels.dart`) ; même tome (« 07 » = « 7 ») :
@@ -93,7 +95,8 @@ Description détaillée des choix techniques et de l'organisation du code (dépl
     fil de l'eau ; une entrée sans série ni numéro dont une source a échoué reste « échec », à réessayer) ;
     revue `/scan/revue`, correction via `/scan/revue/ouvrage` (`ItemFormScreen(popOnSave)`).
   - `loadItemDraft` / `applyAttachment` : `features/collection/data/item_drafts.dart` (partagés formulaire/rafale).
-- Nombre de tomes (v4 phase 23) : `matchSeriesTotal` (titre identique seulement) + `checkVolumeCount` ;
+- Nombre de tomes (v4 phase 23) : `matchSeriesTotal` (titre identique seulement, total jamais inférieur au plus
+  haut tome numéroté déjà dans la série : `atLeast`) + `checkVolumeCount` (reçoit les tomes de la série) ;
   `series_total_actions.dart` (menu « Vérifier le nombre de tomes », question au premier tome numéroté d'une série
   sans total, pré-remplie, délai 5 s) ; `VolumeCountScan` lancé par `VolumeCountsTile` (Plus → Qualité, en lot,
   progression dans la tuile comme les autres actions) → entrée « Nombres de tomes proposés » de Qualité (si des
@@ -114,6 +117,12 @@ Description détaillée des choix techniques et de l'organisation du code (dépl
   `CodeEntryField` ailleurs), puce « ISBN manquant » de la fiche, point optionnel sur les pastilles
   (`MissingIsbnInGrid`, `grid_missing_isbn`, activé par défaut) et icône `MissingIsbnMark` sur les séries, livres et
   auteurs des listes, et sur les lignes de la vue liste des tomes (`SeriesEntry.missingIsbnCount`).
+  Doublons probables (v5 phase 41) : `quality/domain/duplicates.dart` (`findDuplicates` : même ISBN, ou même tome
+  `VolumeNumber.key` d'une série sauf éditions différentes — deux ISBN ou deux éditeurs différents ; un groupe inclus
+  dans un plus grand n'est montré qu'une fois), compteur `QualityIssue.probableDuplicate` (nombre de groupes),
+  liste `duplicates_list.dart` (supprimer avec « Annuler », ou « exemplaires voulus » → `IgnoredDuplicates`,
+  `quality_duplicates_ignored` dans `app_settings`, local, clé = ids triés ; un nouvel exemplaire refait un groupe).
+  Jamais de fusion automatique.
 - Titre propre d'un tome (v4 phase 24) : `Item.volumeTitle` / `items.volume_title` (schéma v3, migration Supabase
   `20261116120000_volume_title.sql`) ; `volumeTitleOf` (`metadata_mapping.dart`) pour l'ajout et le scan,
   `VolumeTitleFill` (Plus → Qualité) pour l'existant, `VolumeSlot.ownTitle` (repli sur l'ancien titre) pour

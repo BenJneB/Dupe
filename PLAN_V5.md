@@ -31,8 +31,8 @@ PC) et des nettoyages.
 | Ordre | Phase | Sujet | État | Tests auto | Vérifié en réel |
 |---|---|---|---|---|---|
 | 1 | 39 | Journal de la tâche de fond visible | ✅ fait (2026-12-02) | oui | non (`BG-*`) |
-| 2 | 40 | Sauvegardes vérifiées | ✅ fait (2026-12-02) | oui | non (`BV-*`) |
-| 3 | 41 | Doublons probables (Qualité) | à faire | — | — |
+| 2 | 40 | Sauvegardes vérifiées | ✅ fait (2026-12-02) | oui | en partie (`BV-01` .zip / PC restants) |
+| 3 | 41 | Doublons probables (Qualité) | ✅ fait (2026-12-02) | oui | téléphone OK (PC restant) |
 | — | 42 | Mode inventaire | idée pour plus tard (décision du 2026-12-02) | — | — |
 | 4 | 43 | Raccourcis clavier sur PC | à faire | — | — |
 | 5 | 44 | Performances sur une grosse collection | à faire | — | — |
@@ -140,6 +140,8 @@ d'en avoir besoin.
   de séries n'est pas affiché quand il vaut zéro. Pas de vérification automatique des anciennes sauvegardes à
   l'ouverture de l'écran (lecture de chaque fichier) : seulement à la demande.
 - **Non vérifié** : sur le téléphone et le PC (`BV-01` à `BV-03`).
+- **Recette (2026-12-05, téléphone piloté par l'assistant via adb)** : `BV-02`, `BV-03` OK ; `BV-01` OK pour un
+  JSON (les comptes excluent les lignes supprimées) ; reste l'archive .zip et le PC.
 
 ### Phase 41 — Doublons probables
 L'écran Qualité ne repère pas les doublons créés par erreur (import CSV puis scan, double saisie).
@@ -153,6 +155,33 @@ L'écran Qualité ne repère pas les doublons créés par erreur (import CSV pui
   manuels : `DB-*` sur la vraie collection.
 
 *Critère : un tome importé deux fois apparaît dans « Doublons probables » et disparaît après suppression.*
+
+**Bilan (2026-12-02)**
+- **Réalisé** :
+  - `quality/domain/duplicates.dart` : `findDuplicates` regroupe les livres non supprimés de même ISBN, et les tomes
+    d'une même série de même numéro (`VolumeNumber.key` : « 07 » = « 7 ») sauf s'ils ressemblent à deux éditions
+    (deux ISBN différents, ou deux éditeurs différents, casse et espaces ignorés) ; plus ancien en tête ; un groupe
+    contenu dans un plus grand (même ISBN **et** même tome) n'est montré qu'une fois. Les envies comptent aussi (une
+    envie d'un livre déjà possédé est un doublon).
+  - Qualité : compteur « Doublons probables » (`QualityIssue.probableDuplicate`, nombre de groupes) ; sa liste
+    (`duplicates_list.dart`) montre une carte par groupe (raison : « Même ISBN … » ou « Même tome » ; statut,
+    éditeur, ISBN, date d'ajout de chaque livre, appui = fiche) ; « Supprimer celui-ci » (suppression logique,
+    « Annuler ») ; « Ce sont des exemplaires voulus » (`IgnoredDuplicates`, `app_settings`). Pas de fusion.
+  - Tests : `duplicates_test.dart` (ISBN, « 07 » = « 7 », éditions écartées, groupe unique, groupes ignorés et
+    nouvel exemplaire, compteur), `duplicates_screen_test.dart` (supprimer, annuler, exemplaires voulus) ;
+    `quality_screens_test.dart` adapté (interrupteur plus bas : `tapTile`). 418 tests verts, builds Linux et APK OK.
+- **Écarts** : « exemplaires voulus » reste **local** (pas synchronisé : il faudrait une colonne ou une table) ;
+  un groupe à trois tomes peut réunir deux éditions différentes autour d'un tome sans ISBN ni éditeur (il peut être
+  l'un ou l'autre) ; pas de détection des livres hors série de même titre sans ISBN (trop de faux positifs).
+- **Non vérifié** : sur la vraie collection (`DB-01` à `DB-03`).
+- **Recette (2026-12-05, téléphone piloté par l'assistant via adb)** : `DB-01` OK (0 doublon sur la vraie
+  collection) ; `DB-02` et `DB-03` OK sur le téléphone avec un exemplaire créé exprès (Gokurakugai tome 6, gardé
+  pour la vérification sur le PC). Constat : « Ajouter un exemplaire » crée une copie sans ISBN, même éditeur,
+  aussitôt signalée en doublon (il faut répondre « exemplaires voulus »).
+- **Corrections (2026-12-05, échec de `U-07`)** : le bouton Scanner du shell couvrait « Appliquer » (et
+  « Compléter par scan » de la liste sans ISBN) → masqué sur ces écrans (`navigation_test.dart`) ; un total
+  inférieur au plus haut tome de la série n'est plus proposé (Everdark : 6 sur MangaUpdates, 7 possédés ;
+  `series_total_test.dart`) ; textes citant aussi MangaUpdates. Revérifié sur le téléphone.
 
 ### Phase 42 — Mode inventaire (idée pour plus tard)
 > **Décision de l'utilisateur (2026-12-02)** : gardée comme idée, pas au programme de la v5.

@@ -5,6 +5,7 @@ import 'package:dupe/features/collection/domain/series.dart';
 import 'package:dupe/features/collection/presentation/labels.dart';
 import 'package:dupe/features/quality/data/quality_providers.dart';
 import 'package:dupe/features/quality/domain/collection_quality.dart';
+import 'package:dupe/features/quality/presentation/duplicates_list.dart';
 import 'package:dupe/features/quality/presentation/quality_labels.dart';
 import 'package:dupe/l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,28 +29,30 @@ class QualityListScreen extends ConsumerWidget {
         : const <Series>[];
     return Scaffold(
       appBar: AppBar(title: Text(issue.label(l10n))),
-      body: ListView(
-        key: const Key('qualityList'),
-        padding: const EdgeInsets.only(bottom: 96),
-        children: [
-          for (final s in series)
-            ListTile(
-              title: Text(s.title),
-              subtitle: Text(s.type.label(l10n)),
-              onTap: () => context.push(AppRoutes.series(s.type, s.id)),
+      body: issue == QualityIssue.probableDuplicate
+          ? DuplicatesList(groups: quality?.duplicates ?? const [])
+          : ListView(
+              key: const Key('qualityList'),
+              padding: const EdgeInsets.only(bottom: 96),
+              children: [
+                for (final s in series)
+                  ListTile(
+                    title: Text(s.title),
+                    subtitle: Text(s.type.label(l10n)),
+                    onTap: () => context.push(AppRoutes.series(s.type, s.id)),
+                  ),
+                for (final i in items)
+                  ListTile(
+                    key: ValueKey('qualityItem-${i.id}'),
+                    leading: CoverImage(url: i.coverUrl, width: 32, height: 48),
+                    title: Text(i.displayTitle(l10n)),
+                    subtitle: Text(
+                      [i.type.label(l10n), i.ownership.label(l10n)].join(' · '),
+                    ),
+                    onTap: () => context.push(AppRoutes.item(i.type, i.id)),
+                  ),
+              ],
             ),
-          for (final i in items)
-            ListTile(
-              key: ValueKey('qualityItem-${i.id}'),
-              leading: CoverImage(url: i.coverUrl, width: 32, height: 48),
-              title: Text(i.displayTitle(l10n)),
-              subtitle: Text(
-                [i.type.label(l10n), i.ownership.label(l10n)].join(' · '),
-              ),
-              onTap: () => context.push(AppRoutes.item(i.type, i.id)),
-            ),
-        ],
-      ),
       floatingActionButton: issue == QualityIssue.noIsbn && items.isNotEmpty
           ? FloatingActionButton.extended(
               key: const Key('completeIsbnFab'),

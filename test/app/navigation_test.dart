@@ -1,7 +1,10 @@
+import 'package:dupe/app/router.dart';
+import 'package:dupe/features/quality/domain/collection_quality.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../helpers/app_harness.dart';
+import '../helpers/screen_helpers.dart';
 
 void main() {
   group('mobile layout', () {
@@ -49,6 +52,22 @@ void main() {
       expect(find.widgetWithText(AppBar, 'Scanner'), findsOneWidget);
       // Scan screen is full screen, above the navigation shell.
       expect(find.byType(NavigationBar), findsNothing);
+    });
+
+    // Recette U-07 (2026-12-05): the scan button hid "Appliquer".
+    testWidgets('screens with their own action hide the scan button', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      for (final route in [
+        AppRoutes.volumeCounts,
+        AppRoutes.qualityList(QualityIssue.noIsbn.name),
+      ]) {
+        await goTo(tester, route);
+        expect(find.byKey(const Key('scanFab')), findsNothing, reason: route);
+      }
+      await goTo(tester, AppRoutes.quality);
+      expect(find.byKey(const Key('scanFab')), findsOneWidget);
     });
   });
 

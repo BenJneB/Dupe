@@ -9,6 +9,7 @@ extension QualityIssueLabel on QualityIssue {
     QualityIssue.noVolumeNumber => l10n.qualityNoVolumeNumber,
     QualityIssue.looksLikeVolume => l10n.qualityLooksLikeVolume,
     QualityIssue.seriesWithoutTotal => l10n.qualitySeriesWithoutTotal,
+    QualityIssue.probableDuplicate => l10n.qualityDuplicates,
   };
 
   IconData get icon => switch (this) {
@@ -17,5 +18,6 @@ extension QualityIssueLabel on QualityIssue {
     QualityIssue.noVolumeNumber => Icons.format_list_numbered,
     QualityIssue.looksLikeVolume => Icons.collections_bookmark_outlined,
     QualityIssue.seriesWithoutTotal => Icons.functions,
+    QualityIssue.probableDuplicate => Icons.content_copy_outlined,
   };
 }

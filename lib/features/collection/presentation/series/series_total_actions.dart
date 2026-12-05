@@ -30,7 +30,10 @@ Future<void> checkSeriesTotal(
     hint = l10n.totalNoSource;
   } else {
     try {
-      proposal = await checkVolumeCount(lookup, series);
+      final items = await ref
+          .read(collectionRepositoryProvider)
+          .listSeriesItems(series.id);
+      proposal = await checkVolumeCount(lookup, series, items: items);
       hint = proposal == null
           ? l10n.checkTotalNone(series.title)
           : volumeCountHint(l10n, proposal);
@@ -67,14 +70,17 @@ Future<void> offerSeriesTotal(
   final repo = ref.read(collectionRepositoryProvider);
   final series = await repo.getSeries(seriesId);
   if (series == null || series.totalVolumes != null) return;
-  final numbered = (await repo.listSeriesItems(seriesId))
-      .where((i) => VolumeNumber.asInt(i.volumeNumber) != null);
+  final items = await repo.listSeriesItems(seriesId);
+  final numbered = items.where(
+    (i) => VolumeNumber.asInt(i.volumeNumber) != null,
+  );
   if (numbered.length != 1) return;
   VolumeCountProposal? proposal;
   try {
     proposal = await checkVolumeCount(
       ref.read(seriesLookupProvider),
       series,
+      items: items,
     ).timeout(const Duration(seconds: 5));
   } on Object {
     proposal = null; // Offline or slow: asked without a suggestion.

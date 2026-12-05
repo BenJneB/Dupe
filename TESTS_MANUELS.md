@@ -5,7 +5,7 @@
 > Contexte : `PLAN_V3.md` (recette v3, phase 21) et `PLAN_V4.md` (sections 16 à 26). Chaque phase ajoute ses tests
 > ici et marque « automatisé (phase N) » ceux que ses tests automatiques couvrent désormais.
 
-Ce fichier liste ce que les **411 tests automatiques (et 4 parcours d'intégration) ne couvrent pas** : matériel (caméra, vibrations,
+Ce fichier liste ce que les **421 tests automatiques (et 4 parcours d'intégration) ne couvrent pas** : matériel (caméra, vibrations,
 notifications, raccourci), services réels (Supabase, API GitHub, sources de métadonnées), plateformes non
 compilées ici (Windows) et workflows GitHub (jamais exécutés).
 
@@ -512,6 +512,8 @@ lot (propositions décochables, rien d'enregistré avant « Appliquer ») ; ques
 - [ ] **U-07** (2026-12-02) « Vérifier le nombre de tomes des séries » se lance d'un appui dans Qualité, sans
       ouvrir de page (progression dans la tuile, comme les couvertures) ; à la fin, « Nombres de tomes proposés (N) »
       apparaît sous les compteurs, ouvre la liste à cocher, et disparaît après « Appliquer ».
+      — ÉCHEC 2026-12-05 (Redmi Note 12 Pro+) : lancement dans la tuile et entrée « proposés (6) » OK, mais (1) le bouton « Appliquer » est caché sous le bouton Scanner ; (2) Everdark proposé à 6 tomes (MangaUpdates) alors que 7 sont possédés ; (3) le texte cite AniList, la source affichée est MangaUpdates. Non appliqué.
+      — CORRIGÉ 2026-12-05 (les trois points), revérifié sur le téléphone : à valider par « Appliquer ».
 - [ ] **U-03** Scanner le tome 1 d'une nouvelle série : « Combien de tomes compte la série ? » (pré-rempli pour un
       manga ou un comic si la source connaît la série, vide pour une BD) ; « Plus tard » ne change rien.
 - [x] **U-04** Écran d'une série → icône liste : couvertures, « Tome N », titres propres des tomes (BnF), statut
@@ -662,8 +664,22 @@ synchro ni un ajout en masse (plus de 5 séries). Simulé : rien (base en mémoi
 - [ ] **BV-01** Paramètres → « Vérifier un fichier de sauvegarde » sur une sauvegarde JSON exportée, puis sur une
   archive complète (téléphone et PC) : date, nombres d'ouvrages / séries / prêts et de photos plausibles ; rien n'a
   changé dans la collection.
-- [ ] **BV-02** Copier une sauvegarde sur le PC, en couper la fin dans un éditeur, la vérifier : « Ce fichier n'est
+  — OK partiel 2026-12-05 (Redmi Note 12 Pro+) : JSON lisible, date et nombres justes (lignes supprimées exclues), collection inchangée ; archive .zip et PC non testés.
+- [x] **BV-02** Copier une sauvegarde sur le PC, en couper la fin dans un éditeur, la vérifier : « Ce fichier n'est
   pas une sauvegarde Dupe ».
-- [ ] **BV-03** Paramètres → Sauvegardes automatiques → icône « Vérifier les sauvegardes » : toutes lisibles,
+  — OK 2026-12-05 (Redmi Note 12 Pro+, fichier coupé de moitié) : « Ce fichier n’est pas une sauvegarde Dupe ».
+- [x] **BV-03** Paramètres → Sauvegardes automatiques → icône « Vérifier les sauvegardes » : toutes lisibles,
   « N sur N sauvegardes lisibles » ; les nouvelles affichent aussi le nombre de séries.
+  — OK 2026-12-05 (Redmi Note 12 Pro+) : « 3 sur 3 sauvegardes lisibles », séries affichées sur la plus récente.
+
+## 30. Doublons probables (v5, phase 41)
+- [x] **DB-01** Plus → Qualité → « Doublons probables » sur la vraie collection : chaque groupe est un vrai doublon
+  (même ISBN, ou même tome saisi deux fois) ; aucune autre édition (autre ISBN ou autre éditeur) n'y figure.
+  — OK 2026-12-05 (Redmi Note 12 Pro+) : 0 doublon sur la vraie collection (aucun faux positif).
+- [ ] **DB-02** Supprimer un livre d'un groupe → « Annuler » le remet ; supprimé pour de bon, il disparaît aussi sur
+  l'autre appareil après synchro.
+  — OK téléphone 2026-12-05 (exemplaire de test Gokurakugai tome 6) : supprimer puis « Annuler » le remet ; synchro PC restante.
+- [ ] **DB-03** « Ce sont des exemplaires voulus » : le groupe ne revient plus (même après redémarrage) sur cet
+  appareil ; sur l'autre appareil il est encore proposé (choix local).
+  — OK téléphone 2026-12-05 : plus proposé après redémarrage forcé ; reste à voir sur le PC.
 
