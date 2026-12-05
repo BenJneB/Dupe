@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:dupe/features/collection/data/volume_count_scan.dart';
 import 'package:dupe/features/collection/domain/volume_count.dart';
 import 'package:dupe/features/collection/presentation/series/series_total_dialog.dart';
@@ -8,8 +6,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Settings → "Vérifier le nombre de tomes": totals found for the series
-/// without one, applied only once checked by the user.
+/// Quality → "Nombres de tomes proposés": the totals found by
+/// `VolumeCountsTile` for the series without one, applied only once checked
+/// by the user (sources often give the original edition's count: the French
+/// one may differ).
 class VolumeCountsScreen extends ConsumerStatefulWidget {
   const new({super.key});
 
@@ -42,41 +42,17 @@ class _State extends ConsumerState<VolumeCountsScreen> {
         .where((p) => !_skipped.contains(p.series.id))
         .length;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.volumeCountsTitle)),
+      appBar: AppBar(title: Text(l10n.volumeCountProposalsTitle)),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 96),
         children: [
-          ListTile(
-            key: const Key('volumeCountsStatus'),
-            leading: scan.running
-                ? const SizedBox.square(
-                    dimension: 24,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(Icons.fact_check_outlined),
-            title: Text(switch (scan) {
-              VolumeCountScanState(running: true) => l10n.volumeCountsProgress(
-                scan.done,
-                scan.total,
-              ),
-              VolumeCountScanState(finished: true) => l10n.volumeCountsDone(
-                scan.total,
-                proposals.length,
-              ),
-              _ => l10n.volumeCountsHelp,
-            }),
-            subtitle: scan.failed > 0
-                ? Text(l10n.volumeCountsFailed(scan.failed))
-                : null,
-            trailing: scan.running
-                ? null
-                : FilledButton.tonal(
-                    key: const Key('volumeCountsRun'),
-                    onPressed: () => unawaited(
-                      ref.read(volumeCountScanProvider.notifier).run(),
-                    ),
-                    child: Text(l10n.volumeCountsRun),
-                  ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            child: Text(
+              proposals.isEmpty
+                  ? l10n.volumeCountProposalsEmpty
+                  : l10n.volumeCountProposalsHelp,
+            ),
           ),
           for (final p in proposals)
             CheckboxListTile(

@@ -52,7 +52,61 @@ final class CollectionQualityProvider
   }
 }
 
-String _$collectionQualityHash() => r'5dc66f4a83f0f8febd5909943b4de3ada4373504';
+String _$collectionQualityHash() => r'38f8075d75ca23be0a7bd6883436d32073eeeb3d';
+
+/// Duplicate groups the user said are wanted copies (`DuplicateGroup.key`),
+/// kept on this device only (`app_settings`).
+
+@ProviderFor(IgnoredDuplicates)
+final ignoredDuplicatesProvider = IgnoredDuplicatesProvider._();
+
+/// Duplicate groups the user said are wanted copies (`DuplicateGroup.key`),
+/// kept on this device only (`app_settings`).
+final class IgnoredDuplicatesProvider
+    extends $AsyncNotifierProvider<IgnoredDuplicates, Set<String>> {
+  /// Duplicate groups the user said are wanted copies (`DuplicateGroup.key`),
+  /// kept on this device only (`app_settings`).
+  IgnoredDuplicatesProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'ignoredDuplicatesProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$ignoredDuplicatesHash();
+
+  @$internal
+  @override
+  IgnoredDuplicates create() => IgnoredDuplicates();
+}
+
+String _$ignoredDuplicatesHash() => r'b664f12acd252a8e7a72a9ef4e3ec6219e1720df';
+
+/// Duplicate groups the user said are wanted copies (`DuplicateGroup.key`),
+/// kept on this device only (`app_settings`).
+
+abstract class _$IgnoredDuplicates extends $AsyncNotifier<Set<String>> {
+  FutureOr<Set<String>> build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<AsyncValue<Set<String>>, Set<String>>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AsyncValue<Set<String>>, Set<String>>,
+              AsyncValue<Set<String>>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
 
 /// Setting: mark the owned volumes without ISBN (dot on the series grid,
 /// icon on series, books and authors in the lists). On by default (user's

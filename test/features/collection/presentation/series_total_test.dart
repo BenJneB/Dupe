@@ -2,7 +2,9 @@ import 'package:dupe/app/router.dart';
 import 'package:dupe/core/database/app_database.dart';
 import 'package:dupe/core/metadata/series_lookup.dart';
 import 'package:dupe/core/metadata/series_metadata.dart';
+import 'package:dupe/features/collection/data/volume_count_check.dart';
 import 'package:dupe/features/collection/domain/collection_type.dart';
+import 'package:dupe/features/collection/domain/item.dart';
 import 'package:dupe/features/collection/domain/series.dart';
 import 'package:dupe/features/collection/domain/volume_count.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -73,6 +75,44 @@ void main() {
     expect(matchSeriesTotal(series('Naruto'), results), isNull);
     expect(
       matchSeriesTotal(series('One Piece'), [result('One Piece', null)]),
+      isNull,
+    );
+  });
+
+  // Recette U-07 (2026-12-05): Everdark proposed with 6 volumes, 7 owned.
+  test('a total below a volume already in the series is not proposed', () {
+    final results = [result('One Piece', 107)];
+    expect(
+      matchSeriesTotal(series('One Piece'), results, atLeast: 107),
+      isNotNull,
+    );
+    expect(
+      matchSeriesTotal(series('One Piece'), results, atLeast: 108),
+      isNull,
+    );
+  });
+
+  test('checkVolumeCount skips a total below the highest volume', () async {
+    final lookup = SeriesLookup(anilist: FakeAniList());
+    Item volume(String number) => Item(
+      id: number,
+      createdAt: DateTime.utc(2026),
+      updatedAt: DateTime.utc(2026),
+      type: CollectionType.manga,
+      title: 'One Piece',
+      volumeNumber: number,
+    );
+    final onePiece = series('One Piece');
+    expect(
+      (await checkVolumeCount(lookup, onePiece, items: [volume('107')]))?.total,
+      107,
+    );
+    expect(
+      await checkVolumeCount(
+        lookup,
+        onePiece,
+        items: [volume('2'), volume('108'), volume('HS 200')],
+      ),
       isNull,
     );
   });
@@ -232,7 +272,7 @@ void main() {
     expect(find.text('Combien de tomes compte la série ?'), findsNothing);
   });
 
-  testWidgets('settings: check every series, uncheck one, apply the rest', (
+  testWidgets('quality: checked in the tile, approved in the proposals', (
     tester,
   ) async {
     final db = await pumpApp(
@@ -248,27 +288,49 @@ void main() {
               .newSeries(CollectionType.manga)
               .copyWith(title: 'one piece', totalVolumes: 3),
         );
+        // Already has volume 108: AniList's 107 is another edition.
+        final beyond = repo
+            .newSeries(CollectionType.manga)
+            .copyWith(title: 'ONE PIECE');
+        await repo.saveSeries(beyond);
+        await repo.saveItem(
+          repo.newItem(
+            CollectionType.manga,
+            series: beyond,
+            volumeNumber: '108',
+          ),
+        );
       },
       seriesLookup: SeriesLookup(anilist: FakeAniList()),
     );
-    await goTo(tester, AppRoutes.volumeCounts);
-    await tester.tap(find.byKey(const Key('volumeCountsRun')));
+    await goTo(tester, AppRoutes.quality);
+    expect(find.byKey(const Key('qualityVolumeCountProposals')), findsNothing);
+    // Runs in place, like the other automatic actions (no page).
+    await tapTile(tester, 'volumeCountsTile');
     await tester.pumpAndSettle();
 
-    // 2 manga series without total (Kaamelott is a BD: no source; the
+    // 3 manga series without total (Kaamelott is a BD: no source; the
     // series with a total is not checked); only One Piece matches.
     expect(
-      find.text('2 séries vérifiées · 1 nombre(s) de tomes trouvé(s)'),
+      find.text('3 séries vérifiées · 1 nombre(s) de tomes trouvé(s)'),
       findsOneWidget,
     );
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('qualityVolumeCountProposals')),
+      -200,
+    );
+    await tester.tap(find.byKey(const Key('qualityVolumeCountProposals')));
+    await tester.pumpAndSettle();
     expect(find.text('One Piece : 107 tomes'), findsOneWidget);
     await tester.tap(find.byKey(const Key('volumeCountsApply')));
     await tester.pumpAndSettle();
 
     expect(find.text('1 série mise à jour'), findsOneWidget);
+    // Back in Quality: nothing left to approve.
+    expect(find.byKey(const Key('qualityVolumeCountProposals')), findsNothing);
     final totals = await tester.runAsync(
       () => db.select(db.seriesTable).map((s) => s.totalVolumes).get(),
     );
-    expect(totals, unorderedEquals([107, null, null, 3]));
+    expect(totals, unorderedEquals([107, null, null, 3, null]));
   });
 }

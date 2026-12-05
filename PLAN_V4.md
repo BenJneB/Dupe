@@ -76,6 +76,9 @@ deux fonctions tournées vers la suite de la collection : être prévenu des nou
 | 13 | — | Corrections et améliorations d'après les écarts (voir sous le tableau) | en cours (2026-11-20) | — | — |
 | 14 | 35 | Recette de la v4 (dont mode rafale et reste de la recette v3) | plus tard | — | — |
 
+**Suite (2026-12-02)** : `PLAN_V5.md` (phases 38-47) ; la recette complète (35) reste à faire plus tard, précédée
+de la recette express de la phase 38.
+
 L'ordre compte : 22 est rapide et utile tout de suite ; 29 sert à 31 ; 32 fournit les données dont 33 a besoin.
 **Décisions de l'utilisateur (2026-11-16)** : les livres numériques (27-28) passent à la fin, juste avant la recette
 de la v4, et la fin de la recette de la v3 (26) juste avant eux ; les **recommandations remontent en phase 30**

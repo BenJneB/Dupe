@@ -44,7 +44,9 @@ Description détaillée des choix techniques et de l'organisation du code (dépl
 
 ## Architecture (`lib/`)
 - `app/` : `app.dart` (MaterialApp.router), `router.dart` (go_router, `AppRoutes`), `theme.dart`,
-  `adaptive_shell.dart` (NavigationBar < 600 px, NavigationRail ≥ 600, rail étendu ≥ 1100, enveloppé par
+  `adaptive_shell.dart` (NavigationBar < 600 px, NavigationRail ≥ 600, rail étendu ≥ 1100 ; sur écran étroit, le
+  bouton flottant Scanner est masqué sur les écrans qui ont leur propre bouton flottant, liste `_ownFloatingAction`
+  à compléter si un écran en ajoute un ; enveloppé par
   `exit_guard.dart` : double retour pour quitter sur Android), `widgets/` partagés (dont `LoadErrorView` pour l'état
   d'erreur d'un provider, `ListSectionHeader` pour les titres de section de liste). Titre « Série — tome N » :
   `Item.displayTitle(l10n)` (`collection/presentation/labels.dart`) ; même tome (« 07 » = « 7 ») :
@@ -93,10 +95,12 @@ Description détaillée des choix techniques et de l'organisation du code (dépl
     fil de l'eau ; une entrée sans série ni numéro dont une source a échoué reste « échec », à réessayer) ;
     revue `/scan/revue`, correction via `/scan/revue/ouvrage` (`ItemFormScreen(popOnSave)`).
   - `loadItemDraft` / `applyAttachment` : `features/collection/data/item_drafts.dart` (partagés formulaire/rafale).
-- Nombre de tomes (v4 phase 23) : `matchSeriesTotal` (titre identique seulement) + `checkVolumeCount` ;
+- Nombre de tomes (v4 phase 23) : `matchSeriesTotal` (titre identique seulement, total jamais inférieur au plus
+  haut tome numéroté déjà dans la série : `atLeast`) + `checkVolumeCount` (reçoit les tomes de la série) ;
   `series_total_actions.dart` (menu « Vérifier le nombre de tomes », question au premier tome numéroté d'une série
-  sans total, pré-remplie, délai 5 s) ; `VolumeCountScan` + `volume_counts_screen.dart` (Plus → Qualité, en
-  lot, propositions à valider). Vue liste des tomes : `volume_list_view.dart`, bascule `VolumesAsList`.
+  sans total, pré-remplie, délai 5 s) ; `VolumeCountScan` lancé par `VolumeCountsTile` (Plus → Qualité, en lot,
+  progression dans la tuile comme les autres actions) → entrée « Nombres de tomes proposés » de Qualité (si des
+  propositions attendent) → `volume_counts_screen.dart` (liste à cocher, rien d'écrit avant « Appliquer »). Vue liste des tomes : `volume_list_view.dart`, bascule `VolumesAsList`.
 - Éditions et couvertures (v4 phase 25) : `covers/domain/edition_match.dart` (`sameWork`, `sameStandaloneBook`) ;
   « Compléter les couvertures manquantes » (`missing_covers.dart`) ne vérifie que les livres sans couverture ou
   dont la couverture n'est pas en cache (`coverCandidates`, test local), et saute 30 jours un ISBN cherché sans
@@ -108,11 +112,17 @@ Description détaillée des choix techniques et de l'organisation du code (dépl
   locaux `cover_refused` `id|url` encore lus) ; `StoreChecker` reconnaît un livre hors
   série possédé dans une autre édition (titre + auteur).
 - Qualité de la collection (v4 phase 22, `features/quality/`) : `computeQuality` / `collectionQualityProvider`
-  (en direct), écran Plus → Qualité (compteurs → listes), `IsbnAssignment` (contrôles doublon / titre via
+  (en direct), écran Plus → Qualité (compteurs → listes ; compteurs à 0 masqués, « Rien à corriger » si tous le sont), `IsbnAssignment` (contrôles doublon / titre via
   `titlesFit`, puis `fillBlanks`) pour la complétion par scan (`isbn_completion_screen.dart`, caméra sur Android,
   `CodeEntryField` ailleurs), puce « ISBN manquant » de la fiche, point optionnel sur les pastilles
   (`MissingIsbnInGrid`, `grid_missing_isbn`, activé par défaut) et icône `MissingIsbnMark` sur les séries, livres et
   auteurs des listes, et sur les lignes de la vue liste des tomes (`SeriesEntry.missingIsbnCount`).
+  Doublons probables (v5 phase 41) : `quality/domain/duplicates.dart` (`findDuplicates` : même ISBN, ou même tome
+  `VolumeNumber.key` d'une série sauf éditions différentes — deux ISBN ou deux éditeurs différents ; un groupe inclus
+  dans un plus grand n'est montré qu'une fois), compteur `QualityIssue.probableDuplicate` (nombre de groupes),
+  liste `duplicates_list.dart` (supprimer avec « Annuler », ou « exemplaires voulus » → `IgnoredDuplicates`,
+  `quality_duplicates_ignored` dans `app_settings`, local, clé = ids triés ; un nouvel exemplaire refait un groupe).
+  Jamais de fusion automatique.
 - Titre propre d'un tome (v4 phase 24) : `Item.volumeTitle` / `items.volume_title` (schéma v3, migration Supabase
   `20261116120000_volume_title.sql`) ; `volumeTitleOf` (`metadata_mapping.dart`) pour l'ajout et le scan,
   `VolumeTitleFill` (Plus → Qualité) pour l'existant, `VolumeSlot.ownTitle` (repli sur l'ancien titre) pour
@@ -207,6 +217,12 @@ Description détaillée des choix techniques et de l'organisation du code (dépl
   erreurs Flutter/non attrapées + `LogObserver` (échecs de providers) + synchro (une entrée par changement
   d'échec, pas toutes les 30 s) + sources de métadonnées. Jamais de secret dans le journal. Écran
   `/plus/a-propos/journal` (copier, partager via `FileIo`, vider). Tests : `appLog.clear()` en début de test.
+  Tâche de fond Android (v5 phase 39) : son propre fichier `dupe_log_bg.jsonl` (`AppLog.backgroundFileName` ;
+  jamais le fichier de l'appli, deux moteurs l'écriraient à la fois) ; l'appli le lit seulement
+  (`watchBackground` au démarrage, `reloadBackground` à l'ouverture du Journal), fusionne par date, marque
+  « tâche de fond » (`LogEntry.background`) ; « Vider » vide les deux. `LogEntry` dans `log_entry.dart`
+  (réexporté par `app_log.dart`). En test, `appLog` est créé dans la zone du premier test qui le touche :
+  `clear()` n'attend les écritures que s'il en a lancé.
 - Messages d'erreur : `app/error_text.dart` — `errorText(l10n, e)` (phrase française) / `reportError` (journal +
   phrase). Jamais `'$e'` à l'écran.
 - `AppRoutes` est dans `app/app_routes.dart` (réexporté par `router.dart`).
@@ -216,7 +232,14 @@ Description détaillée des choix techniques et de l'organisation du code (dépl
   hebdomadaire au démarrage (`weeklyIfDue` dans `app.dart`), avant import CSV (import annulé si elle échoue) et
   avant restauration ; 8 gardées par type ; nom de fichier = métadonnées (`<kind>_<UTC>_<n>.json`) ;
   `BackupStore` : dossier `<support>/backups` (écriture .part puis renommage), `MemoryBackupStore` injecté par
-  `pumpApp`. Restauration : choix fusion (`restore`) ou **remplacement** (`JsonBackup.replace` : lignes de la
+  `pumpApp`. Vérification (v5 phase 40, `backup/data/backup_check.dart`) : `summarizeBackup` (JSON → lignes par table,
+  livres / séries / prêts vivants ; `BackupFormatException` si tronqué ou étranger), `verifyReadBack`,
+  `summarizeArchive` (zip vérifié par CRC, photos référencées absentes). `AutoBackups.create` relit le fichier écrit :
+  copie différente → supprimée, `BackupVerifyException`, **pas d'élagage** (les bonnes restent) ; hebdomadaire ratée →
+  message au démarrage (`app.dart`). Nom `<kind>_<UTC>_<livres>_<séries>.json` (sans séries avant la v5, encore lu).
+  Exports JSON / archive relus en mémoire avant de quitter l'appli. Paramètres → « Vérifier un fichier de
+  sauvegarde » (`backup_check_dialog.dart`, rien restauré) ; écran des sauvegardes automatiques : « Vérifier »
+  (lisible / illisible par fichier). Restauration : choix fusion (`restore`) ou **remplacement** (`JsonBackup.replace` : lignes de la
   sauvegarde réécrites à `now` via `SyncCodec.apply(force:)`, autres lignes supprimées ; gagne à la synchro). Lire
   le fichier avant la sauvegarde « avant restauration » (la rotation peut le supprimer).
 - Thème : `AppThemeMode` (système/clair/sombre dans `app_settings`). À propos : version via package_info_plus,
@@ -319,7 +342,8 @@ Description détaillée des choix techniques et de l'organisation du code (dépl
   réseau requis, Wi-Fi si demandé, batterie pas faible, même `runIfDue` dans son propre `ProviderContainer` et sa
   propre connexion à la base (`runReleaseTask`) ; replanifiée au démarrage et à chaque changement de réglage par
   `ReleaseSettings.scheduleBackground`, annulée si les nouveautés sont coupées ; `busy_timeout` SQLite de 5 s pour
-  les écritures simultanées ; `FakeReleaseBackground` en test) → séries suivies via `SeriesCatalogSource` + `nextVolumes`, auteurs suivis via `SuggestionSources` +
+  les écritures simultanées ; `FakeReleaseBackground` en test ; dernier passage `BackgroundRun` (`releases_background_last` :
+  date, `checked` / `skipped` / `failed`, nombre) affiché sur Android dans Paramètres → Nouveautés) → séries suivies via `SeriesCatalogSource` + `nextVolumes`, auteurs suivis via `SuggestionSources` +
   `newBooks` → `ReleasesRepository.addIfNew` (id UUID v5 de la clé, une alerte par clé ou ISBN) →
   `ReleaseNotifications`. Premier passage d'une série ou d'un auteur : seulement les sorties de l'année et de l'an
   dernier (`isRecentRelease`, l'année de la notice), puis référence (relevés locaux `releases_base_*`,

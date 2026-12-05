@@ -78,6 +78,31 @@ Text countOf(WidgetTester tester, String issue) => tester.widget<Text>(
 );
 
 void main() {
+  // Asked by the user (2026-12-05): only what is missing, like the cover
+  // proposals.
+  testWidgets('counters at zero are hidden', (tester) async {
+    await pumpApp(tester, seed: seedGaps);
+    await goTo(tester, AppRoutes.quality);
+    for (final shown in ['noIsbn', 'noCover', 'seriesWithoutTotal']) {
+      expect(find.byKey(Key('quality-$shown')), findsOneWidget, reason: shown);
+    }
+    for (final hidden in [
+      'noVolumeNumber',
+      'looksLikeVolume',
+      'probableDuplicate',
+    ]) {
+      expect(find.byKey(Key('quality-$hidden')), findsNothing, reason: hidden);
+    }
+    expect(find.byKey(const Key('qualityNothingMissing')), findsNothing);
+  });
+
+  testWidgets('nothing missing: said instead of the counters', (tester) async {
+    await pumpApp(tester);
+    await goTo(tester, AppRoutes.quality);
+    expect(find.byKey(const Key('qualityNothingMissing')), findsOneWidget);
+    expect(find.byKey(const Key('quality-noIsbn')), findsNothing);
+  });
+
   testWidgets('scan ISBNs one after the other: checks, then the count drops', (
     tester,
   ) async {
@@ -228,8 +253,7 @@ void main() {
 
     // Turned off in Qualité: no marker anywhere.
     await goTo(tester, AppRoutes.quality);
-    await tester.tap(find.byKey(const Key('missingIsbnGridSwitch')));
-    await tester.pumpAndSettle();
+    await tapTile(tester, 'missingIsbnGridSwitch');
     await goTo(tester, AppRoutes.series(CollectionType.bd, kaamelott.id));
     expect(find.byKey(const ValueKey('noIsbn-1')), findsNothing);
     await goTo(tester, AppRoutes.base(CollectionType.bd));

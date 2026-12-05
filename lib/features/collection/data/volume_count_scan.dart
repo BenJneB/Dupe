@@ -54,8 +54,9 @@ class VolumeCountScan extends _$VolumeCountScan {
 
   Future<void> _run() async {
     final lookup = ref.read(seriesLookupProvider);
+    final repo = ref.read(collectionRepositoryProvider);
     final candidates = [
-      for (final s in await ref.read(collectionRepositoryProvider).listSeries())
+      for (final s in await repo.listSeries())
         if (s.totalVolumes == null && lookup.providerFor(s.type) != null) s,
     ];
     state = VolumeCountScanState(
@@ -67,7 +68,9 @@ class VolumeCountScan extends _$VolumeCountScan {
     var failed = 0;
     for (final (i, series) in candidates.indexed) {
       try {
-        if (await checkVolumeCount(lookup, series) case final p?) {
+        final items = await repo.listSeriesItems(series.id);
+        if (await checkVolumeCount(lookup, series, items: items)
+            case final p?) {
           proposals.add(p);
         }
       } on Object catch (e) {

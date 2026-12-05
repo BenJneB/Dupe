@@ -31,22 +31,26 @@ class ReleaseChecker extends _$ReleaseChecker {
   static const _cursor = 'releases_cursor';
   static String _baselineKey(String seriesId) => 'releases_base_$seriesId';
 
+  /// The last [run] hit an error (logged); for the background task status.
+  bool lastFailed = false;
+
   @override
   bool build() => false;
 
-  /// Start-up: checks when on, due (a day), and on Wi-Fi if asked.
-  Future<void> runIfDue() async {
+  /// Start-up: checks when on, due (a day), and on Wi-Fi if asked. Returns
+  /// the number of new alerts, or null when nothing was checked.
+  Future<int?> runIfDue() async {
     final options = await ref.read(releaseSettingsProvider.future);
-    if (!options.enabled) return;
+    if (!options.enabled) return null;
     final store = ref.read(appSettingsStoreProvider);
     final last = DateTime.tryParse(await store.get(_lastRun) ?? '');
     final now = ref.read(clockProvider)();
     if (last != null && now.difference(last) < const Duration(hours: 20)) {
-      return;
+      return null;
     }
     final network = await ref.read(networkStatusProvider).current();
-    if (!network.allows(wifiOnly: options.wifiOnly)) return;
-    await run();
+    if (!network.allows(wifiOnly: options.wifiOnly)) return null;
+    return await run();
   }
 
   /// Checks now; returns the number of new alerts. [all]: every followed
@@ -54,6 +58,7 @@ class ReleaseChecker extends _$ReleaseChecker {
   Future<int> run({bool all = false}) async {
     if (state) return 0;
     state = true;
+    lastFailed = false;
     var found = 0;
     try {
       final repo = ref.read(collectionRepositoryProvider);
@@ -74,6 +79,7 @@ class ReleaseChecker extends _$ReleaseChecker {
         await ref.read(releaseNotificationsProvider).show(found);
       }
     } on Object catch (e, stack) {
+      lastFailed = true;
       appLog.error('releases', e, stack);
     }
     final now = ref.read(clockProvider)();

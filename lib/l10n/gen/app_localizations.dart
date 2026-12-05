@@ -634,11 +634,29 @@ abstract class AppLocalizations {
   /// **'Combien de tomes compte la série ?'**
   String get nextVolumesTitle;
 
-  /// No description provided for @volumeCountsTitle.
+  /// No description provided for @volumeCountProposalsTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Nombre de tomes des séries'**
-  String get volumeCountsTitle;
+  /// **'Nombres de tomes proposés'**
+  String get volumeCountProposalsTitle;
+
+  /// No description provided for @volumeCountProposalsTileHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trouvés pour les séries sans total : à valider'**
+  String get volumeCountProposalsTileHelp;
+
+  /// No description provided for @volumeCountProposalsHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trouvés sur AniList, MangaUpdates (mangas) ou Comic Vine (comics), souvent pour l’édition d’origine : décoche ceux qui ne correspondent pas à ton édition. Rien n’est modifié avant ta validation.'**
+  String get volumeCountProposalsHelp;
+
+  /// No description provided for @volumeCountProposalsEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune proposition en attente : lance « Vérifier le nombre de tomes des séries » dans Qualité.'**
+  String get volumeCountProposalsEmpty;
 
   /// No description provided for @volumeCountsTile.
   ///
@@ -649,20 +667,8 @@ abstract class AppLocalizations {
   /// No description provided for @volumeCountsTileHelp.
   ///
   /// In fr, this message translates to:
-  /// **'Mangas (AniList) et comics (Comic Vine) sans nombre total : propositions à valider'**
+  /// **'Mangas (AniList, MangaUpdates) et comics (Comic Vine) sans nombre total : propositions à valider'**
   String get volumeCountsTileHelp;
-
-  /// No description provided for @volumeCountsHelp.
-  ///
-  /// In fr, this message translates to:
-  /// **'Cherche le nombre total de tomes des séries qui n’en ont pas (mangas et comics). Rien n’est modifié avant ta validation.'**
-  String get volumeCountsHelp;
-
-  /// No description provided for @volumeCountsRun.
-  ///
-  /// In fr, this message translates to:
-  /// **'Lancer'**
-  String get volumeCountsRun;
 
   /// No description provided for @volumeCountsProgress.
   ///
@@ -766,10 +772,16 @@ abstract class AppLocalizations {
   /// **'ISBN, couvertures, numéros de tome manquants…'**
   String get qualitySubtitle;
 
+  /// No description provided for @qualityNothingMissing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien à corriger : ta collection est complète.'**
+  String get qualityNothingMissing;
+
   /// No description provided for @qualityHelp.
   ///
   /// In fr, this message translates to:
-  /// **'Ce qui manque dans ta collection. Touche une ligne pour voir les livres concernés et les corriger.'**
+  /// **'Ce qui manque dans ta collection (les points complets sont masqués). Touche une ligne pour voir les livres concernés et les corriger.'**
   String get qualityHelp;
 
   /// No description provided for @qualityNoIsbn.
@@ -801,6 +813,54 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Séries sans nombre total de tomes'**
   String get qualitySeriesWithoutTotal;
+
+  /// No description provided for @qualityDuplicates.
+  ///
+  /// In fr, this message translates to:
+  /// **'Doublons probables'**
+  String get qualityDuplicates;
+
+  /// No description provided for @duplicatesHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Même ISBN, ou même tome d’une série saisi plusieurs fois (import puis scan, double saisie). Garde le bon et supprime l’autre, ou indique que ce sont des exemplaires voulus.'**
+  String get duplicatesHelp;
+
+  /// No description provided for @duplicatesEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun doublon probable.'**
+  String get duplicatesEmpty;
+
+  /// No description provided for @duplicateSameIsbn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Même ISBN {isbn}'**
+  String duplicateSameIsbn(String isbn);
+
+  /// No description provided for @duplicateSameVolume.
+  ///
+  /// In fr, this message translates to:
+  /// **'Même tome'**
+  String get duplicateSameVolume;
+
+  /// No description provided for @duplicateAdded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouté le {date}'**
+  String duplicateAdded(String date);
+
+  /// No description provided for @duplicateDelete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer celui-ci'**
+  String get duplicateDelete;
+
+  /// No description provided for @duplicateWanted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce sont des exemplaires voulus'**
+  String get duplicateWanted;
 
   /// No description provided for @qualityAutomatic.
   ///
@@ -3316,6 +3376,84 @@ abstract class AppLocalizations {
   /// **'Exporter ce fichier'**
   String get autoBackupExport;
 
+  /// No description provided for @autoBackupSeries.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 série} other{{count} séries}}'**
+  String autoBackupSeries(int count);
+
+  /// No description provided for @autoBackupsCheck.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifier les sauvegardes'**
+  String get autoBackupsCheck;
+
+  /// No description provided for @autoBackupReadable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lisible'**
+  String get autoBackupReadable;
+
+  /// No description provided for @autoBackupDamaged.
+  ///
+  /// In fr, this message translates to:
+  /// **'Illisible : ne pas l’utiliser'**
+  String get autoBackupDamaged;
+
+  /// No description provided for @autoBackupsChecked.
+  ///
+  /// In fr, this message translates to:
+  /// **'{ok} sur {total} sauvegardes lisibles'**
+  String autoBackupsChecked(int ok, int total);
+
+  /// No description provided for @weeklyBackupFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sauvegarde hebdomadaire ratée (détails dans le journal) : les précédentes sont gardées'**
+  String get weeklyBackupFailed;
+
+  /// No description provided for @backupCheckTile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifier un fichier de sauvegarde'**
+  String get backupCheckTile;
+
+  /// No description provided for @backupCheckTileHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'JSON ou archive complète : dit s’il est lisible et ce qu’il contient, sans rien restaurer'**
+  String get backupCheckTileHelp;
+
+  /// No description provided for @backupCheckTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sauvegarde lisible'**
+  String get backupCheckTitle;
+
+  /// No description provided for @backupCheckDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Faite le {date}'**
+  String backupCheckDate(String date);
+
+  /// No description provided for @backupCheckContents.
+  ///
+  /// In fr, this message translates to:
+  /// **'{items, plural, =0{Aucun ouvrage} =1{1 ouvrage} other{{items} ouvrages}} · {series, plural, =0{aucune série} =1{1 série} other{{series} séries}} · {loans, plural, =0{aucun prêt} =1{1 prêt} other{{loans} prêts}}'**
+  String backupCheckContents(int items, int series, int loans);
+
+  /// No description provided for @backupCheckPhotos.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucune photo} =1{1 photo} other{{count} photos}}'**
+  String backupCheckPhotos(int count);
+
+  /// No description provided for @backupCheckMissingPhotos.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 photo de la collection absente de l’archive} other{{count} photos de la collection absentes de l’archive}}'**
+  String backupCheckMissingPhotos(int count);
+
   /// No description provided for @csvImportFailed.
   ///
   /// In fr, this message translates to:
@@ -3559,7 +3697,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutSourcesText.
   ///
   /// In fr, this message translates to:
-  /// **'Bibliothèque nationale de France (catalogue SRU), Open Library, Google Books, AniList, Comic Vine. Les données appartiennent à leurs auteurs ; Dupe ne fait que les consulter.'**
+  /// **'Bibliothèque nationale de France (catalogue SRU), Open Library, Google Books, AniList, MangaUpdates, Comic Vine. Les données appartiennent à leurs auteurs ; Dupe ne fait que les consulter.'**
   String get aboutSourcesText;
 
   /// No description provided for @aboutComicVine.
@@ -3855,6 +3993,42 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Vider le journal'**
   String get journalClear;
+
+  /// No description provided for @journalBackground.
+  ///
+  /// In fr, this message translates to:
+  /// **'tâche de fond'**
+  String get journalBackground;
+
+  /// No description provided for @releasesBackgroundTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dernier passage appli fermée'**
+  String get releasesBackgroundTitle;
+
+  /// No description provided for @releasesBackgroundNever.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore : Android lance la vérification quand il le juge bon (toutes les 12 h environ)'**
+  String get releasesBackgroundNever;
+
+  /// No description provided for @releasesBackgroundChecked.
+  ///
+  /// In fr, this message translates to:
+  /// **'{date} · {count, plural, =0{aucune nouveauté} =1{1 nouveauté} other{{count} nouveautés}}'**
+  String releasesBackgroundChecked(String date, int count);
+
+  /// No description provided for @releasesBackgroundSkipped.
+  ///
+  /// In fr, this message translates to:
+  /// **'{date} · rien à faire (déjà vérifié aujourd’hui, ou pas de réseau autorisé)'**
+  String releasesBackgroundSkipped(String date);
+
+  /// No description provided for @releasesBackgroundFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'{date} · échec, détails dans le journal'**
+  String releasesBackgroundFailed(String date);
 
   /// No description provided for @offlineCoversSection.
   ///

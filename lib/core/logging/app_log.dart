@@ -1,57 +1,26 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 
+import 'package:dupe/core/logging/log_entry.dart';
 import 'package:flutter/foundation.dart';
 
-enum LogLevel { info, warning, error }
-
-@immutable
-class LogEntry {
-  const new(this.at, this.level, this.source, this.message);
-
-  final DateTime at;
-  final LogLevel level;
-
-  /// Short area name: `sync`, `bnf`, `backup`…
-  final String source;
-  final String message;
-
-  String toJsonLine() => jsonEncode({
-    't': at.toUtc().toIso8601String(),
-    'l': level.name,
-    's': source,
-    'm': message,
-  });
-
-  static LogEntry? tryParse(String line) {
-    try {
-      final m = jsonDecode(line) as Map<String, dynamic>;
-      return LogEntry(
-        DateTime.parse(m['t'] as String).toLocal(),
-        LogLevel.values.byName(m['l'] as String),
-        m['s'] as String,
-        m['m'] as String,
-      );
-    } on Object {
-      return null;
-    }
-  }
-
-  @override
-  String toString() =>
-      '${at.toIso8601String()} ${level.name.toUpperCase()} [$source] '
-      '$message';
-}
+export 'package:dupe/core/logging/log_entry.dart';
 
 /// Error journal kept on the device (PLAN_V2 phase 9): the last [capacity]
 /// entries, in memory and, once [attach]ed, in a JSON-lines file. Shown in
 /// About → Journal so problems can be copied and reported.
 ///
+/// The Android background task (another engine) keeps its own file
+/// ([backgroundFileName]): two engines never write the same file. The app
+/// only reads it ([watchBackground]) and shows both, merged by date.
+///
 /// Never log secrets (passwords, tokens, API keys).
 class AppLog {
   new({this.capacity = 500, DateTime Function()? now})
     : _now = now ?? DateTime.now;
+
+  static const fileName = 'dupe_log.jsonl';
+  static const backgroundFileName = 'dupe_log_bg.jsonl';
 
   final int capacity;
   final DateTime Function() _now;
@@ -61,9 +30,18 @@ class AppLog {
   File? _file;
   var _fileLines = 0;
   Future<void> _writes = Future.value();
+  File? _backgroundFile;
+  var _background = const <LogEntry>[];
 
-  /// Oldest first.
-  List<LogEntry> get entries => List.unmodifiable(_entries);
+  /// Oldest first, background task entries included (last [capacity]).
+  List<LogEntry> get entries {
+    if (_background.isEmpty) return List.unmodifiable(_entries);
+    final all = _mergeByDate(_entries, _background);
+    return List.unmodifiable(
+      all.length > capacity ? all.sublist(all.length - capacity) : all,
+    );
+  }
+
   Stream<void> get changes => _changes.stream;
 
   /// Never write [secret] (an API key…) in the journal: it is replaced by
@@ -142,19 +120,53 @@ class AppLog {
     }
   }
 
-  Future<void> clear() async {
-    _entries.clear();
-    _changes.add(null);
-    if (_file case final file?) _queue(() => _rewrite(file));
-    await _writes;
+  /// Shows the entries the background task wrote in [file] (null: stops).
+  /// Read again by [reloadBackground]; never written here, except emptied
+  /// by [clear].
+  Future<void> watchBackground(File? file) async {
+    _backgroundFile = file;
+    _background = const [];
+    await reloadBackground();
   }
 
-  /// Waits for pending file writes.
-  @visibleForTesting
+  /// Reads the background task's file again (it may have run meanwhile).
+  Future<void> reloadBackground() async {
+    final file = _backgroundFile;
+    try {
+      _background = file != null && file.existsSync()
+          ? [
+              for (final line in await file.readAsLines())
+                ?LogEntry.tryParse(line)?.asBackground(),
+            ]
+          : const [];
+    } on Object catch (e) {
+      if (_echo) debugPrint('Background log unavailable: $e');
+    }
+    _changes.add(null);
+  }
+
+  Future<void> clear() async {
+    _entries.clear();
+    _background = const [];
+    _changes.add(null);
+    var queued = false;
+    if (_file case final file?) {
+      _queue(() => _rewrite(file));
+      queued = true;
+    }
+    if (_backgroundFile case final file? when file.existsSync()) {
+      _queue(() => file.writeAsString('', flush: true));
+      queued = true;
+    }
+    // Only when written: [_writes] may come from another zone (tests).
+    if (queued) await _writes;
+  }
+
+  /// Waits for pending file writes (the background task, before it ends).
   Future<void> flush() => _writes;
 
   /// Plain text, oldest first, for copying or sharing.
-  String export() => _entries.join('\n');
+  String export() => entries.join('\n');
 
   Future<void> _rewrite(File file) async {
     await file.parent.create(recursive: true);
@@ -170,6 +182,18 @@ class AppLog {
       if (_echo) debugPrint('Log write failed: $e');
     });
   }
+}
+
+/// Merges two lists sorted oldest first, keeping each one's order.
+List<LogEntry> _mergeByDate(List<LogEntry> a, List<LogEntry> b) {
+  final merged = <LogEntry>[];
+  var i = 0;
+  var j = 0;
+  while (i < a.length || j < b.length) {
+    final takeA = j >= b.length || (i < a.length && !b[j].at.isBefore(a[i].at));
+    merged.add(takeA ? a[i++] : b[j++]);
+  }
+  return merged;
 }
 
 /// Debug runs print the journal to the console; tests don't (noise).

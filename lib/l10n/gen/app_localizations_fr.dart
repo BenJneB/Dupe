@@ -387,21 +387,26 @@ class AppLocalizationsFr extends AppLocalizations {
   String get nextVolumesTitle => 'Combien de tomes compte la série ?';
 
   @override
-  String get volumeCountsTitle => 'Nombre de tomes des séries';
+  String get volumeCountProposalsTitle => 'Nombres de tomes proposés';
+
+  @override
+  String get volumeCountProposalsTileHelp =>
+      'Trouvés pour les séries sans total : à valider';
+
+  @override
+  String get volumeCountProposalsHelp =>
+      'Trouvés sur AniList, MangaUpdates (mangas) ou Comic Vine (comics), souvent pour l’édition d’origine : décoche ceux qui ne correspondent pas à ton édition. Rien n’est modifié avant ta validation.';
+
+  @override
+  String get volumeCountProposalsEmpty =>
+      'Aucune proposition en attente : lance « Vérifier le nombre de tomes des séries » dans Qualité.';
 
   @override
   String get volumeCountsTile => 'Vérifier le nombre de tomes des séries';
 
   @override
   String get volumeCountsTileHelp =>
-      'Mangas (AniList) et comics (Comic Vine) sans nombre total : propositions à valider';
-
-  @override
-  String get volumeCountsHelp =>
-      'Cherche le nombre total de tomes des séries qui n’en ont pas (mangas et comics). Rien n’est modifié avant ta validation.';
-
-  @override
-  String get volumeCountsRun => 'Lancer';
+      'Mangas (AniList, MangaUpdates) et comics (Comic Vine) sans nombre total : propositions à valider';
 
   @override
   String volumeCountsProgress(int done, int total) {
@@ -483,8 +488,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get qualitySubtitle => 'ISBN, couvertures, numéros de tome manquants…';
 
   @override
+  String get qualityNothingMissing =>
+      'Rien à corriger : ta collection est complète.';
+
+  @override
   String get qualityHelp =>
-      'Ce qui manque dans ta collection. Touche une ligne pour voir les livres concernés et les corriger.';
+      'Ce qui manque dans ta collection (les points complets sont masqués). Touche une ligne pour voir les livres concernés et les corriger.';
 
   @override
   String get qualityNoIsbn => 'Livres possédés sans ISBN';
@@ -501,6 +510,35 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get qualitySeriesWithoutTotal => 'Séries sans nombre total de tomes';
+
+  @override
+  String get qualityDuplicates => 'Doublons probables';
+
+  @override
+  String get duplicatesHelp =>
+      'Même ISBN, ou même tome d’une série saisi plusieurs fois (import puis scan, double saisie). Garde le bon et supprime l’autre, ou indique que ce sont des exemplaires voulus.';
+
+  @override
+  String get duplicatesEmpty => 'Aucun doublon probable.';
+
+  @override
+  String duplicateSameIsbn(String isbn) {
+    return 'Même ISBN $isbn';
+  }
+
+  @override
+  String get duplicateSameVolume => 'Même tome';
+
+  @override
+  String duplicateAdded(String date) {
+    return 'Ajouté le $date';
+  }
+
+  @override
+  String get duplicateDelete => 'Supprimer celui-ci';
+
+  @override
+  String get duplicateWanted => 'Ce sont des exemplaires voulus';
 
   @override
   String get qualityAutomatic => 'Compléter automatiquement';
@@ -2126,6 +2164,99 @@ class AppLocalizationsFr extends AppLocalizations {
   String get autoBackupExport => 'Exporter ce fichier';
 
   @override
+  String autoBackupSeries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count séries',
+      one: '1 série',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get autoBackupsCheck => 'Vérifier les sauvegardes';
+
+  @override
+  String get autoBackupReadable => 'Lisible';
+
+  @override
+  String get autoBackupDamaged => 'Illisible : ne pas l’utiliser';
+
+  @override
+  String autoBackupsChecked(int ok, int total) {
+    return '$ok sur $total sauvegardes lisibles';
+  }
+
+  @override
+  String get weeklyBackupFailed =>
+      'Sauvegarde hebdomadaire ratée (détails dans le journal) : les précédentes sont gardées';
+
+  @override
+  String get backupCheckTile => 'Vérifier un fichier de sauvegarde';
+
+  @override
+  String get backupCheckTileHelp =>
+      'JSON ou archive complète : dit s’il est lisible et ce qu’il contient, sans rien restaurer';
+
+  @override
+  String get backupCheckTitle => 'Sauvegarde lisible';
+
+  @override
+  String backupCheckDate(String date) {
+    return 'Faite le $date';
+  }
+
+  @override
+  String backupCheckContents(int items, int series, int loans) {
+    String _temp0 = intl.Intl.pluralLogic(
+      items,
+      locale: localeName,
+      other: '$items ouvrages',
+      one: '1 ouvrage',
+      zero: 'Aucun ouvrage',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      series,
+      locale: localeName,
+      other: '$series séries',
+      one: '1 série',
+      zero: 'aucune série',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      loans,
+      locale: localeName,
+      other: '$loans prêts',
+      one: '1 prêt',
+      zero: 'aucun prêt',
+    );
+    return '$_temp0 · $_temp1 · $_temp2';
+  }
+
+  @override
+  String backupCheckPhotos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos',
+      one: '1 photo',
+      zero: 'Aucune photo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupCheckMissingPhotos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos de la collection absentes de l’archive',
+      one: '1 photo de la collection absente de l’archive',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String csvImportFailed(String message) {
     return 'Import interrompu : $message Rien n\'a été ajouté.';
   }
@@ -2288,7 +2419,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get aboutSourcesText =>
-      'Bibliothèque nationale de France (catalogue SRU), Open Library, Google Books, AniList, Comic Vine. Les données appartiennent à leurs auteurs ; Dupe ne fait que les consulter.';
+      'Bibliothèque nationale de France (catalogue SRU), Open Library, Google Books, AniList, MangaUpdates, Comic Vine. Les données appartiennent à leurs auteurs ; Dupe ne fait que les consulter.';
 
   @override
   String get aboutComicVine => 'Données comics fournies par Comic Vine';
@@ -2474,6 +2605,38 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get journalClear => 'Vider le journal';
+
+  @override
+  String get journalBackground => 'tâche de fond';
+
+  @override
+  String get releasesBackgroundTitle => 'Dernier passage appli fermée';
+
+  @override
+  String get releasesBackgroundNever =>
+      'Pas encore : Android lance la vérification quand il le juge bon (toutes les 12 h environ)';
+
+  @override
+  String releasesBackgroundChecked(String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nouveautés',
+      one: '1 nouveauté',
+      zero: 'aucune nouveauté',
+    );
+    return '$date · $_temp0';
+  }
+
+  @override
+  String releasesBackgroundSkipped(String date) {
+    return '$date · rien à faire (déjà vérifié aujourd’hui, ou pas de réseau autorisé)';
+  }
+
+  @override
+  String releasesBackgroundFailed(String date) {
+    return '$date · échec, détails dans le journal';
+  }
 
   @override
   String get offlineCoversSection => 'Couvertures hors ligne';

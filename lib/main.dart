@@ -27,7 +27,11 @@ void main() {
 Future<void> _attachLogFile() async {
   try {
     final dir = await getApplicationSupportDirectory();
-    await appLog.attach(File(p.join(dir.path, 'dupe_log.jsonl')));
+    await appLog.attach(File(p.join(dir.path, AppLog.fileName)));
+    // The Android background task's own journal (new release checks).
+    await appLog.watchBackground(
+      File(p.join(dir.path, AppLog.backgroundFileName)),
+    );
   } on Object catch (e) {
     appLog.warning('log', e);
   }

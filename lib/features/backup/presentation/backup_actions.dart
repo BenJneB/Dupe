@@ -5,6 +5,7 @@ import 'package:dupe/app/error_text.dart';
 import 'package:dupe/app/router.dart';
 import 'package:dupe/core/database/database_provider.dart';
 import 'package:dupe/features/backup/data/auto_backups.dart';
+import 'package:dupe/features/backup/data/backup_check.dart';
 import 'package:dupe/features/backup/data/csv_codec.dart';
 import 'package:dupe/features/backup/data/csv_export.dart';
 import 'package:dupe/features/backup/data/file_io.dart';
@@ -58,6 +59,7 @@ class BackupActions {
   Future<void> exportJson() => _guard(() async {
     final json = await JsonBackup(ref.read(appDatabaseProvider))
         .export(now: ref.read(clockProvider)());
+    summarizeBackup(json); // Readable before it leaves the app.
     final saved = await ref
         .read(fileIoProvider)
         .save(
@@ -73,6 +75,10 @@ class BackupActions {
     final (:bytes, :photos) = await _archive().export(
       now: ref.read(clockProvider)(),
     );
+    // Read back before it leaves the app: the zip opens, every photo in it.
+    if (summarizeArchive(bytes).photos != photos) {
+      throw const BackupVerifyException('photos missing from the zip');
+    }
     final saved = await ref
         .read(fileIoProvider)
         .save(

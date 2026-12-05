@@ -5,6 +5,7 @@ import 'package:dupe/app/theme.dart';
 import 'package:dupe/core/logging/app_log.dart';
 import 'package:dupe/core/sync/sync_controller.dart';
 import 'package:dupe/features/backup/data/auto_backups.dart';
+import 'package:dupe/features/backup/data/backup_check.dart';
 import 'package:dupe/features/collection/data/completed_series.dart';
 import 'package:dupe/features/covers/data/cover_prefetch.dart';
 import 'package:dupe/features/home_widget/data/home_screen_widget.dart';
@@ -44,7 +45,7 @@ class _DupeAppState extends ConsumerState<DupeApp> {
     );
     // Android: loan reminders scheduled again (reinstall, other device).
     _inBackground('loans', ref.read(loanActionsProvider).syncReminders);
-    _inBackground('backup', ref.read(autoBackupsProvider).weeklyIfDue);
+    _inBackground('backup', _weeklyBackup);
     _inBackground('update', _checkForUpdate);
     // New releases of the followed series and authors, once a day.
     _inBackground(
@@ -127,6 +128,19 @@ class _DupeAppState extends ConsumerState<DupeApp> {
           onError: (Object e, StackTrace _) => appLog.warning(source, e),
         ),
       );
+
+  /// A weekly backup that cannot be read back is not kept: said once, the
+  /// previous backups stay (PLAN_V5 phase 40).
+  Future<void> _weeklyBackup() async {
+    try {
+      await ref.read(autoBackupsProvider).weeklyIfDue();
+    } on BackupVerifyException {
+      rootMessengerKey.currentState?.showSnackBar(
+        SnackBar(content: Text(_l10n.weeklyBackupFailed)),
+      );
+      rethrow;
+    }
+  }
 
   /// Release builds only: debug runs are always "older" than the release.
   Future<void> _checkForUpdate() async {
