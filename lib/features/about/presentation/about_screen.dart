@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:dupe/app/keyboard/page_shortcuts.dart';
+import 'package:dupe/app/keyboard/shortcuts_help_dialog.dart';
 import 'package:dupe/app/router.dart';
 import 'package:dupe/app/widgets/dupe_logo.dart';
 import 'package:dupe/l10n/gen/app_localizations.dart';
@@ -70,6 +72,15 @@ class AboutScreen extends StatelessWidget {
             subtitle: Text(l10n.journalSubtitle),
             onTap: () => unawaited(context.push(AppRoutes.journal)),
           ),
+          if (keyboardShortcutsEnabled)
+            ListTile(
+              key: const Key('shortcutsTile'),
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.keyboard_outlined),
+              title: Text(l10n.shortcutsTitle),
+              subtitle: Text(l10n.shortcutsTileHelp),
+              onTap: () => unawaited(showShortcutsHelp(context)),
+            ),
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.code),

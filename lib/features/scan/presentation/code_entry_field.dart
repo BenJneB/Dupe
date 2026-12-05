@@ -5,10 +5,19 @@ import 'package:material_ui/material_ui.dart';
 /// ISBN text field. A USB barcode reader behaves like a keyboard that types
 /// the digits then Enter, so validating on submit is enough.
 class CodeEntryField extends StatefulWidget {
-  const new({required this.onSubmitted, this.autofocus = true, super.key});
+  const new({
+    required this.onSubmitted,
+    this.autofocus = true,
+    this.focusNode,
+    super.key,
+  });
 
   final ValueChanged<String> onSubmitted;
   final bool autofocus;
+
+  /// Given by a screen that puts the focus back here (after a mode change,
+  /// so that a USB reader keeps typing in it).
+  final FocusNode? focusNode;
 
   @override
   State<CodeEntryField> createState() => _CodeEntryFieldState();
@@ -16,12 +25,13 @@ class CodeEntryField extends StatefulWidget {
 
 class _CodeEntryFieldState extends State<CodeEntryField> {
   final _controller = TextEditingController();
-  final _focus = FocusNode();
+  FocusNode? _ownFocus;
+  FocusNode get _focus => widget.focusNode ?? (_ownFocus ??= FocusNode());
 
   @override
   void dispose() {
     _controller.dispose();
-    _focus.dispose();
+    _ownFocus?.dispose();
     super.dispose();
   }
 

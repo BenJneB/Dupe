@@ -2585,6 +2585,54 @@ class AppLocalizationsFr extends AppLocalizations {
       'Une erreur est survenue (détails dans À propos → Journal).';
 
   @override
+  String get shortcutsTitle => 'Raccourcis clavier';
+
+  @override
+  String get shortcutsTileHelp =>
+      'Sur ordinateur : naviguer et ajouter sans la souris';
+
+  @override
+  String get shortcutsHelp =>
+      'Sur ordinateur seulement. Pendant une saisie, seule Échap reste active.';
+
+  @override
+  String get shortcutSearch => 'Rechercher dans la collection';
+
+  @override
+  String get shortcutNewItem => 'Ajouter un livre dans l’onglet affiché';
+
+  @override
+  String get shortcutTabs => 'Mangas, BD, Comics, Livres, Plus';
+
+  @override
+  String get shortcutBack => 'Retour, ou fermer une fenêtre';
+
+  @override
+  String get shortcutSync => 'Synchroniser (si connecté)';
+
+  @override
+  String get shortcutDelete => 'Supprimer le livre affiché (avec confirmation)';
+
+  @override
+  String get shortcutEdit => 'Modifier le livre affiché';
+
+  @override
+  String get shortcutScanEnter =>
+      'Scanner : valider l’ISBN saisi ou lu par une douchette (le champ reste prêt)';
+
+  @override
+  String get shortcutHelp => 'Cette liste';
+
+  @override
+  String get keyEscape => 'Échap';
+
+  @override
+  String get keyDelete => 'Suppr';
+
+  @override
+  String get keyEnter => 'Entrée';
+
+  @override
   String get journalTitle => 'Journal';
 
   @override

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dupe/app/keyboard/keyboard_shortcuts.dart';
 import 'package:dupe/app/router.dart';
 import 'package:dupe/app/theme.dart';
 import 'package:dupe/core/logging/app_log.dart';
@@ -170,6 +171,8 @@ class _DupeAppState extends ConsumerState<DupeApp> {
       ],
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: ref.watch(appRouterProvider),
+      builder: (context, child) =>
+          KeyboardShortcuts(child: child ?? const SizedBox.shrink()),
     );
   }
 }

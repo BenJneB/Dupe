@@ -38,6 +38,20 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
   ScanMode _mode = ScanMode.store;
   String? _lastIsbn;
 
+  /// The ISBN field on computers: back in it after a choice made with the
+  /// mouse, for the USB reader (PLAN_V5 phase 43).
+  final _codeFocus = FocusNode();
+
+  void _refocusCode() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (mounted) _codeFocus.requestFocus();
+  });
+
+  @override
+  void dispose() {
+    _codeFocus.dispose();
+    super.dispose();
+  }
+
   late CollectionType _type = widget.type ?? CollectionType.livre;
 
   @override
@@ -60,6 +74,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
 
   void _setType(CollectionType type) {
     setState(() => _type = type);
+    _refocusCode();
     unawaited(
       ref
           .read(appSettingsStoreProvider)
@@ -160,7 +175,10 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                 ),
               ],
               selected: {_mode},
-              onSelectionChanged: (s) => setState(() => _mode = s.first),
+              onSelectionChanged: (s) {
+                setState(() => _mode = s.first);
+                _refocusCode();
+              },
             ),
           ),
         ),
@@ -179,7 +197,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 16),
-                    CodeEntryField(onSubmitted: _onCode),
+                    CodeEntryField(onSubmitted: _onCode, focusNode: _codeFocus),
                     const SizedBox(height: 16),
                     panel,
                   ],

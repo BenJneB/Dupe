@@ -3952,6 +3952,96 @@ abstract class AppLocalizations {
   /// **'Une erreur est survenue (détails dans À propos → Journal).'**
   String get errorUnknown;
 
+  /// No description provided for @shortcutsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Raccourcis clavier'**
+  String get shortcutsTitle;
+
+  /// No description provided for @shortcutsTileHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur ordinateur : naviguer et ajouter sans la souris'**
+  String get shortcutsTileHelp;
+
+  /// No description provided for @shortcutsHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur ordinateur seulement. Pendant une saisie, seule Échap reste active.'**
+  String get shortcutsHelp;
+
+  /// No description provided for @shortcutSearch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher dans la collection'**
+  String get shortcutSearch;
+
+  /// No description provided for @shortcutNewItem.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un livre dans l’onglet affiché'**
+  String get shortcutNewItem;
+
+  /// No description provided for @shortcutTabs.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mangas, BD, Comics, Livres, Plus'**
+  String get shortcutTabs;
+
+  /// No description provided for @shortcutBack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour, ou fermer une fenêtre'**
+  String get shortcutBack;
+
+  /// No description provided for @shortcutSync.
+  ///
+  /// In fr, this message translates to:
+  /// **'Synchroniser (si connecté)'**
+  String get shortcutSync;
+
+  /// No description provided for @shortcutDelete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer le livre affiché (avec confirmation)'**
+  String get shortcutDelete;
+
+  /// No description provided for @shortcutEdit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier le livre affiché'**
+  String get shortcutEdit;
+
+  /// No description provided for @shortcutScanEnter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Scanner : valider l’ISBN saisi ou lu par une douchette (le champ reste prêt)'**
+  String get shortcutScanEnter;
+
+  /// No description provided for @shortcutHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette liste'**
+  String get shortcutHelp;
+
+  /// No description provided for @keyEscape.
+  ///
+  /// In fr, this message translates to:
+  /// **'Échap'**
+  String get keyEscape;
+
+  /// No description provided for @keyDelete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suppr'**
+  String get keyDelete;
+
+  /// No description provided for @keyEnter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrée'**
+  String get keyEnter;
+
   /// No description provided for @journalTitle.
   ///
   /// In fr, this message translates to:

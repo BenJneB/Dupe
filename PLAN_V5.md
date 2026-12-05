@@ -34,7 +34,7 @@ PC) et des nettoyages.
 | 2 | 40 | Sauvegardes vérifiées | ✅ fait (2026-12-02) | oui | en partie (`BV-01` .zip / PC restants) |
 | 3 | 41 | Doublons probables (Qualité) | ✅ fait (2026-12-02) | oui | téléphone OK (PC restant) |
 | — | 42 | Mode inventaire | idée pour plus tard (décision du 2026-12-02) | — | — |
-| 4 | 43 | Raccourcis clavier sur PC | à faire | — | — |
+| 4 | 43 | Raccourcis clavier sur PC | ✅ fait (2026-12-05) | oui | non (`KB-*`) |
 | 5 | 44 | Performances sur une grosse collection | à faire | — | — |
 | 6 | 45 | Même couverture servie par deux sources | à faire | — | — |
 | 7 | 46 | Serveur Supabase pas à jour : message clair | à faire | — | — |
@@ -227,6 +227,26 @@ Aucun raccourci aujourd'hui (pas de `Shortcuts` dans le code) alors que Linux et
 - Tests : `TargetPlatformVariant.only(TargetPlatform.linux)`, `sendKeyEvent`. Tests manuels Windows : `KB-*`.
 
 *Critère : sur PC, ajouter dix livres à la douchette et naviguer entre onglets sans toucher la souris.*
+
+**Bilan (2026-12-05)**
+- **Réalisé** :
+  - `app/keyboard/keyboard_shortcuts.dart` (`KeyboardShortcuts`, dans `MaterialApp.builder`, autour du navigateur) :
+    Ctrl+F (recherche), Ctrl+N (nouvel ouvrage du type de l'onglet affiché, rien dans Plus ni sur les pages plein
+    écran), Ctrl+1…5 et pavé numérique (onglets), Échap (`Navigator.maybePop` du focus : page, fenêtre ou menu ;
+    rien sur la racine d'un onglet ; les gardes de formulaire s'appliquent), F5 (`syncNow`, sans effet déconnecté),
+    F1 ou Ctrl+/ (aide). Linux et Windows seulement (`keyboardShortcutsEnabled`) ; pendant une saisie
+    (`isTyping` : focus dans un `EditableText`), seule Échap agit.
+  - `PageShortcuts` (`app/keyboard/page_shortcuts.dart`) : raccourcis d'un écran, qui prend le focus. Fiche :
+    Suppr (confirmation existante) et Ctrl+E, dans `item_detail_frame.dart` (barre d'actions sortie de la fiche,
+    qui repasse sous 250 lignes).
+  - Scan sur PC : le champ ISBN reprend le focus après le choix du mode ou du type (`CodeEntryField.focusNode`),
+    il l'avait déjà à l'ouverture et après chaque code.
+  - Aide : `shortcuts_help_dialog.dart`, aussi depuis Plus → À propos → « Raccourcis clavier » (PC seulement).
+  - Tests : `test/app/keyboard/keyboard_shortcuts_test.dart` (6). Tests manuels `KB-01` à `KB-04`.
+- **Écarts** : Ctrl+N ne pré-remplit pas la série depuis une page de série ; choisir le mode du scan au clavier
+  passe par Tab (le champ reprend ensuite le focus) ; pas de vérification dans la vraie appli sur PC (pas d'outil
+  pour piloter le clavier sous Wayland ici).
+- **Non vérifié** : sur le PC Linux et sous Windows, clavier AZERTY (Ctrl+1 sans Maj), douchette (`KB-*`).
 
 ### Phase 44 — Performances sur une grosse collection
 Les compteurs des séries sont recalculés en Dart sur toute la collection (`VolumeGrid.compute`) à chaque écriture.

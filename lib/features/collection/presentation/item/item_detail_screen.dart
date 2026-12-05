@@ -4,17 +4,15 @@ import 'package:dupe/app/widgets/load_error_view.dart';
 import 'package:dupe/app/widgets/placeholder_body.dart';
 import 'package:dupe/core/utils/formatters.dart';
 import 'package:dupe/features/authors/presentation/author_links.dart';
-import 'package:dupe/features/collection/data/collection_repository.dart';
 import 'package:dupe/features/collection/domain/enums.dart';
 import 'package:dupe/features/collection/domain/item.dart';
 import 'package:dupe/features/collection/domain/item_checks.dart';
-import 'package:dupe/features/collection/presentation/confirm_delete_dialog.dart';
 import 'package:dupe/features/collection/presentation/item/bought_action.dart';
+import 'package:dupe/features/collection/presentation/item/item_detail_frame.dart';
 import 'package:dupe/features/collection/presentation/item/item_reading_bar.dart';
 import 'package:dupe/features/collection/presentation/item/signing/item_signing_section.dart';
 import 'package:dupe/features/collection/presentation/labels.dart';
 import 'package:dupe/features/collection/presentation/providers/detail_providers.dart';
-import 'package:dupe/features/collection/presentation/undo_delete.dart';
 import 'package:dupe/features/loans/presentation/item_loan_section.dart';
 import 'package:dupe/l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -52,22 +50,6 @@ class _ItemDetailView extends ConsumerWidget {
   const new({required this.item});
 
   final Item item;
-
-  Future<void> _delete(BuildContext context, WidgetRef ref) async {
-    final l10n = AppLocalizations.of(context);
-    final ok = await confirmDelete(context, l10n.deleteItemMessage(item.title));
-    if (!ok || !context.mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
-    final repo = ref.read(collectionRepositoryProvider);
-    await repo.deleteItem(item.id);
-    showUndoDelete(
-      messenger,
-      l10n,
-      l10n.itemDeleted(item.title),
-      () => repo.restoreItem(item.id),
-    );
-    if (context.mounted) context.pop();
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -110,36 +92,9 @@ class _ItemDetailView extends ConsumerWidget {
       (l10n.fieldLocation, item.location),
     ];
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(title),
-        actions: [
-          IconButton(
-            key: const Key('addCopy'),
-            tooltip: l10n.addCopy,
-            icon: const Icon(Icons.library_add_outlined),
-            onPressed: () => context.push(
-              AppRoutes.newItem(
-                item.type,
-                seriesId: item.seriesId,
-                volume: item.volumeNumber,
-                copyOf: item.id,
-              ),
-            ),
-          ),
-          IconButton(
-            tooltip: l10n.edit,
-            icon: const Icon(Icons.edit_outlined),
-            onPressed: () =>
-                context.push(AppRoutes.itemEdit(item.type, item.id)),
-          ),
-          IconButton(
-            tooltip: l10n.delete,
-            icon: const Icon(Icons.delete_outline),
-            onPressed: () => _delete(context, ref),
-          ),
-        ],
-      ),
+    return ItemDetailFrame(
+      item: item,
+      title: title,
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
         children: [

@@ -52,6 +52,10 @@ Description détaillée des choix techniques et de l'organisation du code (dépl
   `Item.displayTitle(l10n)` (`collection/presentation/labels.dart`) ; même tome (« 07 » = « 7 ») :
   `VolumeNumber.key` ; réglages on/off : `AppSettingsStore.getBool` / `setBool`. « Voir la série » = `context.go`
   (pile onglet > série), jamais `push`. Un onglet s'ouvre toujours sur sa liste (`initialLocation: true`).
+- Clavier (v5 phase 43, Linux et Windows seulement) : `app/keyboard/` — `KeyboardShortcuts` (raccourcis globaux, dans
+  `MaterialApp.builder` : reçoit les touches que ni l'écran ni un champ n'utilisent ; seule Échap pendant une saisie),
+  `PageShortcuts` (raccourcis d'un écran, qui prend le focus ; ex. fiche : Suppr, Ctrl+E), aide
+  `showShortcutsHelp` (F1, Ctrl+/, À propos). Ajouter un raccourci : le lier ici et dans la liste de l'aide.
 - `core/` : `config/env.dart`, `database/` (`app_database.dart`, `tables/` un fichier par table,
   `converters.dart`), `sync/`, `network/`, `metadata/`, `utils/`.
 - `features/<feature>/{data,domain,presentation}` : repositories / modèles freezed / widgets + providers.

@@ -5,7 +5,7 @@
 > Contexte : `PLAN_V3.md` (recette v3, phase 21) et `PLAN_V4.md` (sections 16 à 26). Chaque phase ajoute ses tests
 > ici et marque « automatisé (phase N) » ceux que ses tests automatiques couvrent désormais.
 
-Ce fichier liste ce que les **423 tests automatiques (et 4 parcours d'intégration) ne couvrent pas** : matériel (caméra, vibrations,
+Ce fichier liste ce que les **429 tests automatiques (et 4 parcours d'intégration) ne couvrent pas** : matériel (caméra, vibrations,
 notifications, raccourci), services réels (Supabase, API GitHub, sources de métadonnées), plateformes non
 compilées ici (Windows) et workflows GitHub (jamais exécutés).
 
@@ -683,3 +683,15 @@ synchro ni un ajout en masse (plus de 5 séries). Simulé : rien (base en mémoi
   appareil ; sur l'autre appareil il est encore proposé (choix local).
   — OK téléphone 2026-12-05 : plus proposé après redémarrage forcé ; reste à voir sur le PC.
 
+## 31. Raccourcis clavier (v5, phase 43)
+Automatisé (Linux simulé, `keyboard_shortcuts_test.dart`) : Ctrl+1…5, Ctrl+F, Ctrl+N (rien dans Plus), Échap (aussi
+pendant une saisie, rien sur la racine d'un onglet), F1, Ctrl+E et Suppr sur la fiche, F5, champ ISBN focalisé à
+l'ouverture du scan, après le choix du mode et après chaque code, aucun raccourci sur Android. Simulé : le clavier.
+- [ ] **KB-01** PC (Linux puis Windows), clavier AZERTY : Ctrl+1 à Ctrl+5 changent d'onglet **sans Maj** ; Ctrl+F ouvre la
+  recherche, Échap y revient ; Ctrl+N dans l'onglet BD ouvre « Nouvel ouvrage » en BD ; F1 et Ctrl+/ (Maj+: sur
+  AZERTY) ouvrent la liste des raccourcis.
+- [ ] **KB-02** Douchette : Scanner → « Rafale » à la souris, puis dix livres à la douchette sans toucher la souris : chaque
+  code part dans la file et le champ reste prêt ; Échap ferme le scan.
+- [ ] **KB-03** Fiche d'un livre : Ctrl+E ouvre la modification, Échap revient ; Suppr demande confirmation, Échap annule.
+  Pendant une saisie (formulaire, recherche), Suppr et les lettres restent du texte.
+- [ ] **KB-04** Connecté : F5 lance la synchro (icône de la barre de recherche).
