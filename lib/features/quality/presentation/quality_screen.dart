@@ -40,18 +40,27 @@ class QualityScreen extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
             child: Text(l10n.qualityHelp),
           ),
+          // Only what is missing (all shown, "…", while counting).
           for (final issue in QualityIssue.values)
-            ListTile(
-              key: Key('quality-${issue.name}'),
-              leading: Icon(issue.icon),
-              title: Text(issue.label(l10n)),
-              trailing: Text(
-                '${quality?.count(issue) ?? '…'}',
-                style: text.titleMedium,
+            if (quality == null || quality.count(issue) > 0)
+              ListTile(
+                key: Key('quality-${issue.name}'),
+                leading: Icon(issue.icon),
+                title: Text(issue.label(l10n)),
+                trailing: Text(
+                  '${quality?.count(issue) ?? '…'}',
+                  style: text.titleMedium,
+                ),
+                onTap: quality == null
+                    ? null
+                    : () => context.push(AppRoutes.qualityList(issue.name)),
               ),
-              onTap: (quality?.count(issue) ?? 0) == 0
-                  ? null
-                  : () => context.push(AppRoutes.qualityList(issue.name)),
+          if (quality != null &&
+              QualityIssue.values.every((i) => quality.count(i) == 0))
+            ListTile(
+              key: const Key('qualityNothingMissing'),
+              leading: const Icon(Icons.check_circle_outline),
+              title: Text(l10n.qualityNothingMissing),
             ),
           if (proposals > 0)
             ListTile(

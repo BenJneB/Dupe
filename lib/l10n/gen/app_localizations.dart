@@ -772,10 +772,16 @@ abstract class AppLocalizations {
   /// **'ISBN, couvertures, numéros de tome manquants…'**
   String get qualitySubtitle;
 
+  /// No description provided for @qualityNothingMissing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien à corriger : ta collection est complète.'**
+  String get qualityNothingMissing;
+
   /// No description provided for @qualityHelp.
   ///
   /// In fr, this message translates to:
-  /// **'Ce qui manque dans ta collection. Touche une ligne pour voir les livres concernés et les corriger.'**
+  /// **'Ce qui manque dans ta collection (les points complets sont masqués). Touche une ligne pour voir les livres concernés et les corriger.'**
   String get qualityHelp;
 
   /// No description provided for @qualityNoIsbn.

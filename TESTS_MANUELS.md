@@ -5,7 +5,7 @@
 > Contexte : `PLAN_V3.md` (recette v3, phase 21) et `PLAN_V4.md` (sections 16 à 26). Chaque phase ajoute ses tests
 > ici et marque « automatisé (phase N) » ceux que ses tests automatiques couvrent désormais.
 
-Ce fichier liste ce que les **421 tests automatiques (et 4 parcours d'intégration) ne couvrent pas** : matériel (caméra, vibrations,
+Ce fichier liste ce que les **423 tests automatiques (et 4 parcours d'intégration) ne couvrent pas** : matériel (caméra, vibrations,
 notifications, raccourci), services réels (Supabase, API GitHub, sources de métadonnées), plateformes non
 compilées ici (Windows) et workflows GitHub (jamais exécutés).
 
@@ -673,7 +673,7 @@ synchro ni un ajout en masse (plus de 5 séries). Simulé : rien (base en mémoi
   — OK 2026-12-05 (Redmi Note 12 Pro+) : « 3 sur 3 sauvegardes lisibles », séries affichées sur la plus récente.
 
 ## 30. Doublons probables (v5, phase 41)
-- [x] **DB-01** Plus → Qualité → « Doublons probables » sur la vraie collection : chaque groupe est un vrai doublon
+- [x] **DB-01** Plus → Qualité → « Doublons probables » (masqué quand il est à 0) sur la vraie collection : chaque groupe est un vrai doublon
   (même ISBN, ou même tome saisi deux fois) ; aucune autre édition (autre ISBN ou autre éditeur) n'y figure.
   — OK 2026-12-05 (Redmi Note 12 Pro+) : 0 doublon sur la vraie collection (aucun faux positif).
 - [ ] **DB-02** Supprimer un livre d'un groupe → « Annuler » le remet ; supprimé pour de bon, il disparaît aussi sur

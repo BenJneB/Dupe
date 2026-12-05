@@ -112,7 +112,7 @@ Description détaillée des choix techniques et de l'organisation du code (dépl
   locaux `cover_refused` `id|url` encore lus) ; `StoreChecker` reconnaît un livre hors
   série possédé dans une autre édition (titre + auteur).
 - Qualité de la collection (v4 phase 22, `features/quality/`) : `computeQuality` / `collectionQualityProvider`
-  (en direct), écran Plus → Qualité (compteurs → listes), `IsbnAssignment` (contrôles doublon / titre via
+  (en direct), écran Plus → Qualité (compteurs → listes ; compteurs à 0 masqués, « Rien à corriger » si tous le sont), `IsbnAssignment` (contrôles doublon / titre via
   `titlesFit`, puis `fillBlanks`) pour la complétion par scan (`isbn_completion_screen.dart`, caméra sur Android,
   `CodeEntryField` ailleurs), puce « ISBN manquant » de la fiche, point optionnel sur les pastilles
   (`MissingIsbnInGrid`, `grid_missing_isbn`, activé par défaut) et icône `MissingIsbnMark` sur les séries, livres et

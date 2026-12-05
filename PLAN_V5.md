@@ -182,6 +182,10 @@ L'écran Qualité ne repère pas les doublons créés par erreur (import CSV pui
   « Compléter par scan » de la liste sans ISBN) → masqué sur ces écrans (`navigation_test.dart`) ; un total
   inférieur au plus haut tome de la série n'est plus proposé (Everdark : 6 sur MangaUpdates, 7 possédés ;
   `series_total_test.dart`) ; textes citant aussi MangaUpdates. Revérifié sur le téléphone.
+- **Ajout (2026-12-05, demande de l'utilisateur)** : dans Qualité, les compteurs à 0 sont masqués (comme
+  « Couvertures proposées ») ; « Rien à corriger » quand tous le sont (`quality_screens_test.dart`). Vu sur le
+  téléphone. Recette : forcer la tâche de fond par `cmd jobscheduler run` ne l'exécute pas sur ce Xiaomi (WorkManager
+  croit l'appli arrêtée de force et replanifie) → `BG-*` restent à faire sur une journée.
 
 ### Phase 42 — Mode inventaire (idée pour plus tard)
 > **Décision de l'utilisateur (2026-12-02)** : gardée comme idée, pas au programme de la v5.

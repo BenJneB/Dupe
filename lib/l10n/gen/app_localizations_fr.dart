@@ -488,8 +488,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get qualitySubtitle => 'ISBN, couvertures, numéros de tome manquants…';
 
   @override
+  String get qualityNothingMissing =>
+      'Rien à corriger : ta collection est complète.';
+
+  @override
   String get qualityHelp =>
-      'Ce qui manque dans ta collection. Touche une ligne pour voir les livres concernés et les corriger.';
+      'Ce qui manque dans ta collection (les points complets sont masqués). Touche une ligne pour voir les livres concernés et les corriger.';
 
   @override
   String get qualityNoIsbn => 'Livres possédés sans ISBN';
