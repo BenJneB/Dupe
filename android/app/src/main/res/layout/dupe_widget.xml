@@ -44,7 +44,7 @@
         android:layout_weight="1"
         android:ellipsize="end"
         android:maxLines="2"
-        android:textColor="#1B1B1F"
+        android:textColor="@color/widget_text"
         android:textSize="13sp"
         android:visibility="gone" />
 </LinearLayout>

@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:dupe/app/app_links.dart';
 import 'package:dupe/app/keyboard/keyboard_shortcuts.dart';
 import 'package:dupe/app/router.dart';
 import 'package:dupe/app/theme.dart';
 import 'package:dupe/core/logging/app_log.dart';
+import 'package:dupe/core/notifications/notification_taps.dart';
 import 'package:dupe/core/sync/sync_controller.dart';
 import 'package:dupe/features/backup/data/auto_backups.dart';
 import 'package:dupe/features/backup/data/backup_check.dart';
@@ -80,41 +82,40 @@ class _DupeAppState extends ConsumerState<DupeApp> {
       'shortcuts',
       () => ref
           .read(appShortcutsProvider)
-          .setUp(scanTitle: _l10n.scan, onScan: _openScan),
+          .setUp(scanTitle: _l10n.scan, onScan: () => _open(AppLinks.scan)),
     );
     // Home-screen widget (Android): its "Scanner" button, and its counters.
     _inBackground('widget', _listenToHomeWidget);
+    // Touched notification (new releases, loans): opens its screen.
+    _inBackground('notifications', _listenToNotifications);
     if (defaultTargetPlatform == TargetPlatform.android) {
       ref.read(homeWidgetUpdaterProvider);
     }
   }
 
   StreamSubscription<Uri?>? _widgetTaps;
+  StreamSubscription<Uri>? _notificationTaps;
 
   @override
   void dispose() {
     unawaited(_widgetTaps?.cancel());
+    unawaited(_notificationTaps?.cancel());
     super.dispose();
   }
 
-  /// Pushed over the current page (not `go`, which dropped the tabs: "back"
-  /// then left the app); nothing when the scan is already open.
-  void _openScan() {
-    final router = ref.read(appRouterProvider);
-    final scan = AppRoutes.scanFor(null);
-    final current = router.routerDelegate.currentConfiguration.uri.path;
-    if (current == Uri.parse(scan).path) return;
-    unawaited(router.push<void>(scan));
-  }
+  /// Same routing for the widget, the shortcut and the notifications.
+  void _open(Uri? link) => openAppLink(ref.read(appRouterProvider), link);
 
   Future<void> _listenToHomeWidget() async {
     final widget = ref.read(homeScreenWidgetProvider);
-    void open(Uri? link) {
-      if (link?.host == 'scan') _openScan();
-    }
+    _open(await widget.initialLaunch());
+    _widgetTaps = widget.taps.listen(_open);
+  }
 
-    open(await widget.initialLaunch());
-    _widgetTaps = widget.taps.listen(open);
+  Future<void> _listenToNotifications() async {
+    final notifications = ref.read(notificationTapsProvider);
+    _notificationTaps = notifications.taps.listen(_open);
+    _open(await notifications.initialLaunch());
   }
 
   /// No context needed: the app is French only.

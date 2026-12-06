@@ -1,3 +1,4 @@
+import 'package:dupe/app/app_links.dart';
 import 'package:dupe/core/notifications/local_notifications.dart';
 import 'package:dupe/features/collection/domain/item.dart';
 import 'package:dupe/features/collection/presentation/labels.dart';
@@ -72,6 +73,7 @@ class LocalLoanReminders implements LoanReminders {
       // An absolute instant: no time zone database needed.
       scheduledDate: tz.TZDateTime.from(at, tz.UTC),
       notificationDetails: _details,
+      payload: AppLinks.loans.toString(),
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
     );
   }
@@ -104,6 +106,7 @@ class LocalLoanReminders implements LoanReminders {
           _l10n.loanDueBody(o.item.displayTitle(_l10n), o.loan.borrowerName),
       ].join('\n'),
       notificationDetails: _details,
+      payload: AppLinks.loans.toString(),
     );
   }
 }

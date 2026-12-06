@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home-screen widget in the system dark theme: dark surface, light text,
+     a darker blue for the button (white text stays readable). -->
+<resources>
+    <color name="widget_background">#F21B1B1F</color>
+    <color name="widget_text">#E4E1E6</color>
+    <color name="widget_button">#3949AB</color>
+</resources>

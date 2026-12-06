@@ -5,6 +5,7 @@ import 'package:dupe/core/metadata/metadata_providers.dart';
 import 'package:dupe/core/metadata/providers/mangadex/mangadex_covers.dart';
 import 'package:dupe/core/metadata/series_lookup.dart';
 import 'package:dupe/core/network/network_status.dart';
+import 'package:dupe/core/notifications/notification_taps.dart';
 import 'package:dupe/features/backup/data/auto_backups.dart';
 import 'package:dupe/features/backup/data/backup_store.dart';
 import 'package:dupe/features/collection/data/series_completion_service.dart';
@@ -26,6 +27,7 @@ import 'package:material_ui/material_ui.dart';
 import 'fake_app_shortcuts.dart';
 import 'fake_covers.dart';
 import 'fake_home_widget.dart';
+import 'fake_notification_taps.dart';
 import 'fake_release_background.dart';
 import 'fake_release_notifications.dart';
 import 'fake_reminders.dart';
@@ -66,6 +68,9 @@ Future<AppDatabase> pumpApp(
   FakeReleaseNotifications? releaseNotifications,
   FakeReleaseBackground? releaseBackground,
 
+  /// Touches on the notifications (never the platform plugin).
+  FakeNotificationTaps? notificationTaps,
+
   /// Series sources (AniList, Comic Vine): none by default, never the network.
   SeriesLookup? seriesLookup,
 
@@ -88,6 +93,9 @@ Future<AppDatabase> pumpApp(
         appShortcutsProvider.overrideWithValue(shortcuts ?? FakeAppShortcuts()),
         homeScreenWidgetProvider.overrideWithValue(
           homeWidget ?? FakeHomeScreenWidget(),
+        ),
+        notificationTapsProvider.overrideWithValue(
+          notificationTaps ?? FakeNotificationTaps(),
         ),
         voiceInputProvider.overrideWithValue(voice ?? FakeVoiceInput()),
         networkStatusProvider.overrideWithValue(network ?? FakeNetworkStatus()),

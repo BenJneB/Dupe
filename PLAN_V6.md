@@ -31,7 +31,7 @@ Un bug (toucher une notification n'ouvre pas le bon écran), puis deux ajouts : 
 
 | Ordre | Phase | Sujet | État | Tests auto | Vérifié en réel |
 |---|---|---|---|---|---|
-| 1 | 48 | Toucher une notification ouvre son écran | à faire | — | — |
+| 1 | 48 | Toucher une notification ouvre son écran | ✅ fait (2026-12-06) | oui | non (`NT-*`), appli installée sur le téléphone |
 | 2 | 49 | Suivi des lectures en ligne | à faire | — | — |
 | 3 | 50 | Comics : univers, héros et événements | à faire | — | — |
 | — | 38 + 35 | Recette de fin (v3, v4, v5, puis v6) | à placer (voir §5) | — | — |
@@ -65,6 +65,35 @@ prêts à vérifier est en fait « non » d'après le code.
 
 *Critère : sur le téléphone, toucher la notification des nouveautés ouvre l'écran Nouveautés, appli fermée comme
 en arrière-plan ; idem pour un rappel de prêt.*
+
+**Bilan (2026-12-06)**
+- **Réalisé** :
+  - `app/app_links.dart` : `AppLinks` (`dupe://scan`, `dupe://nouveautes`, `dupe://prets`), `targetOfLink` (fonction
+    pure lien → route) et `openAppLink` : `push` pour le scan (règle d'avant), `go` pour Nouveautés et Prêts (pages
+    de Plus : « retour » mène à Plus), rien si la page est déjà affichée. Widget, raccourci de l'icône et
+    notifications passent tous par là (`_open` dans `app.dart`).
+  - Payload `dupe://nouveautes` sur la notification des nouveautés (aussi depuis WorkManager, même
+    `LocalReleaseNotifications.show`), `dupe://prets` sur le rappel de prêt planifié et sur « prêts en retard ».
+  - `local_notifications.dart` : initialisation du plugin séparée de la demande de permission
+    (`initNotificationsPlugin`), faite au démarrage avec `onDidReceiveNotificationResponse` → flux
+    `touchedNotifications`. `NotificationTaps` (`core/notifications/notification_taps.dart`) : lien du lancement
+    (`getNotificationAppLaunchDetails`) et flux des touchers, écoutés dans `app.dart` comme le widget.
+  - Tests : `app_links_test.dart` (3 unitaires), `notification_taps_test.dart` (4 widget : lancement nouveautés et
+    prêts, toucher appli ouverte sans doublon, lien inconnu). Contre-épreuve : sans l'écoute dans `app.dart`, 3
+    des 4 échouent. Tests manuels `NT-01` à `NT-04`. 465 tests au total.
+  - **Hors plan, à la demande (2026-12-06)** : widget d'écran d'accueil tout blanc en thème sombre → couleurs en
+    ressources (`values/colors.xml`, `values-night/colors.xml` : fond `#1B1B1F`, texte clair, bleu plus sombre).
+    Vérifié sur le téléphone (capture) : fond sombre en thème sombre. Test manuel `G-05`.
+- **Écarts** :
+  - Prêts : la notification ouvre l'écran Prêts, pas la fiche du prêt (« prêts en retard » en regroupe
+    plusieurs ; aucune route de prêt seul).
+  - La demande de permission Android reste faite avant la première notification (pas au démarrage).
+  - Aucune notification déclenchée en réel : il faut une vraie nouveauté ou un rappel de prêt (l'écran de prêt
+    refuse une échéance passée). La version de cette phase est installée sur le téléphone (build release,
+    `--build-number=4` pour égaler la version 2004 de la CI déjà installée) : `NT-01` à `NT-03` se font à la
+    prochaine notification.
+- **Non vérifié** : `NT-*` (téléphone, Linux, Windows : remontée du toucher par le plugin sur desktop) ;
+  widget en thème clair après bascule du téléphone (`G-05`).
 
 ### Phase 49 — Suivi des lectures en ligne
 Espace séparé de la collection (aucun ISBN, prix, prêt ni tome) : entrée « En ligne » dans Plus pour commencer

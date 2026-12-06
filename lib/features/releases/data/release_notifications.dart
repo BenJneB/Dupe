@@ -1,3 +1,4 @@
+import 'package:dupe/app/app_links.dart';
 import 'package:dupe/core/logging/app_log.dart';
 import 'package:dupe/core/notifications/local_notifications.dart';
 import 'package:dupe/l10n/gen/app_localizations.dart';
@@ -30,6 +31,8 @@ class LocalReleaseNotifications implements ReleaseNotifications {
         id: _id,
         title: _l10n.releasesNotificationTitle(count),
         body: _l10n.releasesNotificationBody,
+        // Touched: opens the "Nouveautés" screen (also from WorkManager).
+        payload: AppLinks.releases.toString(),
         notificationDetails: NotificationDetails(
           android: AndroidNotificationDetails(
             'releases',

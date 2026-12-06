@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dupe/core/logging/app_log.dart';
 import 'package:dupe/l10n/gen/app_localizations.dart';
 import 'package:flutter/foundation.dart';
@@ -8,12 +10,25 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 /// (loans, new releases): each one uses its own channel and ids.
 final localNotifications = FlutterLocalNotificationsPlugin();
 
+/// Links (`dupe://…` payloads) of the notifications touched while the app
+/// runs, in the foreground or the background (PLAN_V6 phase 48).
+final _touched = StreamController<Uri>.broadcast();
+Stream<Uri> get touchedNotifications => _touched.stream;
+
+/// Link carried by a notification, or null (none, or not a link).
+Uri? linkOfPayload(String? payload) {
+  if (payload == null || payload.isEmpty) return null;
+  return Uri.tryParse(payload);
+}
+
+Future<bool>? _initialized;
 Future<bool>? _ready;
 
-/// Initializes the plugin once (and asks for the permission on Android).
-/// False when notifications are unavailable (e.g. headless Linux without a
-/// notification server): they are optional, the app works without them.
-Future<bool> initLocalNotifications() => _ready ??= () async {
+/// Initializes the plugin once, without asking for any permission: also
+/// called at start-up, to receive the touches. False when notifications are
+/// unavailable (e.g. headless Linux without a notification server): they are
+/// optional, the app works without them.
+Future<bool> initNotificationsPlugin() => _initialized ??= () async {
   final l10n = lookupAppLocalizations(const Locale('fr'));
   try {
     await localNotifications.initialize(
@@ -30,17 +45,33 @@ Future<bool> initLocalNotifications() => _ready ??= () async {
           guid: '6f1d9c2e-4b7a-4d55-9a0e-3c8b2f71d5a4',
         ),
       ),
+      onDidReceiveNotificationResponse: (response) {
+        if (linkOfPayload(response.payload) case final link?) {
+          _touched.add(link);
+        }
+      },
     );
-    if (defaultTargetPlatform == TargetPlatform.android) {
-      await localNotifications
-          .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin
-          >()
-          ?.requestNotificationsPermission();
-    }
     return true;
   } on Object catch (e) {
     appLog.warning('notifications', 'Notifications unavailable: $e');
     return false;
   }
+}();
+
+/// Initializes the plugin and, before the first notification, asks for the
+/// permission on Android.
+Future<bool> initLocalNotifications() => _ready ??= () async {
+  if (!await initNotificationsPlugin()) return false;
+  if (defaultTargetPlatform == TargetPlatform.android) {
+    try {
+      await localNotifications
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >()
+          ?.requestNotificationsPermission();
+    } on Object catch (e) {
+      appLog.warning('notifications', e);
+    }
+  }
+  return true;
 }();

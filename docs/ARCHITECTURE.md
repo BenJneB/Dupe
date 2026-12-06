@@ -22,9 +22,16 @@ Description détaillée des choix techniques et de l'organisation du code (dépl
   (`features/covers/data/cover_cache.dart`, flutter_cache_manager 3.5 : `<support>/cover_cache`, 20 000 fichiers,
   2 ans ; jamais le `DefaultCacheManager` : 200 fichiers dans le dossier temporaire). Index en sqflite sur Android,
   JSON sur Linux/Windows (pas besoin de sqflite desktop). Tout nouvel affichage d'image réseau passe par lui.
-- Notifications : flutter_local_notifications 23 + timezone ; plugin et initialisation unique (permission Android
-  comprise) partagés dans `core/notifications/local_notifications.dart` (prêts : `features/loans/data/loan_reminders.dart`,
-  nouveautés : `features/releases/data/release_notifications.dart`). Petite icône Android : silhouette blanche
+- Notifications : flutter_local_notifications 23 + timezone ; plugin partagé dans
+  `core/notifications/local_notifications.dart` : `initNotificationsPlugin` (initialisation seule, faite au
+  démarrage pour recevoir les touchers) et `initLocalNotifications` (plus la permission Android, avant la première
+  notification). Chaque notification porte un lien `dupe://` en payload (`AppLinks` de `app/app_links.dart` :
+  `dupe://nouveautes`, `dupe://prets`) ; `core/notifications/notification_taps.dart` (`NotificationTaps`) remonte le
+  lien du lancement (`getNotificationAppLaunchDetails`) et ceux des touchers appli ouverte
+  (`onDidReceiveNotificationResponse`) ; `app.dart` les ouvre avec `openAppLink`, le même routage que le widget et
+  le raccourci (`push` pour le scan, `go` pour une page de Plus, rien si la page est déjà affichée) ; `pumpApp`
+  injecte `FakeNotificationTaps`. Notifications : prêts dans `features/loans/data/loan_reminders.dart`,
+  nouveautés dans `features/releases/data/release_notifications.dart`. Petite icône Android : silhouette blanche
   vectorielle `res/drawable/ic_stat_dupe.xml` (jamais l'icône couleur : carré plein), gardée en release par
   `res/raw/keep.xml`. Android
   seulement planifie (inexact, `zonedSchedule` à 10 h le jour de retour, instant absolu `tz.UTC`, pas de base
@@ -344,7 +351,8 @@ Description détaillée des choix techniques et de l'organisation du code (dépl
   quick_actions 1.1.1, icône `res/drawable/ic_shortcut_scan.xml`; `FakeAppShortcuts` injecté par `pumpApp`).
   Anti-doublon : `DetectionSpeed.noDuplicates` + `enqueue` qui refuse un ISBN déjà en file.
 - Accès rapide (phase 19) : widget Android (`features/home_widget/`, `home_widget` 0.10.0, natif
-  `DupeWidgetProvider.kt` + `res/layout/dupe_widget.xml`, lien `dupe://scan` routé dans `app.dart`, compteurs
+  `DupeWidgetProvider.kt` + `res/layout/dupe_widget.xml`, couleurs dans `res/values/colors.xml` et
+  `values-night/colors.xml` pour le thème sombre du système, lien `dupe://scan` routé par `openAppLink`, compteurs
   `HomeWidgetUpdater` regroupés 2 s) ; dictée (`features/search/data/voice_input.dart`, `speech_to_text`, Android +
   Windows seulement ; `presentation/voice_search.dart` ; ouvrir les résultats avec `context.go`, jamais `push`
   depuis l'écran de recherche : conflit de clés de pages) ; `domain/spoken_query.dart` + `french_numbers.dart`.

@@ -5,7 +5,7 @@
 > Contexte : `PLAN_V3.md` (recette v3, phase 21) et `PLAN_V4.md` (sections 16 à 26). Chaque phase ajoute ses tests
 > ici et marque « automatisé (phase N) » ceux que ses tests automatiques couvrent désormais.
 
-Ce fichier liste ce que les **458 tests automatiques (et 5 parcours d'intégration) ne couvrent pas** : matériel (caméra, vibrations,
+Ce fichier liste ce que les **465 tests automatiques (et 5 parcours d'intégration) ne couvrent pas** : matériel (caméra, vibrations,
 notifications, raccourci), services réels (Supabase, API GitHub, sources de métadonnées), plateformes non
 compilées ici (Windows) et workflows GitHub (jamais exécutés).
 
@@ -405,6 +405,9 @@ une seule fois. Simulés : le plugin du widget et le micro.
 - [x] **G-04** Chrono à froid (appli fermée, balayée des applis récentes) : du toucher sur « Scanner » à la
       caméra prête, **objectif < 2 s**. Noter la mesure et le modèle de téléphone.
       — OK 2026-11-16 (Xiaomi, Android 14) : caméra prête en moins de 2 s (mesure non chiffrée).
+- [ ] **G-05** Thème du widget (2026-12-06) : téléphone en thème sombre, le widget a un fond sombre et un texte
+      clair ; repasser le téléphone en thème clair : fond blanc et texte foncé (sans ouvrir l'appli).
+      — sombre OK 2026-12-06 (Redmi Note 12 Pro+, capture par adb) ; passage en clair non vérifié.
 - [x] **V-01** Android : micro de la barre de recherche → explication (une seule fois) → autorisation du micro
       demandée par Android → « J'écoute… ».
       — OK 2026-11-16 (Xiaomi, Android 14).
@@ -739,3 +742,18 @@ pastilles en thème clair et sombre (`volume_slot_colors_test.dart`), icône et 
   légende montre les mêmes icônes.
   — OK 2026-12-06 (Redmi Note 12 Pro+, capture passée en gris : la capture d'écran précède le filtre Android) :
   possédé, envie (cœur), manquant et lu distincts, légende avec les icônes, en portrait et en paysage.
+
+## 36. Toucher une notification ouvre son écran (v6, phase 48)
+Automatisé : table lien → écran (`app_links_test.dart`) ; lancement depuis une notification des nouveautés ou d'un
+prêt, toucher appli ouverte, pas de second écran si déjà ouvert, lien inconnu sans effet
+(`notification_taps_test.dart`). Simulé : le plugin des notifications (le lien qu'il remonte au toucher).
+- [ ] **NT-01** Téléphone, appli **fermée** (balayée des applis récentes) : toucher la notification « Nouveautés »
+  (tâche de fond ou vérification du jour) → l'écran Nouveautés s'ouvre ; « retour » mène à Plus.
+- [ ] **NT-02** Même chose appli **en arrière-plan** (ouverte sur un autre onglet, puis écran d'accueil) : toucher
+  la notification → Nouveautés.
+- [ ] **NT-03** Rappel de prêt (le jour de retour à 10 h) ou « prêts en retard » : toucher la notification, appli
+  fermée puis en arrière-plan → écran Prêts.
+- [ ] **NT-04** Linux / Windows : toucher la notification « prêts en retard » du démarrage (ou son bouton
+  « Ouvrir ») → écran Prêts, si le système remonte le toucher ; sinon l'appli passe seulement au premier plan
+  (noter lequel).
+
