@@ -14,6 +14,7 @@ import 'package:dupe/features/covers/data/cover_prefetch.dart';
 import 'package:dupe/features/home_widget/data/home_screen_widget.dart';
 import 'package:dupe/features/home_widget/data/home_widget_updater.dart';
 import 'package:dupe/features/loans/data/loan_actions.dart';
+import 'package:dupe/features/online/presentation/online_inbox.dart';
 import 'package:dupe/features/releases/data/release_checker.dart';
 import 'package:dupe/features/releases/data/release_settings.dart';
 import 'package:dupe/features/scan/data/app_shortcuts.dart';
@@ -88,6 +89,8 @@ class _DupeAppState extends ConsumerState<DupeApp> {
     _inBackground('widget', _listenToHomeWidget);
     // Touched notification (new releases, loans): opens its screen.
     _inBackground('notifications', _listenToNotifications);
+    // Chapter read online: shared page (Android), clipboard (PC, opt-in).
+    _inBackground('online', _inbox.start);
     if (defaultTargetPlatform == TargetPlatform.android) {
       ref.read(homeWidgetUpdaterProvider);
     }
@@ -95,11 +98,17 @@ class _DupeAppState extends ConsumerState<DupeApp> {
 
   StreamSubscription<Uri?>? _widgetTaps;
   StreamSubscription<Uri>? _notificationTaps;
+  late final _inbox = OnlineInbox(
+    ref,
+    messenger: () => rootMessengerKey.currentState,
+    l10n: _l10n,
+  );
 
   @override
   void dispose() {
     unawaited(_widgetTaps?.cancel());
     unawaited(_notificationTaps?.cancel());
+    _inbox.dispose();
     super.dispose();
   }
 

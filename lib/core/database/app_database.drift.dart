@@ -8,7 +8,8 @@ import 'package:dupe/core/database/tables/recommendation_feedback_table.drift.da
     as i4;
 import 'package:dupe/core/database/tables/item_photos_table.drift.dart' as i5;
 import 'package:dupe/core/database/tables/releases_tables.drift.dart' as i6;
-import 'package:dupe/core/database/tables/local_tables.drift.dart' as i7;
+import 'package:dupe/core/database/tables/online_reads_table.drift.dart' as i7;
+import 'package:dupe/core/database/tables/local_tables.drift.dart' as i8;
 
 abstract class $AppDatabase extends i0.GeneratedDatabase {
   $AppDatabase(i0.QueryExecutor e) : super(e);
@@ -24,11 +25,13 @@ abstract class $AppDatabase extends i0.GeneratedDatabase {
       .$ReleaseAlertsTableTable(this);
   late final i6.$FollowedAuthorsTableTable followedAuthorsTable = i6
       .$FollowedAuthorsTableTable(this);
-  late final i7.$AppSettingsTableTable appSettingsTable = i7
+  late final i7.$OnlineReadsTableTable onlineReadsTable = i7
+      .$OnlineReadsTableTable(this);
+  late final i8.$AppSettingsTableTable appSettingsTable = i8
       .$AppSettingsTableTable(this);
-  late final i7.$MetadataCacheTableTable metadataCacheTable = i7
+  late final i8.$MetadataCacheTableTable metadataCacheTable = i8
       .$MetadataCacheTableTable(this);
-  late final i7.$ScanQueueTableTable scanQueueTable = i7.$ScanQueueTableTable(
+  late final i8.$ScanQueueTableTable scanQueueTable = i8.$ScanQueueTableTable(
     this,
   );
   @override
@@ -43,6 +46,7 @@ abstract class $AppDatabase extends i0.GeneratedDatabase {
     itemPhotosTable,
     releaseAlertsTable,
     followedAuthorsTable,
+    onlineReadsTable,
     appSettingsTable,
     metadataCacheTable,
     scanQueueTable,
@@ -77,10 +81,12 @@ class $AppDatabaseManager {
       i6.$$ReleaseAlertsTableTableTableManager(_db, _db.releaseAlertsTable);
   i6.$$FollowedAuthorsTableTableTableManager get followedAuthorsTable =>
       i6.$$FollowedAuthorsTableTableTableManager(_db, _db.followedAuthorsTable);
-  i7.$$AppSettingsTableTableTableManager get appSettingsTable =>
-      i7.$$AppSettingsTableTableTableManager(_db, _db.appSettingsTable);
-  i7.$$MetadataCacheTableTableTableManager get metadataCacheTable =>
-      i7.$$MetadataCacheTableTableTableManager(_db, _db.metadataCacheTable);
-  i7.$$ScanQueueTableTableTableManager get scanQueueTable =>
-      i7.$$ScanQueueTableTableTableManager(_db, _db.scanQueueTable);
+  i7.$$OnlineReadsTableTableTableManager get onlineReadsTable =>
+      i7.$$OnlineReadsTableTableTableManager(_db, _db.onlineReadsTable);
+  i8.$$AppSettingsTableTableTableManager get appSettingsTable =>
+      i8.$$AppSettingsTableTableTableManager(_db, _db.appSettingsTable);
+  i8.$$MetadataCacheTableTableTableManager get metadataCacheTable =>
+      i8.$$MetadataCacheTableTableTableManager(_db, _db.metadataCacheTable);
+  i8.$$ScanQueueTableTableTableManager get scanQueueTable =>
+      i8.$$ScanQueueTableTableTableManager(_db, _db.scanQueueTable);
 }

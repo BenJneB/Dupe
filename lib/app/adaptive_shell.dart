@@ -28,6 +28,7 @@ class AdaptiveShell extends StatelessWidget {
 
   static final Set<String> _ownFloatingAction = {
     AppRoutes.volumeCounts,
+    AppRoutes.onlineReads,
     AppRoutes.qualityList(QualityIssue.noIsbn.name),
   };
 

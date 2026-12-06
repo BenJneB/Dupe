@@ -52,14 +52,38 @@ class MangaUpdatesProvider implements SeriesMetadataProvider {
       }
       return results;
     } on DioException catch (e) {
-      final status = e.response?.statusCode;
-      throw SeriesLookupException(
-        seriesSource,
-        status == null ? e.type.name : 'HTTP $status',
-      );
+      throw _failure(e);
     }
   }
+
+  /// Last chapter out of series [seriesId] (`latest_chapter`), for the
+  /// online reads (PLAN_V6 phase 49); null when unknown.
+  Future<String?> latestChapter(String seriesId) async {
+    try {
+      final full = await _limiter.run(
+        () => _dio.get<Map<String, dynamic>>('$_api/series/$seriesId'),
+      );
+      return latestChapterOf(full.data ?? const {});
+    } on DioException catch (e) {
+      throw _failure(e);
+    }
+  }
+
+  SeriesLookupException _failure(DioException e) {
+    final status = e.response?.statusCode;
+    return SeriesLookupException(
+      seriesSource,
+      status == null ? e.type.name : 'HTTP $status',
+    );
+  }
 }
+
+/// `latest_chapter` of a series record (a number), as text; null if absent.
+String? latestChapterOf(Map<String, dynamic> json) =>
+    switch (json['latest_chapter']) {
+      final num n when n > 0 => n == n.roundToDouble() ? '${n.toInt()}' : '$n',
+      _ => null,
+    };
 
 /// "203 Chapters (Ongoing)\n22 Volumes (Ongoing)": the first volume count
 /// and whether that edition is complete.

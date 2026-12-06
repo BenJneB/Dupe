@@ -4443,6 +4443,348 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Déplacé dans {tab}, avec la série du même nom'**
   String movedTabJoined(String tab);
+
+  /// No description provided for @moreOnline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lectures en ligne'**
+  String get moreOnline;
+
+  /// No description provided for @moreOnlineSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Scans et webtoons, hors collection'**
+  String get moreOnlineSubtitle;
+
+  /// No description provided for @onlineEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune lecture en ligne'**
+  String get onlineEmpty;
+
+  /// No description provided for @onlineEmptyBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Depuis ton navigateur, partage la page d’un chapitre vers Dupe, ou ajoute une lecture avec le bouton +.'**
+  String get onlineEmptyBody;
+
+  /// No description provided for @onlineAdd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle lecture'**
+  String get onlineAdd;
+
+  /// No description provided for @onlineEdit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lecture en ligne'**
+  String get onlineEdit;
+
+  /// No description provided for @onlinePlusOne.
+  ///
+  /// In fr, this message translates to:
+  /// **'+1 chapitre'**
+  String get onlinePlusOne;
+
+  /// No description provided for @onlineResume.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reprendre'**
+  String get onlineResume;
+
+  /// No description provided for @onlineResumeFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d’ouvrir l’adresse'**
+  String get onlineResumeFailed;
+
+  /// No description provided for @onlineChapter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chapitre {chapter}'**
+  String onlineChapter(String chapter);
+
+  /// No description provided for @onlineNoChapter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun chapitre lu'**
+  String get onlineNoChapter;
+
+  /// No description provided for @onlineReadOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'lu le {date}'**
+  String onlineReadOn(String date);
+
+  /// No description provided for @onlineBehind.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 chapitre de retard} other{{count} chapitres de retard}}'**
+  String onlineBehind(int count);
+
+  /// No description provided for @onlineKindManga.
+  ///
+  /// In fr, this message translates to:
+  /// **'Manga'**
+  String get onlineKindManga;
+
+  /// No description provided for @onlineKindManhwa.
+  ///
+  /// In fr, this message translates to:
+  /// **'Manhwa'**
+  String get onlineKindManhwa;
+
+  /// No description provided for @onlineKindManhua.
+  ///
+  /// In fr, this message translates to:
+  /// **'Manhua'**
+  String get onlineKindManhua;
+
+  /// No description provided for @onlineKindWebtoon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Webtoon'**
+  String get onlineKindWebtoon;
+
+  /// No description provided for @onlineStatusReading.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cours'**
+  String get onlineStatusReading;
+
+  /// No description provided for @onlineStatusCaughtUp.
+  ///
+  /// In fr, this message translates to:
+  /// **'À jour'**
+  String get onlineStatusCaughtUp;
+
+  /// No description provided for @onlineStatusPaused.
+  ///
+  /// In fr, this message translates to:
+  /// **'En pause'**
+  String get onlineStatusPaused;
+
+  /// No description provided for @onlineStatusDropped.
+  ///
+  /// In fr, this message translates to:
+  /// **'Abandonnée'**
+  String get onlineStatusDropped;
+
+  /// No description provided for @onlineSectionPaused.
+  ///
+  /// In fr, this message translates to:
+  /// **'En pause'**
+  String get onlineSectionPaused;
+
+  /// No description provided for @onlineSectionDropped.
+  ///
+  /// In fr, this message translates to:
+  /// **'Abandonnées'**
+  String get onlineSectionDropped;
+
+  /// No description provided for @onlineFieldTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Titre'**
+  String get onlineFieldTitle;
+
+  /// No description provided for @onlineFieldKind.
+  ///
+  /// In fr, this message translates to:
+  /// **'Type'**
+  String get onlineFieldKind;
+
+  /// No description provided for @onlineFieldChapter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dernier chapitre lu'**
+  String get onlineFieldChapter;
+
+  /// No description provided for @onlineFieldStatus.
+  ///
+  /// In fr, this message translates to:
+  /// **'Statut'**
+  String get onlineFieldStatus;
+
+  /// No description provided for @onlineFieldUrl.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dernière adresse lue'**
+  String get onlineFieldUrl;
+
+  /// No description provided for @onlineFieldNotes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notes'**
+  String get onlineFieldNotes;
+
+  /// No description provided for @onlineTitleRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Titre obligatoire'**
+  String get onlineTitleRequired;
+
+  /// No description provided for @onlineChapterInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un nombre (ex. 105 ou 105.5)'**
+  String get onlineChapterInvalid;
+
+  /// No description provided for @onlineSeriesLink.
+  ///
+  /// In fr, this message translates to:
+  /// **'Série de la collection'**
+  String get onlineSeriesLink;
+
+  /// No description provided for @onlineSeriesNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune'**
+  String get onlineSeriesNone;
+
+  /// No description provided for @onlineSeriesSearch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chercher une série'**
+  String get onlineSeriesSearch;
+
+  /// No description provided for @onlineMangaUpdates.
+  ///
+  /// In fr, this message translates to:
+  /// **'MangaUpdates (chapitres parus)'**
+  String get onlineMangaUpdates;
+
+  /// No description provided for @onlineMangaUpdatesNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non associée'**
+  String get onlineMangaUpdatesNone;
+
+  /// No description provided for @onlineMangaUpdatesSearch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chercher sur MangaUpdates'**
+  String get onlineMangaUpdatesSearch;
+
+  /// No description provided for @onlineMangaUpdatesOff.
+  ///
+  /// In fr, this message translates to:
+  /// **'Source MangaUpdates désactivée (Paramètres → Sources)'**
+  String get onlineMangaUpdatesOff;
+
+  /// No description provided for @onlineMangaUpdatesNoResult.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun résultat'**
+  String get onlineMangaUpdatesNoResult;
+
+  /// No description provided for @onlineCheckChapters.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifier les chapitres parus'**
+  String get onlineCheckChapters;
+
+  /// No description provided for @onlineCheckDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucune lecture associée à MangaUpdates} =1{1 lecture vérifiée} other{{count} lectures vérifiées}}'**
+  String onlineCheckDone(int count);
+
+  /// No description provided for @onlineCheckFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérification impossible : {error}'**
+  String onlineCheckFailed(String error);
+
+  /// No description provided for @onlineClipboardSetting.
+  ///
+  /// In fr, this message translates to:
+  /// **'Proposer l’adresse du presse-papiers'**
+  String get onlineClipboardSetting;
+
+  /// No description provided for @onlineDeleted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lecture supprimée'**
+  String get onlineDeleted;
+
+  /// No description provided for @onlineUpdated.
+  ///
+  /// In fr, this message translates to:
+  /// **'« {title} » : chapitre {chapter}'**
+  String onlineUpdated(String title, String chapter);
+
+  /// No description provided for @onlineShareTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chapitre partagé'**
+  String get onlineShareTitle;
+
+  /// No description provided for @onlineShareUnknown.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse inconnue : crée une lecture ou associe-la à une lecture existante. Les chapitres suivants de cette série seront ensuite reconnus.'**
+  String get onlineShareUnknown;
+
+  /// No description provided for @onlineShareNoChapter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro de chapitre introuvable : saisis-le.'**
+  String get onlineShareNoChapter;
+
+  /// No description provided for @onlineShareBackwards.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chapitre {chapter} : avant le dernier lu ({last}).'**
+  String onlineShareBackwards(String chapter, String last);
+
+  /// No description provided for @onlineShareBigJump.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chapitre {chapter} : plus de 20 chapitres après le dernier lu ({last}).'**
+  String onlineShareBigJump(String chapter, String last);
+
+  /// No description provided for @onlineShareUpdate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mettre à jour « {title} »'**
+  String onlineShareUpdate(String title);
+
+  /// No description provided for @onlineShareCreate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer la lecture'**
+  String get onlineShareCreate;
+
+  /// No description provided for @onlineShareOther.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ou l’associer à une lecture existante'**
+  String get onlineShareOther;
+
+  /// No description provided for @onlineClipboardOffer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Presse-papiers : « {title} », chapitre {chapter}'**
+  String onlineClipboardOffer(String title, String chapter);
+
+  /// No description provided for @onlineClipboardApply.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mettre à jour'**
+  String get onlineClipboardApply;
+
+  /// No description provided for @seriesOnlineProgress.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lu en ligne : chapitre {chapter}'**
+  String seriesOnlineProgress(String chapter);
+
+  /// No description provided for @seriesOnlineNoChapter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lu en ligne : aucun chapitre'**
+  String get seriesOnlineNoChapter;
 }
 
 class _AppLocalizationsDelegate

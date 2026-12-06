@@ -304,7 +304,63 @@ final class SeriesLookupProvider
   }
 }
 
-String _$seriesLookupHash() => r'd75f5ed453c38d5e08e51f76c51d9d3d5926e800';
+String _$seriesLookupHash() => r'1ef2cb3162283b9834acb734149b81a5de282f8d';
+
+/// The one MangaUpdates client (series lookups and the chapters out of the
+/// online reads share its rate limiter); null when the source is off.
+
+@ProviderFor(mangaUpdatesSource)
+final mangaUpdatesSourceProvider = MangaUpdatesSourceProvider._();
+
+/// The one MangaUpdates client (series lookups and the chapters out of the
+/// online reads share its rate limiter); null when the source is off.
+
+final class MangaUpdatesSourceProvider
+    extends
+        $FunctionalProvider<
+          MangaUpdatesProvider?,
+          MangaUpdatesProvider?,
+          MangaUpdatesProvider?
+        >
+    with $Provider<MangaUpdatesProvider?> {
+  /// The one MangaUpdates client (series lookups and the chapters out of the
+  /// online reads share its rate limiter); null when the source is off.
+  MangaUpdatesSourceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'mangaUpdatesSourceProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$mangaUpdatesSourceHash();
+
+  @$internal
+  @override
+  $ProviderElement<MangaUpdatesProvider?> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  MangaUpdatesProvider? create(Ref ref) {
+    return mangaUpdatesSource(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(MangaUpdatesProvider? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<MangaUpdatesProvider?>(value),
+    );
+  }
+}
+
+String _$mangaUpdatesSourceHash() =>
+    r'119ec82f3d3a98e39364ebda2876e948836d92bd';
 
 /// French manga covers by volume (phase 32); null when the source is off.
 

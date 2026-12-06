@@ -41,6 +41,13 @@ class MoreScreen extends StatelessWidget {
           ),
           const ReleasesTile(),
           ListTile(
+            key: const Key('moreOnline'),
+            leading: const Icon(Icons.chrome_reader_mode_outlined),
+            title: Text(l10n.moreOnline),
+            subtitle: Text(l10n.moreOnlineSubtitle),
+            onTap: () => context.go(AppRoutes.onlineReads),
+          ),
+          ListTile(
             key: const Key('moreSuggestions'),
             leading: const Icon(Icons.auto_awesome_outlined),
             title: Text(l10n.moreSuggestions),

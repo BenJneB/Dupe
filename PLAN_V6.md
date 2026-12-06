@@ -32,9 +32,9 @@ Un bug (toucher une notification n'ouvre pas le bon écran), puis deux ajouts : 
 | Ordre | Phase | Sujet | État | Tests auto | Vérifié en réel |
 |---|---|---|---|---|---|
 | 1 | 48 | Toucher une notification ouvre son écran | ✅ fait (2026-12-06) | oui | non (`NT-*`), appli installée sur le téléphone |
-| 2 | 49 | Suivi des lectures en ligne | à faire | — | — |
+| 2 | 49 | Suivi des lectures en ligne | ✅ fait (2026-12-06) | oui | partiel : relais du partage sur le téléphone (`OL-01`), reste `OL-*` |
 | 3 | 50 | Comics : univers, héros et événements | à faire | — | — |
-| — | 38 + 35 | Recette de fin (v3, v4, v5, puis v6) | à placer (voir §5) | — | — |
+| — | 38 + 35 | Recette de fin (v3, v4, v5, puis v6) | après la v6 (décision du 2026-12-06) | — | — |
 
 Ordre proposé : le bug d'abord (petit, isolé), puis les lectures en ligne (usage quotidien, aucune dépendance à une
 clé d'API), enfin les comics (dépend de Comic Vine, voire de Metron, et de la qualité de leurs données).
@@ -127,6 +127,46 @@ Espace séparé de la collection (aucun ISBN, prix, prêt ni tome) : entrée « 
 *Critère : en lisant dans Chrome sur le téléphone, partager trois chapitres successifs d'une même série met la
 fiche à jour sans aucune saisie après le premier partage.*
 
+**Bilan (2026-12-06)**
+- **Réalisé** :
+  - Schéma v8 : table synchronisée `online_reads` (`core/database/tables/online_reads_table.dart`), migration locale +
+    test v7 → v8, migration Supabase `20261206120000_online_reads.sql` (RLS, trigger, contraintes sur `kind` et
+    `status`) validée sur le Supabase local (`test/supabase/online_reads_supabase_test.dart` : aller-retour complet,
+    autre compte ne voit rien, statut inconnu refusé).
+  - Domaine `features/online/domain/` : `parseChapterFromShare` (adresse — chemin puis requête — puis titre ; mot de
+    chapitre obligatoire : `chapter-105`, `chapitre-105-5`, `ch.105`, `c105`, « Chapitre 105 », « Ep. 12 »,
+    `episode_no=12`), `seriesPatternOf` (motif appris = hôte sans `www.`/`m.` + chemin jusqu'au chapitre),
+    `suggestedReadTitle`, `checkAdvance` (numéro absent, recul, saut > 20), `nextChapter`, `chaptersBehind`.
+  - Partage Android par **canal natif** (décision du §5) : `ShareActivity.kt` (cible `SEND text/plain`, relais
+    transparent qui passe le texte à `MainActivity` dans la tâche de Dupe) + canal `dev.dupe.dupe/share` ; aucun
+    package ajouté. Adresse connue au chapitre suivant → mise à jour directe + « Annuler » ; sinon écran « Chapitre
+    partagé » (créer, ou associer à une lecture existante : le motif est appris).
+  - Liste Plus → « Lectures en ligne » (dernière lecture en premier, sections En pause / Abandonnées), « +1 chapitre »
+    avec « Annuler », « Reprendre » (`url_launcher`, http(s) seulement), fiche (titre, type, chapitre, statut,
+    adresse, notes, série de la collection, MangaUpdates), suppression avec « Annuler ». Fiche série : « Lu en
+    ligne : chapitre N ».
+  - Chapitres parus : `latest_chapter` de MangaUpdates **vérifié sur une fixture réelle** (Omniscient Reader : 318,
+    cohérent avec sa fiche) → `MangaUpdatesProvider.latestChapter`, sur demande (« Vérifier les chapitres
+    parus ») ; « N chapitres de retard » dans la liste.
+  - PC : réglage « Proposer l'adresse du presse-papiers » (désactivé par défaut), lu seulement au retour au premier
+    plan (`AppLifecycleListener`), proposé une fois par contenu.
+  - Tests : 36 de plus (501 au total) + 1 test Supabase local. Tests manuels `OL-01` à `OL-08`.
+  - Vérifié sur le téléphone (« Dupe profil », partage simulé par `am start` vers `ShareActivity`) : appli fermée →
+    écran de confirmation, titre « Solo Leveling » et chapitre 105 devinés ; appli ouverte puis en arrière-plan →
+    106, 106.5, 107 appliqués sans écran, une seule tâche Dupe.
+- **Écarts** :
+  - Colonne `latest_chapter` ajoutée (non prévue) pour garder le dernier chapitre paru ; `anilist_id` existe mais
+    rien ne la remplit encore (seule la recherche MangaUpdates est proposée).
+  - Réglage du presse-papiers dans le menu de la liste, pas dans Paramètres.
+  - Un site dont l'adresse n'a qu'un numéro nu (`/lire/serie/105`) n'apprend pas de motif : chaque partage passe par
+    l'écran de confirmation (un numéro sans mot de chapitre serait trop souvent un identifiant).
+  - Un chapitre partagé sur une lecture en pause ou abandonnée la remet « En cours ».
+  - Widget « +1 » (optionnel) : pas fait.
+  - Bug trouvé par les tests et corrigé : « Annuler » après suppression utilisait `ref` d'un écran fermé.
+- **Non vérifié** : partage depuis la vraie feuille de Chrome (comportement de tâche, `OL-01`) ; sites réels de
+  webtoons (`OL-02`) ; presse-papiers sur Linux / Windows réels (`OL-08`) ; synchro réelle (migration à appliquer
+  par l'utilisateur, `OL-07`).
+
 ### Phase 50 — Comics : univers, héros et événements
 - **Schéma** (v9) : colonne `series.universe` (`dc` | `marvel` | `image` | `dark_horse` | `other`, nullable) et
   table synchronisée `series_characters` (series_id, nom, rôle `main` | `event`, source `auto` | `manual`,
@@ -155,13 +195,15 @@ fiche à jour sans aucune saisie après le premier partage.*
 est personnage principal, sans les séries où il fait une simple apparition.*
 
 ## 5. Décisions à prendre par l'utilisateur
-- **Place de la recette** : la v5 la met « à la toute fin » (38 puis 35). Faire la v6 avant (et ajouter les tests
-  v6 à la recette), ou dérouler la recette d'abord ?
-- **Phase 49** : canal natif ou package pour recevoir le partage Android.
+- **Place de la recette** : **tranché le 2026-12-06 : plus tard**, après la v6 (les tests v6 s'ajoutent à la
+  recette).
+- **Phase 49** : **tranché le 2026-12-06 : canal natif** (`MethodChannel`/`EventChannel` dans `MainActivity`,
+  aucun package ajouté) pour recevoir le partage Android.
 - **Phase 50** : Metron oui / non.
 
 ## 6. Actions manuelles de l'utilisateur
-- **Phases 49 et 50** : appliquer la migration Supabase avant d'installer la version.
+- **Phases 49 et 50** : appliquer la migration Supabase avant d'installer la version (phase 49 :
+  `supabase/migrations/20261206120000_online_reads.sql`).
 - **Phase 48** : revérifier les notifications sur le téléphone (`NT-*`).
 
 ## 7. Hors périmètre

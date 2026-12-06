@@ -5,7 +5,7 @@
 > Contexte : `PLAN_V3.md` (recette v3, phase 21) et `PLAN_V4.md` (sections 16 à 26). Chaque phase ajoute ses tests
 > ici et marque « automatisé (phase N) » ceux que ses tests automatiques couvrent désormais.
 
-Ce fichier liste ce que les **465 tests automatiques (et 5 parcours d'intégration) ne couvrent pas** : matériel (caméra, vibrations,
+Ce fichier liste ce que les **501 tests automatiques (et 5 parcours d'intégration) ne couvrent pas** : matériel (caméra, vibrations,
 notifications, raccourci), services réels (Supabase, API GitHub, sources de métadonnées), plateformes non
 compilées ici (Windows) et workflows GitHub (jamais exécutés).
 
@@ -757,3 +757,35 @@ prêt, toucher appli ouverte, pas de second écran si déjà ouvert, lien inconn
   « Ouvrir ») → écran Prêts, si le système remonte le toucher ; sinon l'appli passe seulement au premier plan
   (noter lequel).
 
+
+## 37. Lectures en ligne (v6, phase 49)
+Automatisé : numéro de chapitre trouvé dans l'adresse ou le titre, faux positifs (années, saisons, identifiants),
+motif d'adresse appris (`chapter_share_test.dart`) ; règles de confirmation, +1, retard (`chapter_rules_test.dart`) ;
+repository, partage reconnu ou à confirmer, presse-papiers, chapitres parus (`online_reads_repository_test.dart`) ;
+synchro (`online_reads_sync_test.dart`, et Supabase local : `online_reads_supabase_test.dart`) ; migration v7 → v8 ;
+écrans : trois partages de suite dont seul le premier demande, saut de plus de 20 chapitres, autre site associé,
+numéro absent (`online_share_test.dart`), liste, +1 et « Annuler », retard MangaUpdates, fiche liée à une série,
+suppression, presse-papiers sur PC (`online_reads_screen_test.dart`). Simulés : le partage Android (canal
+`dev.dupe.dupe/share`), MangaUpdates, le presse-papiers.
+Migration Supabase `20261206120000_online_reads.sql` à appliquer **avant** d'installer cette version.
+- [ ] **OL-01** Téléphone, Chrome : sur la page d'un chapitre, ⋮ → Partager → Dupe. Premier partage : écran
+  « Chapitre partagé » (titre et numéro devinés) → « Créer la lecture ». Lire le chapitre suivant, partager → pas
+  d'écran, message « « Titre » : chapitre N » avec Annuler ; idem au troisième (**critère de la phase**). Chrome
+  reste ouvert derrière ; une seule Dupe dans les applis récentes.
+  — Relais vérifié 2026-12-06 (Redmi Note 12 Pro+, « Dupe profil », partage simulé par `am start` vers
+  `ShareActivity`) : appli fermée → écran de confirmation ; appli ouverte puis en arrière-plan → mise à jour
+  directe, une seule tâche. Reste à faire depuis la vraie feuille de partage de Chrome.
+- [ ] **OL-02** Même chose avec un site de webtoons (adresse `…/episode-12/viewer?title_no=…`) et un site dont le
+  numéro n'est que dans le titre : noter ce qui est reconnu ou demandé.
+- [ ] **OL-03** Partager un chapitre plus ancien que le dernier lu, puis un chapitre 30 plus loin : l'écran demande
+  confirmation avec la raison ; « Mettre à jour » applique.
+- [ ] **OL-04** « Reprendre » ouvre la dernière adresse dans le navigateur ; « +1 chapitre » puis « Annuler ».
+- [ ] **OL-05** Fiche → « MangaUpdates » → chercher la série, l'associer ; Plus → Lectures en ligne → ⋮ →
+  « Vérifier les chapitres parus » : le retard s'affiche (« N chapitres de retard ») s'il y en a.
+- [ ] **OL-06** Lier une lecture à une série de la collection : la page de la série affiche « Lu en ligne :
+  chapitre N » ; la toucher ouvre la lecture.
+- [ ] **OL-07** Synchro réelle (migration appliquée) : une lecture créée sur le téléphone apparaît sur le PC ; un +1
+  sur le PC revient sur le téléphone.
+- [ ] **OL-08** Linux / Windows : ⋮ → « Proposer l'adresse du presse-papiers » ; copier l'adresse du chapitre
+  suivant dans le navigateur, revenir dans Dupe → message « Presse-papiers : … » → « Mettre à jour ». Réglage
+  coupé : rien n'est proposé.

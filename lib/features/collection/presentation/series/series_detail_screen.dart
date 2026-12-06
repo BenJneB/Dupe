@@ -19,6 +19,7 @@ import 'package:dupe/features/collection/presentation/series/volume_grid_legend.
 import 'package:dupe/features/collection/presentation/series/volume_grid_view.dart';
 import 'package:dupe/features/collection/presentation/series/volume_list_view.dart';
 import 'package:dupe/features/collection/presentation/series/volume_range_dialog.dart';
+import 'package:dupe/features/online/presentation/series_online_progress.dart';
 import 'package:dupe/l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -189,6 +190,7 @@ class _SeriesDetailView extends ConsumerWidget {
                       l10n.volumesToRead(grid.toReadCount),
                       key: const Key('seriesToRead'),
                     ),
+                  SeriesOnlineProgress(seriesId: series.id),
                   const SizedBox(height: 12),
                   if (grid.slots.isEmpty)
                     Text(l10n.noVolumesYet)

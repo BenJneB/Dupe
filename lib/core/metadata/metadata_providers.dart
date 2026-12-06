@@ -81,10 +81,16 @@ AniListProvider? anilistSource(Ref ref) =>
 SeriesLookup seriesLookup(Ref ref) => SeriesLookup(
   anilist: ref.watch(anilistSourceProvider),
   comicVine: ref.watch(comicVineSourceProvider),
-  mangaUpdates: _enabledSources(ref)(SourceId.mangaUpdates)
-      ? MangaUpdatesProvider(ref.watch(httpClientProvider))
-      : null,
+  mangaUpdates: ref.watch(mangaUpdatesSourceProvider),
 );
+
+/// The one MangaUpdates client (series lookups and the chapters out of the
+/// online reads share its rate limiter); null when the source is off.
+@Riverpod(keepAlive: true)
+MangaUpdatesProvider? mangaUpdatesSource(Ref ref) =>
+    _enabledSources(ref)(SourceId.mangaUpdates)
+    ? MangaUpdatesProvider(ref.watch(httpClientProvider))
+    : null;
 
 /// French manga covers by volume (phase 32); null when the source is off.
 @Riverpod(keepAlive: true)

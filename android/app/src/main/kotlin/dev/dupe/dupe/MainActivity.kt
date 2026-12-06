@@ -1,7 +1,9 @@
 package dev.dupe.dupe
 
 import android.content.Context
+import android.content.Intent
 import android.os.Build
+import android.os.Bundle
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
@@ -10,8 +12,44 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
+    companion object {
+        /** Sent by ShareActivity with the shared text and subject. */
+        const val ACTION_SHARED = "dev.dupe.dupe.SHARED"
+    }
+
+    /** Last share not taken yet by Dart (`dev.dupe.dupe/share`). */
+    private var pendingShare: Map<String, String?>? = null
+    private var shareChannel: MethodChannel? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // Recreated by the system: its intent was already handled.
+        if (savedInstanceState == null) keepShare(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (keepShare(intent)) shareChannel?.invokeMethod("shared", null)
+    }
+
+    private fun keepShare(intent: Intent?): Boolean {
+        if (intent?.action != ACTION_SHARED) return false
+        val text = intent.getStringExtra(Intent.EXTRA_TEXT) ?: return false
+        pendingShare = mapOf("text" to text, "subject" to intent.getStringExtra(Intent.EXTRA_SUBJECT))
+        return true
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        // Pages shared to Dupe (reading sites): taken once by Dart.
+        shareChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "dev.dupe.dupe/share")
+            .apply {
+                setMethodCallHandler { call, result ->
+                    if (call.method != "take") return@setMethodCallHandler result.notImplemented()
+                    result.success(pendingShare)
+                    pendingShare = null
+                }
+            }
         // Store mode verdicts: real vibrations with explicit durations. The
         // system haptic constants of HapticFeedback all feel like the same
         // short tick on many phones ("heavy" is a CONTEXT_CLICK).

@@ -2949,4 +2949,214 @@ class AppLocalizationsFr extends AppLocalizations {
   String movedTabJoined(String tab) {
     return 'Déplacé dans $tab, avec la série du même nom';
   }
+
+  @override
+  String get moreOnline => 'Lectures en ligne';
+
+  @override
+  String get moreOnlineSubtitle => 'Scans et webtoons, hors collection';
+
+  @override
+  String get onlineEmpty => 'Aucune lecture en ligne';
+
+  @override
+  String get onlineEmptyBody =>
+      'Depuis ton navigateur, partage la page d’un chapitre vers Dupe, ou ajoute une lecture avec le bouton +.';
+
+  @override
+  String get onlineAdd => 'Nouvelle lecture';
+
+  @override
+  String get onlineEdit => 'Lecture en ligne';
+
+  @override
+  String get onlinePlusOne => '+1 chapitre';
+
+  @override
+  String get onlineResume => 'Reprendre';
+
+  @override
+  String get onlineResumeFailed => 'Impossible d’ouvrir l’adresse';
+
+  @override
+  String onlineChapter(String chapter) {
+    return 'Chapitre $chapter';
+  }
+
+  @override
+  String get onlineNoChapter => 'Aucun chapitre lu';
+
+  @override
+  String onlineReadOn(String date) {
+    return 'lu le $date';
+  }
+
+  @override
+  String onlineBehind(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count chapitres de retard',
+      one: '1 chapitre de retard',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onlineKindManga => 'Manga';
+
+  @override
+  String get onlineKindManhwa => 'Manhwa';
+
+  @override
+  String get onlineKindManhua => 'Manhua';
+
+  @override
+  String get onlineKindWebtoon => 'Webtoon';
+
+  @override
+  String get onlineStatusReading => 'En cours';
+
+  @override
+  String get onlineStatusCaughtUp => 'À jour';
+
+  @override
+  String get onlineStatusPaused => 'En pause';
+
+  @override
+  String get onlineStatusDropped => 'Abandonnée';
+
+  @override
+  String get onlineSectionPaused => 'En pause';
+
+  @override
+  String get onlineSectionDropped => 'Abandonnées';
+
+  @override
+  String get onlineFieldTitle => 'Titre';
+
+  @override
+  String get onlineFieldKind => 'Type';
+
+  @override
+  String get onlineFieldChapter => 'Dernier chapitre lu';
+
+  @override
+  String get onlineFieldStatus => 'Statut';
+
+  @override
+  String get onlineFieldUrl => 'Dernière adresse lue';
+
+  @override
+  String get onlineFieldNotes => 'Notes';
+
+  @override
+  String get onlineTitleRequired => 'Titre obligatoire';
+
+  @override
+  String get onlineChapterInvalid => 'Un nombre (ex. 105 ou 105.5)';
+
+  @override
+  String get onlineSeriesLink => 'Série de la collection';
+
+  @override
+  String get onlineSeriesNone => 'Aucune';
+
+  @override
+  String get onlineSeriesSearch => 'Chercher une série';
+
+  @override
+  String get onlineMangaUpdates => 'MangaUpdates (chapitres parus)';
+
+  @override
+  String get onlineMangaUpdatesNone => 'Non associée';
+
+  @override
+  String get onlineMangaUpdatesSearch => 'Chercher sur MangaUpdates';
+
+  @override
+  String get onlineMangaUpdatesOff =>
+      'Source MangaUpdates désactivée (Paramètres → Sources)';
+
+  @override
+  String get onlineMangaUpdatesNoResult => 'Aucun résultat';
+
+  @override
+  String get onlineCheckChapters => 'Vérifier les chapitres parus';
+
+  @override
+  String onlineCheckDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lectures vérifiées',
+      one: '1 lecture vérifiée',
+      zero: 'Aucune lecture associée à MangaUpdates',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onlineCheckFailed(String error) {
+    return 'Vérification impossible : $error';
+  }
+
+  @override
+  String get onlineClipboardSetting => 'Proposer l’adresse du presse-papiers';
+
+  @override
+  String get onlineDeleted => 'Lecture supprimée';
+
+  @override
+  String onlineUpdated(String title, String chapter) {
+    return '« $title » : chapitre $chapter';
+  }
+
+  @override
+  String get onlineShareTitle => 'Chapitre partagé';
+
+  @override
+  String get onlineShareUnknown =>
+      'Adresse inconnue : crée une lecture ou associe-la à une lecture existante. Les chapitres suivants de cette série seront ensuite reconnus.';
+
+  @override
+  String get onlineShareNoChapter =>
+      'Numéro de chapitre introuvable : saisis-le.';
+
+  @override
+  String onlineShareBackwards(String chapter, String last) {
+    return 'Chapitre $chapter : avant le dernier lu ($last).';
+  }
+
+  @override
+  String onlineShareBigJump(String chapter, String last) {
+    return 'Chapitre $chapter : plus de 20 chapitres après le dernier lu ($last).';
+  }
+
+  @override
+  String onlineShareUpdate(String title) {
+    return 'Mettre à jour « $title »';
+  }
+
+  @override
+  String get onlineShareCreate => 'Créer la lecture';
+
+  @override
+  String get onlineShareOther => 'Ou l’associer à une lecture existante';
+
+  @override
+  String onlineClipboardOffer(String title, String chapter) {
+    return 'Presse-papiers : « $title », chapitre $chapter';
+  }
+
+  @override
+  String get onlineClipboardApply => 'Mettre à jour';
+
+  @override
+  String seriesOnlineProgress(String chapter) {
+    return 'Lu en ligne : chapitre $chapter';
+  }
+
+  @override
+  String get seriesOnlineNoChapter => 'Lu en ligne : aucun chapitre';
 }

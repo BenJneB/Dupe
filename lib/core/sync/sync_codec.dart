@@ -23,6 +23,7 @@ class SyncCodec {
     _db.itemPhotosTable,
     _db.releaseAlertsTable,
     _db.followedAuthorsTable,
+    _db.onlineReadsTable,
   ];
 
   static const _localOnly = {'sync_pending'};

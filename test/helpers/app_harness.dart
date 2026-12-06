@@ -14,6 +14,9 @@ import 'package:dupe/features/covers/data/cover_providers.dart';
 import 'package:dupe/features/covers/data/cover_scanner.dart';
 import 'package:dupe/features/home_widget/data/home_screen_widget.dart';
 import 'package:dupe/features/loans/data/loan_reminders.dart';
+import 'package:dupe/features/online/data/chapter_source.dart';
+import 'package:dupe/features/online/data/clipboard_offer.dart';
+import 'package:dupe/features/online/data/share_receiver.dart';
 import 'package:dupe/features/recommendations/data/suggestion_sources.dart';
 import 'package:dupe/features/releases/data/release_background.dart';
 import 'package:dupe/features/releases/data/release_notifications.dart';
@@ -28,6 +31,7 @@ import 'fake_app_shortcuts.dart';
 import 'fake_covers.dart';
 import 'fake_home_widget.dart';
 import 'fake_notification_taps.dart';
+import 'fake_online.dart';
 import 'fake_release_background.dart';
 import 'fake_release_notifications.dart';
 import 'fake_reminders.dart';
@@ -70,6 +74,12 @@ Future<AppDatabase> pumpApp(
 
   /// Touches on the notifications (never the platform plugin).
   FakeNotificationTaps? notificationTaps,
+
+  /// Pages shared to Dupe, MangaUpdates chapters and the clipboard (PC):
+  /// never the platform nor the network.
+  FakeShareReceiver? shareReceiver,
+  ChapterSource? chapterSource,
+  String? clipboard,
 
   /// Series sources (AniList, Comic Vine): none by default, never the network.
   SeriesLookup? seriesLookup,
@@ -119,6 +129,13 @@ Future<AppDatabase> pumpApp(
           seriesCatalog ?? FakeSeriesCatalogSource(),
         ),
         seriesLookupProvider.overrideWithValue(seriesLookup ?? SeriesLookup()),
+        shareReceiverProvider.overrideWithValue(
+          shareReceiver ?? FakeShareReceiver(),
+        ),
+        chapterSourceProvider.overrideWithValue(
+          chapterSource ?? FakeChapterSource(),
+        ),
+        clipboardTextProvider.overrideWithValue(() async => clipboard),
         ...overrides,
       ],
       child: const DupeApp(),

@@ -409,6 +409,25 @@ Description détaillée des choix techniques et de l'organisation du code (dépl
   nouveauté ; `release_author_check.dart`). Passage automatique : 12 séries à tour de rôle ; « Vérifier maintenant »
   (`run(all: true)`) : toutes ; `closeOwned` passe « ajoutée » les alertes déjà en collection. Écran
   `/plus/nouveautes`, réglages `ReleaseSettingsSection`, cloche `FollowAuthorButton`.
+- Lectures en ligne (v6 phase 49, schéma v8, `features/online/`) : table synchronisée `online_reads` (migration
+  Supabase `20261206120000_online_reads.sql`), hors collection (ni ISBN, ni prix, ni prêt). Domaine :
+  `parseChapterFromShare` (`domain/chapter_share.dart` : numéro seulement après un mot de chapitre — chapitre,
+  chapter, ch, c, épisode, ep, `episode_no=` —, cherché dans le chemin puis la requête de l'adresse, puis le titre ;
+  jamais une année, une saison ou un identifiant), `seriesPatternOf` (motif appris : hôte sans `www.` + chemin
+  jusqu'au chapitre), `checkAdvance` (`chapter_rules.dart` : numéro absent, recul ou saut > 20 → confirmation).
+  Partage Android : `ShareActivity.kt` (cible `SEND text/plain`, relais ouvert dans la tâche de l'appli qui partage,
+  qui passe le texte à `MainActivity` avec `FLAG_ACTIVITY_NEW_TASK | SINGLE_TOP` : un seul moteur Flutter) →
+  `MainActivity` garde le partage et appelle `shared` sur le canal `dev.dupe.dupe/share`, Dart le prend par `take`
+  (`data/share_receiver.dart`, `ShareReceiver`, aucun package). `presentation/online_inbox.dart` (lancé par
+  `app.dart`) : partage → `handleSharedPage` (adresse connue, chapitre suivant → mise à jour + « Annuler »,
+  `persist: false`) sinon écran `/plus/en-ligne/partage` (`SharedChapterScreen`, extra `ShareToConfirm` : créer ou
+  associer, le motif est alors appris). PC : `AppLifecycleListener.onResume` lit le presse-papiers si le réglage
+  `online_clipboard_offer` est actif (défaut non, menu de la liste) ; jamais en arrière-plan. Chapitres parus :
+  `MangaUpdatesProvider.latestChapter` (`latest_chapter` de `/series/{id}`, fixture réelle
+  `series_omniscient_reader.json`), sur demande seulement (« Vérifier les chapitres parus »), via `ChapterSource`
+  (`mangaUpdatesSourceProvider` partagé avec `SeriesLookup` : même limiteur). Fiche série :
+  `SeriesOnlineProgress`. Tests : `pumpApp` injecte `FakeShareReceiver`, `FakeChapterSource`, presse-papiers
+  (`clipboard:`), `test/helpers/fake_online.dart`.
 - Compte (v4 phase 34) : confirmation d'inscription et mot de passe oublié par **code à 6 chiffres** de l'e-mail
   Supabase (`verifyOTP` signup / recovery, `{{ .Token }}` dans les modèles d'e-mail, qui exige un SMTP) **ou lien de
   l'e-mail collé** (`emailLinkToken` → `verifyOTP(tokenHash:)`) : `SyncAuth.confirmSignUp`,

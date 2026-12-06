@@ -49,4 +49,29 @@ void main() {
       status: PublicationStatus.inconnue,
     ));
   });
+
+  test('latest chapter out (online reads, PLAN_V6 phase 49)', () async {
+    final http = FakeHttpAdapter()
+      ..on(
+        (u) => u.path.endsWith('/series/50369844984'),
+        fixture('mangaupdates/series_omniscient_reader.json'),
+      );
+    final provider = MangaUpdatesProvider(
+      fakeDio(http),
+      limiter: RateLimiter(Duration.zero),
+    );
+
+    expect(await provider.latestChapter('50369844984'), '318');
+    await expectLater(
+      provider.latestChapter('1'),
+      throwsA(isA<SeriesLookupException>()),
+    );
+  });
+
+  test('latestChapterOf', () {
+    expect(latestChapterOf({'latest_chapter': 138}), '138');
+    expect(latestChapterOf({'latest_chapter': 12.5}), '12.5');
+    expect(latestChapterOf({'latest_chapter': 0}), isNull);
+    expect(latestChapterOf({}), isNull);
+  });
 }

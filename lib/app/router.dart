@@ -13,6 +13,10 @@ import 'package:dupe/features/collection/presentation/item/item_form_screen.dart
 import 'package:dupe/features/collection/presentation/volume_counts/volume_counts_screen.dart';
 import 'package:dupe/features/loans/presentation/loans_screen.dart';
 import 'package:dupe/features/more/presentation/more_screen.dart';
+import 'package:dupe/features/online/data/share_handling.dart';
+import 'package:dupe/features/online/presentation/online_read_form_screen.dart';
+import 'package:dupe/features/online/presentation/online_reads_screen.dart';
+import 'package:dupe/features/online/presentation/shared_chapter_screen.dart';
 import 'package:dupe/features/quality/domain/collection_quality.dart';
 import 'package:dupe/features/quality/presentation/cover_proposals_screen.dart';
 import 'package:dupe/features/quality/presentation/isbn_completion_screen.dart';
@@ -78,6 +82,32 @@ GoRouter appRouter(Ref ref) {
                   GoRoute(
                     path: 'nouveautes',
                     builder: (context, state) => const ReleasesScreen(),
+                  ),
+                  GoRoute(
+                    path: 'en-ligne',
+                    builder: (context, state) => const OnlineReadsScreen(),
+                    routes: [
+                      GoRoute(
+                        path: 'nouvelle',
+                        builder: (context, state) =>
+                            const OnlineReadFormScreen(),
+                      ),
+                      GoRoute(
+                        path: 'lecture/:id',
+                        builder: (context, state) => OnlineReadFormScreen(
+                          id: state.pathParameters['id'],
+                        ),
+                      ),
+                      GoRoute(
+                        path: 'partage',
+                        builder: (context, state) => switch (state.extra) {
+                          final ShareToConfirm request => SharedChapterScreen(
+                            request: request,
+                          ),
+                          _ => const OnlineReadsScreen(),
+                        },
+                      ),
+                    ],
                   ),
                   GoRoute(
                     path: 'suggestions',

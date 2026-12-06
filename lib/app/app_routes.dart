@@ -22,6 +22,14 @@ abstract final class AppRoutes {
   static const releases = '/plus/nouveautes';
   static const quality = '/plus/qualite';
 
+  /// Series read online (PLAN_V6 phase 49).
+  static const onlineReads = '/plus/en-ligne';
+  static const onlineReadNew = '$onlineReads/nouvelle';
+  static String onlineRead(String id) => '$onlineReads/lecture/$id';
+
+  /// A shared chapter to confirm (extra: `ShareToConfirm`).
+  static const onlineShare = '$onlineReads/partage';
+
   /// Items (or series) of one quality issue (`QualityIssue.name`).
   static String qualityList(String issue) => '$quality/liste/$issue';
 
