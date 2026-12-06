@@ -31,6 +31,9 @@ class FakeCoverCache implements CoverCache {
   final failing = <String>{};
   final fetched = <String>[];
 
+  /// Image content of cached URLs (none by default: no fingerprint).
+  final images = <String, Uint8List>{};
+
   /// Completed by the test to let each download finish; null = at once.
   Completer<void>? gate;
 
@@ -44,6 +47,10 @@ class FakeCoverCache implements CoverCache {
     if (failing.contains(url)) throw StateError('404 $url');
     cached.add(url);
   }
+
+  @override
+  Future<Uint8List?> bytes(String url) async =>
+      cached.contains(url) ? images[url] : null;
 
   @override
   Future<int> sizeInBytes() async => cached.length * 100 * 1024;

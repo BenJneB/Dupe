@@ -1,20 +1,15 @@
 import 'package:dupe/app/adaptive_shell.dart';
 import 'package:dupe/app/app_routes.dart';
+import 'package:dupe/app/collection_routes.dart';
 import 'package:dupe/features/about/presentation/about_screen.dart';
 import 'package:dupe/features/about/presentation/journal_screen.dart';
 import 'package:dupe/features/account/presentation/reset_password_screen.dart';
 import 'package:dupe/features/account/presentation/sign_in_screen.dart';
-import 'package:dupe/features/authors/presentation/author_screen.dart';
 import 'package:dupe/features/backup/presentation/auto_backups_screen.dart';
 import 'package:dupe/features/backup/presentation/csv_import_screen.dart';
 import 'package:dupe/features/collection/domain/collection_type.dart';
 import 'package:dupe/features/collection/domain/metadata_mapping.dart';
-import 'package:dupe/features/collection/presentation/collection_tab/collection_tab_screen.dart';
-import 'package:dupe/features/collection/presentation/item/item_detail_screen.dart';
 import 'package:dupe/features/collection/presentation/item/item_form_screen.dart';
-import 'package:dupe/features/collection/presentation/series/series_detail_screen.dart';
-import 'package:dupe/features/collection/presentation/series/series_form_screen.dart';
-import 'package:dupe/features/collection/presentation/series_completion/series_completion_screen.dart';
 import 'package:dupe/features/collection/presentation/volume_counts/volume_counts_screen.dart';
 import 'package:dupe/features/loans/presentation/loans_screen.dart';
 import 'package:dupe/features/more/presentation/more_screen.dart';
@@ -54,7 +49,7 @@ GoRouter appRouter(Ref ref) {
           location: state.uri.path,
         ),
         branches: [
-          for (final type in CollectionType.values) _collectionBranch(type),
+          for (final type in CollectionType.values) collectionBranch(type),
           StatefulShellBranch(
             routes: [
               GoRoute(
@@ -204,73 +199,3 @@ GoRouter appRouter(Ref ref) {
   ref.onDispose(router.dispose);
   return router;
 }
-
-StatefulShellBranch _collectionBranch(CollectionType type) =>
-    StatefulShellBranch(
-      routes: [
-        GoRoute(
-          path: AppRoutes.base(type),
-          builder: (context, state) => CollectionTabScreen(type: type),
-          routes: [
-            GoRoute(
-              path: 'auteur',
-              builder: (context, state) => AuthorScreen(
-                type: type,
-                name: state.uri.queryParameters['nom'] ?? '',
-              ),
-            ),
-            GoRoute(
-              path: 'nouvelle-serie',
-              builder: (context, state) => SeriesFormScreen(type: type),
-            ),
-            GoRoute(
-              path: 'serie-complete',
-              builder: (context, state) => SeriesCompletionScreen(
-                type: type,
-                title: state.uri.queryParameters['titre'],
-                seriesId: state.uri.queryParameters['serie'],
-              ),
-            ),
-            GoRoute(
-              path: 'serie/:seriesId',
-              builder: (context, state) => SeriesDetailScreen(
-                seriesId: state.pathParameters['seriesId']!,
-              ),
-              routes: [
-                GoRoute(
-                  path: 'modifier',
-                  builder: (context, state) => SeriesFormScreen(
-                    type: type,
-                    seriesId: state.pathParameters['seriesId'],
-                  ),
-                ),
-              ],
-            ),
-            GoRoute(
-              path: 'nouvel-ouvrage',
-              builder: (context, state) => ItemFormScreen(
-                type: type,
-                seriesId: state.uri.queryParameters['serie'],
-                volumeNumber: state.uri.queryParameters['tome'],
-                copyOf: state.uri.queryParameters['copie'],
-                prefill: state.extra as ItemPrefill?,
-              ),
-            ),
-            GoRoute(
-              path: 'ouvrage/:itemId',
-              builder: (context, state) =>
-                  ItemDetailScreen(itemId: state.pathParameters['itemId']!),
-              routes: [
-                GoRoute(
-                  path: 'modifier',
-                  builder: (context, state) => ItemFormScreen(
-                    type: type,
-                    itemId: state.pathParameters['itemId'],
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ],
-    );

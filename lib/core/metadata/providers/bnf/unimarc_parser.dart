@@ -1,6 +1,7 @@
 import 'package:dupe/core/metadata/metadata_result.dart';
 import 'package:dupe/core/metadata/providers/bnf/unimarc_record.dart';
 import 'package:dupe/core/utils/isbn.dart';
+import 'package:dupe/features/collection/domain/volume_number.dart';
 import 'package:xml/xml.dart';
 
 const _languages = {
@@ -142,8 +143,8 @@ final _volumePrefix = RegExp(
 /// Square brackets: information added by the cataloguer ("[Livre 1]").
 final _brackets = RegExp(r'^\[(.*)\]$');
 
-/// "Tome 2" / "T. 2" / "Vol. 2" / "[Livre 2]" -> "2"; other labels
-/// ("Saison 1", "HS 2") are kept as is.
+/// "Tome 2" / "T. 2" / "Vol. 2" / "[Livre 2]" / "Tome II" -> "2"; other
+/// labels ("Saison 1", "HS 2") are kept as is.
 String? cleanVolumeNumber(String? raw) {
   final trimmed = raw?.trim();
   final value = trimmed
@@ -151,7 +152,10 @@ String? cleanVolumeNumber(String? raw) {
       .trim()
       .replaceFirst(_volumePrefix, '')
       .trim();
-  return value == null || value.isEmpty ? null : value;
+  if (value == null || value.isEmpty) return null;
+  return RegExp(r'^\d+$').hasMatch(value)
+      ? value
+      : VolumeNumber.asInt(value)?.toString() ?? value;
 }
 
 String? _year(String? raw) =>

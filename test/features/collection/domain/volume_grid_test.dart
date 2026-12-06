@@ -44,6 +44,22 @@ void main() {
       },
     );
 
+    test('"Tome I" fills volume 1, not a slot of its own', () {
+      // Oneira, l'ère des souverains: the BnF numbers its first volume "I".
+      final grid = VolumeGrid.compute(
+        items: [
+          testItem('t1', volume: 'I'),
+          testItem('t2', volume: '2'),
+        ],
+        totalVolumes: null,
+        followed: true,
+      );
+
+      expect(grid.slots.map((s) => s.label), ['1', '2']);
+      expect(grid.slots.first.item?.id, 't1');
+      expect(grid.missingNumbers, isEmpty);
+    });
+
     test('a volume without number is shown last as "?"', () {
       // Jumeaux Fowl 1 in Folio: the BnF record has no volume number.
       final grid = VolumeGrid.compute(

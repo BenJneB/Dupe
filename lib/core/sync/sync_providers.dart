@@ -1,6 +1,7 @@
 import 'package:dupe/core/config/env.dart';
 import 'package:dupe/core/database/database_provider.dart';
 import 'package:dupe/core/sync/supabase_sync.dart';
+import 'package:dupe/core/sync/supabase_sync_remote.dart';
 import 'package:dupe/core/sync/sync_auth.dart';
 import 'package:dupe/core/sync/sync_engine.dart';
 import 'package:dupe/core/sync/sync_remote.dart';

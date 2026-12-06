@@ -217,25 +217,12 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 ),
                 if (_info case final info?)
                   Text(info, key: const Key('signInInfo')),
-                if (_codeFor != null && !_signUp) ...[
-                  const SizedBox(height: 16),
-                  EmailCodeField(
-                    key: const Key('confirmCodeField'),
+                if (_codeFor != null && !_signUp)
+                  SignUpCodeConfirm(
                     controller: _code,
-                    onSubmitted: (_) => _confirmCode(),
+                    onConfirm: _busy ? null : _confirmCode,
+                    onResend: _busy ? null : _resend,
                   ),
-                  const SizedBox(height: 8),
-                  FilledButton.tonal(
-                    key: const Key('confirmCodeButton'),
-                    onPressed: _busy ? null : _confirmCode,
-                    child: Text(l10n.confirmCodeAction),
-                  ),
-                  TextButton(
-                    key: const Key('resendCodeButton'),
-                    onPressed: _busy ? null : _resend,
-                    child: Text(l10n.resendCode),
-                  ),
-                ],
                 if (_error case final error?)
                   Text(
                     error,

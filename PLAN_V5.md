@@ -36,9 +36,9 @@ PC) et des nettoyages.
 | — | 42 | Mode inventaire | idée pour plus tard (décision du 2026-12-02) | — | — |
 | 4 | 43 | Raccourcis clavier sur PC | ✅ fait (2026-12-05) | oui | non (`KB-*`) |
 | 5 | 44 | Performances sur une grosse collection | ✅ fait (2026-12-05) | oui | téléphone (profil, collection générée) |
-| 6 | 45 | Même couverture servie par deux sources | à faire | — | — |
-| 7 | 46 | Serveur Supabase pas à jour : message clair | à faire | — | — |
-| 8 | 47 | Nettoyages (identifiants de tests, fichiers longs, MangaDex 1.1, accessibilité) | à faire | — | — |
+| 6 | 45 | Même couverture servie par deux sources | ✅ fait (2026-12-06) | oui | non (`RC-01`) |
+| 7 | 46 | Serveur Supabase pas à jour : message clair | ✅ fait (2026-12-06) | oui (+ Supabase local) | — |
+| 8 | 47 | Nettoyages (identifiants de tests, fichiers longs, MangaDex 1.1, accessibilité) | ✅ fait (2026-12-06), sauf « au choix » | oui | non (`AX-*`) |
 | 9 | 38 + 35 | Recette : express d'abord, puis complète (v3, v4, v5) | **à la toute fin** (décision du 2026-12-02) | — | — |
 
 L'ordre suit le risque : d'abord ce qui protège les données (39-40), puis ce qui sert au quotidien (41-43), enfin
@@ -53,7 +53,7 @@ La v4 est presque entièrement « non vérifiée en réel ». Plutôt que d'atte
 dérouler d'abord les quelques tests dont l'échec ferait perdre des données ou passerait inaperçu.
 - **Préparé par l'assistant** : une section « Recette express » en tête de `TESTS_MANUELS.md`, 20-30 min, qui
   renvoie aux identifiants existants, triés par gravité :
-  1. Archive complète restaurée sur une installation propre (dédicaces `W-03`, puis photos et lignes supprimées).
+  1. Archive complète restaurée sur une installation propre (dédicaces `SG-03`, puis photos et lignes supprimées).
   2. Synchro téléphone ↔ PC après les migrations de la v4 (titre de tome, dédicaces, alertes, refus de couvertures).
   3. Sauvegarde « avant import CSV » puis « Revenir à cette sauvegarde » (`B-04`).
   4. Nouveautés appli fermée sur le téléphone (`AL-03`, Xiaomi : autorisation de démarrage automatique).
@@ -331,6 +331,18 @@ Les compteurs des séries sont recalculés en Dart sur toute la collection (`Vol
     il attrape les vraies régressions d'ordre de grandeur.
 - **Non vérifié** : PC Linux / Windows en mode profil ; ressenti à la main dans « Dupe profil » (`PF-01`).
 
+### Hors plan — retours du téléphone (2026-12-05)
+- **Réalisé** :
+  - Numéros de tome en chiffres romains (« Tome I » de la BnF, Oneira) : `VolumeNumber.asInt` lit I à XXXIX, le tome
+    rejoint sa case au lieu d'apparaître à part (« Tome 1 manquant » + « Tome I ») ; l'import BnF enregistre « 1 ».
+    L, C, D, M seuls, minuscules et « HS I » restent des libellés. Tests (numéros, grille, BnF).
+  - « Changer d'onglet » (demande de l'utilisateur : les sources ne savent pas classer manga / BD / comic) : bouton
+    de la fiche et menu de la série ; un tome emmène sa série et ses alertes de nouveautés, fusion avec la série du
+    même titre de l'onglet cible ; un livre hors série part seul. Tests (3 unitaires, 3 widget).
+- **Écarts** : un tome seul ne peut pas quitter sa série pour un autre onglet (le type est celui de la série) ;
+  les alertes déjà fermées gardent leur ancien onglet (sans effet).
+- **Non vérifié** : sur le téléphone (`OT-01`), et la synchro du changement vers un autre appareil.
+
 ### Phase 45 — Même couverture servie par deux sources
 Limite notée le 2026-11-20 : une image refusée chez Google Books peut revenir via Open Library (clé
 `coverImageKey` différente).
@@ -344,6 +356,30 @@ Limite notée le 2026-11-20 : une image refusée chez Google Books peut revenir 
 
 *Critère : une couverture refusée ne revient pas depuis l'autre source ; une autre couverture reste proposée.*
 
+**Bilan (2026-12-06)**
+- **Réalisé** :
+  - `covers/domain/cover_hash.dart` : dHash 64 bits (package `image`, marge uniforme retirée, gris, 9×8 par
+    moyenne), calculé en isolate ; clé `dhash:<16 hex>` ; même image si distance de Hamming ≤ 10.
+  - `CoverCache.bytes(url)` (fichier du cache, `FakeCoverCache.images` en test) ; `proposeCover` calcule l'empreinte
+    après le téléchargement et saute une image proche d'une empreinte refusée ; `refuse` enregistre l'URL
+    (`coverImageKey`) **et** l'empreinte dans `items.refused_covers` (aucune migration).
+  - Seuil réglé sur de vraies couvertures (`test/fixtures/covers/`, 11 images récupérées par curl avec le
+    User-Agent de l'appli) : même couverture Google Books / Open Library à **4-6 bits** (3 paires), couvertures
+    différentes à **18 bits et plus** (Tintin réédition / originale 21, Folio ancienne / nouvelle 25, image
+    « pas de couverture » de Google Books ≥ 18). Seuil 10 : marge des deux côtés.
+  - Tests : `cover_hash_test.dart` (4), `cover_proposals_test.dart` (+1 widget : image refusée chez Google Books,
+    même image chez Open Library sous une autre URL → plus proposée). Contre-épreuve : seuil à 0 → le test échoue.
+  - Anciennes versions : elles ne comparent que des clés exactes (`refusedCovers.contains`) ; une clé `dhash:` ne
+    ressemble à aucune clé d'URL (hôte + chemin, `gb:`, `ol:`) : ignorée sans effet, conservée par la synchro.
+- **Écarts** :
+  - Fixtures Google Books : l'API sans clé était hors quota ; les images viennent directement de
+    `books.google.com/books/content?vid=ISBN…` (sans clé, même image que l'URL `id=` de l'API). L'action manuelle
+    « réponses avec clé » n'a donc pas été nécessaire.
+  - Pas de seconde empreinte (pHash) : le dHash suffit sur les paires mesurées ; un recadrage très différent
+    entre sources resterait non reconnu (comportement d'avant : l'image est reproposée).
+  - Les refus faits avant cette version n'ont pas d'empreinte (l'image n'est pas retéléchargée pour la calculer).
+- **Non vérifié** : sur la vraie collection (`RC-01`).
+
 ### Phase 46 — Serveur Supabase pas à jour : message clair
 Installer une version avant d'appliquer sa migration Supabase fait refuser la synchro avec un message générique
 (« Could not find the '…' column »).
@@ -356,6 +392,22 @@ Installer une version avant d'appliquer sa migration Supabase fait refuser la sy
   absente. Tests manuels : aucun (pas de migration à oublier en v5).
 
 *Critère : sur le Supabase local sans la dernière migration, l'appli affiche ce message et non une erreur brute.*
+
+**Bilan (2026-12-06)**
+- **Réalisé** :
+  - `SyncFailure.serverOutdated` (`sync_remote.dart`) : `failureOf` y range `PGRST204` (colonne inconnue du cache de
+    schéma), `PGRST205` (table inconnue), et les équivalents Postgres `42703` / `42P01`. `errorText` →
+    `errorServerOutdated` : « Le serveur de synchro n'est pas à jour : applique les migrations Supabase de cette
+    version (détails dans À propos → Journal). Tes modifications restent en attente. » Le journal garde le message
+    PostgREST, qui nomme la colonne (« Could not find the 'x' column of 'items' in the schema cache »).
+  - Tests : `remote_failure_test.dart` (+1, et `PGRST205` n'est plus un simple refus), `error_text_test.dart`,
+    `sync_errors_test.dart` (+1 widget, faux serveur : message dans Paramètres, colonne au journal, ouvrage toujours
+    `sync_pending`, rien envoyé), `test/supabase/outdated_server_supabase_test.dart` (2, **passés sur le Supabase
+    local** : vraie réponse de PostgREST à une colonne et à une table inconnues).
+- **Écarts** : le test local ne retire pas de colonne au schéma (les fichiers `-P supabase` tournent en parallèle,
+  un `alter table` casserait les autres) : l'appareil envoie ce qu'enverrait une version plus récente, une colonne
+  et une table que le serveur n'a pas ; c'est la même réponse de PostgREST. Aucun test manuel (comme prévu).
+- **Non vérifié** : rien de plus (aucune migration à oublier en v5).
 
 ### Phase 47 — Nettoyages
 - **Corriger les identifiants en double** de `TESTS_MANUELS.md` (relevés le 2026-12-02) : `G-01`, `G-02`,
@@ -376,6 +428,41 @@ Installer une version avant d'appliquer sa migration Supabase fait refuser la sy
 
 *Critère : `flutter analyze` à zéro, aucun fichier écrit à la main au-dessus de 250 lignes, pastilles lisibles
 sans les couleurs.*
+
+**Bilan (2026-12-06)**
+- **Réalisé** :
+  - Identifiants en double de `TESTS_MANUELS.md` : les plus récents renommés — photos (section 20) `P-*` → `PH-*`,
+    suggestions (21) `G-*` → `SU-*`, dédicaces (23) `W-*` → `SG-*`, « Que lire » (27) `Q-*` → `NR-*` ; renvois
+    reportés dans `PLAN_V4.md` (4) et `PLAN_V5.md` (1). Vérification :
+    `grep -oE "\*\*[A-Z]{1,3}-[0-9]{2}\*\*" TESTS_MANUELS.md | sort | uniq -d` → vide.
+  - Fichiers de plus de 250 lignes (au 2026-12-06, `lib/` **et** `test/`) : `collection_repository.dart` 285 → 189
+    (+ mixin `collection_reads.dart`), `router.dart` 276 → 201 (+ `collection_routes.dart`), `missing_covers.dart`
+    265 → 159 (+ `cover_search.dart`), `supabase_sync.dart` 262 → 173 (+ `supabase_sync_remote.dart`),
+    `sign_in_screen.dart` 258 → 245 (bloc du code dans `email_code_field.dart`, `SignUpCodeConfirm`) ;
+    `series_detail_screen.dart` était déjà passé sous 250 (phase 44). Tests : `series_total_test` 336 → 246
+    (+ `data/volume_count_check_test.dart`, faux AniList dans `helpers/fake_anilist.dart`), `loans_flow_test` 310
+    → 142 (+ `loan_reminders_flow_test.dart`), `store_mode_test` 278 → 200 (+ `store_mode_editions_test.dart`),
+    `series_navigation_test` 265 → 165 (+ `series_volume_list_test.dart`), `quality_screens_test` 262 → 218
+    (+ `missing_isbn_marks_test.dart`). Plus aucun fichier écrit à la main au-dessus de 250 lignes.
+  - Accessibilité : pastille « prêté » avec poignée de main, « envie » avec cœur (icônes de Plus → Prêts /
+    Envies), aussi dans la légende ; « possédé » reste plein, « manquant » a un contour. Libellé TalkBack complet
+    (statut, lu, dédicacé, N exemplaires, sans ISBN). `tooltip` sur les deux boutons-icônes qui n'en avaient pas
+    (effacer une date, rechercher dans le catalogue) ; `semanticsLabel` sur la barre de progression d'une série
+    et des statistiques ; barre des suggestions exclue (le texte en dessous dit la même chose).
+  - Tests : `test/app/accessibility_test.dart` (2 : icônes et libellés des 5 statuts ; `textContrastGuideline` et
+    `labeledTapTargetGuideline` sur 8 écrans : onglet, série, Plus, Envies, Prêts, Statistiques, Qualité,
+    Paramètres — passés sans correction), `volume_slot_colors_test.dart` (2 : contraste ≥ 4,5 des pastilles en
+    clair et sombre, icônes). Tests manuels `AX-01`, `AX-02`.
+- **Écarts** :
+  - **Non fait, en attente de ta décision** : les deux « au choix » de la v4 (tomes MangaDex 1.1, 1.2… ;
+    propositions de couvertures gardées en base). Le plan dit « seulement si l'utilisateur les veut toujours ».
+  - Contre-épreuve du test de contraste : texte blanc sur la pastille ambre **non détecté** par
+    `textContrastGuideline` (la sémantique de la pastille remplace son texte) : d'où le test direct des couleurs.
+  - Le libellé d'une pastille dit « sans ISBN » quand le réglage Qualité le marque (actif par défaut) :
+    `series_flow_test` mis à jour.
+  - Une pastille prêtée ou en envie est un peu plus large (icône) : rétrécie par le `FittedBox` de sa cellule
+    comme « HS 12 » ; non mesuré sur la grosse série (`PF-01`).
+- **Non vérifié** : TalkBack et nuances de gris sur le téléphone (`AX-01`, `AX-02`).
 
 ## 5. Actions manuelles de l'utilisateur
 - **Phase 43** : essayer les raccourcis sur Windows.

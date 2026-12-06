@@ -24,6 +24,10 @@ class VolumeGridLegend extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               VolumeDot(colors: volumeSlotColors(status, scheme)),
+              if (volumeSlotIcon(status) case final icon?) ...[
+                const SizedBox(width: 2),
+                Icon(icon, size: 14),
+              ],
               const SizedBox(width: 6),
               Text(status.label(l10n), style: style),
             ],

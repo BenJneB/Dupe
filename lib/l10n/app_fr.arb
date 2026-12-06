@@ -142,6 +142,15 @@
       }
     }
   },
+  "slotCopies": "{count} exemplaires",
+  "@slotCopies": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "slotNoIsbn": "sans ISBN",
   "markOwned": "Je l’ai acheté",
   "pressBackAgainToExit": "Appuie de nouveau sur retour pour quitter",
   "allRead": "tout lu",
@@ -157,6 +166,7 @@
   "authorSeries": "Séries",
   "authorBooks": "Livres hors série",
   "authorNotFound": "Plus rien de cet auteur dans cet onglet",
+  "seriesProgress": "Tomes possédés sur le total de la série",
   "indicativeProgress": "Progression estimée : nombre total de tomes inconnu",
   "authorMarkBooksRead": "Marquer les livres hors série comme lus",
   "authorMarkAllRead": "Tout marquer comme lu (séries comprises)",
@@ -1306,6 +1316,7 @@
   "errorSession": "Session expirée : reconnecte-toi.",
   "errorUnavailable": "Serveur de synchronisation indisponible. Si l’appli n’a pas servi depuis une semaine, le projet Supabase gratuit est peut-être en pause : le réactiver depuis son tableau de bord.",
   "errorServer": "Le serveur a refusé la demande (détails dans À propos → Journal).",
+  "errorServerOutdated": "Le serveur de synchro n’est pas à jour : applique les migrations Supabase de cette version (détails dans À propos → Journal). Tes modifications restent en attente.",
   "errorInvalidCredentials": "Email ou mot de passe incorrect.",
   "errorEmailNotConfirmed": "Email pas encore confirmé : ouvre le lien reçu par email, puis reconnecte-toi.",
   "errorEmailTaken": "Un compte existe déjà avec cet email : connecte-toi.",
@@ -1496,5 +1507,31 @@
   "shareNoWish": "Aucune envie ne correspond aux filtres.",
   "shareFileName": "envies.png",
   "shareImageSaved": "Image enregistrée",
-  "shareTextCopied": "Liste copiée dans le presse-papiers"
+  "shareTextCopied": "Liste copiée dans le presse-papiers",
+  "moveTab": "Changer d'onglet",
+  "moveTabTitle": "Déplacer vers…",
+  "moveTabSeriesHint": "Toute la série « {title} » change d'onglet, avec ses tomes.",
+  "@moveTabSeriesHint": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "movedTab": "Déplacé dans {tab}",
+  "@movedTab": {
+    "placeholders": {
+      "tab": {
+        "type": "String"
+      }
+    }
+  },
+  "movedTabJoined": "Déplacé dans {tab}, avec la série du même nom",
+  "@movedTabJoined": {
+    "placeholders": {
+      "tab": {
+        "type": "String"
+      }
+    }
+  }
 }

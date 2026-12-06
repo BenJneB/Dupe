@@ -472,6 +472,18 @@ abstract class AppLocalizations {
   /// **'Tome {label}, {status}'**
   String slotSemantics(String label, String status);
 
+  /// No description provided for @slotCopies.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} exemplaires'**
+  String slotCopies(int count);
+
+  /// No description provided for @slotNoIsbn.
+  ///
+  /// In fr, this message translates to:
+  /// **'sans ISBN'**
+  String get slotNoIsbn;
+
   /// No description provided for @markOwned.
   ///
   /// In fr, this message translates to:
@@ -543,6 +555,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Plus rien de cet auteur dans cet onglet'**
   String get authorNotFound;
+
+  /// No description provided for @seriesProgress.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tomes possédés sur le total de la série'**
+  String get seriesProgress;
 
   /// No description provided for @indicativeProgress.
   ///
@@ -3892,6 +3910,12 @@ abstract class AppLocalizations {
   /// **'Le serveur a refusé la demande (détails dans À propos → Journal).'**
   String get errorServer;
 
+  /// No description provided for @errorServerOutdated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le serveur de synchro n’est pas à jour : applique les migrations Supabase de cette version (détails dans À propos → Journal). Tes modifications restent en attente.'**
+  String get errorServerOutdated;
+
   /// No description provided for @errorInvalidCredentials.
   ///
   /// In fr, this message translates to:
@@ -4389,6 +4413,36 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Liste copiée dans le presse-papiers'**
   String get shareTextCopied;
+
+  /// No description provided for @moveTab.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer d\'onglet'**
+  String get moveTab;
+
+  /// No description provided for @moveTabTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déplacer vers…'**
+  String get moveTabTitle;
+
+  /// No description provided for @moveTabSeriesHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toute la série « {title} » change d\'onglet, avec ses tomes.'**
+  String moveTabSeriesHint(String title);
+
+  /// No description provided for @movedTab.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déplacé dans {tab}'**
+  String movedTab(String tab);
+
+  /// No description provided for @movedTabJoined.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déplacé dans {tab}, avec la série du même nom'**
+  String movedTabJoined(String tab);
 }
 
 class _AppLocalizationsDelegate

@@ -171,6 +171,10 @@ class _VolumeGridSliverState extends ConsumerState<VolumeGridSliver> {
           [
             slot.status.label(l10n),
             if (slot.isRead) ReadingStatus.lu.label(l10n),
+            if (slot.copies.any((c) => c.isSigned)) l10n.fieldSigned,
+            if (slot.copies.length > 1) l10n.slotCopies(slot.copies.length),
+            if (markIsbn && slot.copies.any((c) => c.lacksIsbn))
+              l10n.slotNoIsbn,
           ].join(', '),
         ),
         onTap: () => widget.onTap(slot),

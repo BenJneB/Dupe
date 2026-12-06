@@ -1,17 +1,35 @@
 final _leadingNumber = RegExp(r'^\d+(?:[.,]\d+)?');
 final _anyNumber = RegExp(r'\d+(?:[.,]\d+)?');
 
+/// Roman volume numbers up to 39 ("I", "IV", "XII"), as the BnF catalogues
+/// some series ("Tome I"). Higher letters (L, C, D, M) stay labels.
+final _roman = RegExp(r'^X{0,3}(?:IX|IV|V?I{0,3})$');
+const _romanValues = {'I': 1, 'V': 5, 'X': 10};
+
 /// Helpers for free-text volume numbers ("12", "1.5", "HS 2", "Annual 1").
 abstract final class VolumeNumber {
-  /// Integer value when the volume number is a plain integer ("07" -> 7).
+  /// Integer value when the volume number is a plain integer ("07" -> 7)
+  /// or a roman one ("IV" -> 4).
   static int? asInt(String? raw) {
     final value = raw?.trim();
     if (value == null || value.isEmpty) return null;
-    return RegExp(r'^\d+$').hasMatch(value) ? int.parse(value) : null;
+    if (RegExp(r'^\d+$').hasMatch(value)) return int.parse(value);
+    return _romanToInt(value);
   }
 
-  /// The volume a free-text number stands for: "07" and "7" are the same
-  /// volume, other labels ("HS 1") as typed (trimmed). Null when empty.
+  static int? _romanToInt(String value) {
+    if (!_roman.hasMatch(value)) return null;
+    var total = 0;
+    for (var i = 0; i < value.length; i++) {
+      final v = _romanValues[value[i]]!;
+      final next = i + 1 < value.length ? _romanValues[value[i + 1]]! : 0;
+      total += v < next ? -v : v;
+    }
+    return total;
+  }
+
+  /// The volume a free-text number stands for: "07", "7" and "VII" are the
+  /// same volume, other labels ("HS 1") as typed (trimmed). Null when empty.
   static String? key(String? raw) {
     final value = raw?.trim();
     if (value == null || value.isEmpty) return null;
@@ -31,6 +49,8 @@ abstract final class VolumeNumber {
   }
 
   static ({int group, String prefix, double number}) _key(String? raw) {
+    final asInt = VolumeNumber.asInt(raw);
+    if (asInt != null) return (group: 0, prefix: '', number: asInt.toDouble());
     final value = raw?.trim().toLowerCase() ?? '';
     if (value.isEmpty) return (group: 2, prefix: '', number: 0);
     final leading = _leadingNumber.firstMatch(value);

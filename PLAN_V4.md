@@ -132,7 +132,7 @@ l'utilisateur.
     une synchro ; rien au-delà de 5 séries d'un coup, restauration ou import) ; écouté par `app.dart` (message dans
     la file des snackbars, après « Tome N marqué comme possédé »).
   - Tests : `next_read_test.dart`, `next_read_sheet_test.dart`, `completed_series_test.dart`,
-    `series_completed_test.dart`. Non vérifié en réel : `Q-01`, `Q-02`.
+    `series_completed_test.dart`. Non vérifié en réel : `NR-01`, `NR-02`.
   - Idée non retenue : « Ton année en livres » (rétrospective annuelle).
 - **Vider l'historique des prêts (2026-11-22, demande de l'utilisateur)** : icône dans la barre de l'écran Prêts
   (seulement s'il y a des prêts rendus), confirmation, `LoansRepository.clearHistory` (suppression logique des prêts
@@ -391,7 +391,7 @@ en moins de trois appuis ; l'image envoyée ne contient aucune donnée EXIF.*
   ML Kit, l'« original » gardé est l'image déjà recadrée par ML Kit (il ne rend pas la photo brute) ; la photo
   passe par `image_picker` (2400 px, qualité 92) avant l'éditeur.
 - **Non vérifié** : prises de vue réelles (biais, faible lumière, couverture brillante), ML Kit sur le téléphone
-  (premier téléchargement du module, hors ligne), temps de traitement sur le téléphone (`P-01` à `P-04`).
+  (premier téléchargement du module, hors ligne), temps de traitement sur le téléphone (`PH-01` à `PH-04`).
 - **Correctif rafale (retour de l'utilisateur pendant la phase, Everdark)** : un tome dont la BnF n'avait pas répondu
   (délai, limite de débit) était importé avec la seule fiche Google Books (titre « Everdark », sans numéro) → livre
   isolé hors de la série. `ScanQueueWorker` : si une source a échoué et que le résultat n'a **ni série ni numéro**,
@@ -432,7 +432,7 @@ l'utilisateur, et chacune affiche une raison compréhensible.*
   Tests : fixtures réelles (`anilist/neighbours_*.json`, `bnf/author_larcenet.xml`), classement, moteur, écran.
 - **Écarts** : famille « même collection d'éditeur » non faite (la collection n'est pas stockée sur les ouvrages) ;
   titres AniList en anglais/rōmaji ; Wikidata/MangaUpdates en phase 32.
-- **Non vérifié** : pertinence sur la vraie collection (`G-01`), synchro des refus (`G-02`) ; migration Supabase
+- **Non vérifié** : pertinence sur la vraie collection (`SU-01`), synchro des refus (`SU-02`) ; migration Supabase
   **à appliquer avant d'installer**.
 
 ### Phase 31 — Dédicaces
@@ -472,7 +472,7 @@ après synchro ; l'archive complète restaure les photos sur un appareil vierge.
   format que les couvertures) ; l'import CSV ignore les colonnes de dédicace ; restauration d'archive en fusion
   seulement (pas de « remplacer »).
 - **Non vérifié** : critère réel (deux photos sur le téléphone retrouvées sur le PC), archive sur un appareil vierge
-  (`W-01` à `W-03`) ; migration Supabase **à appliquer avant d'installer**.
+  (`SG-01` à `SG-03`) ; migration Supabase **à appliquer avant d'installer**.
 
 ### Phase 32 — Nouvelles sources de métadonnées
 **Avant de coder** : produire un bilan à partir du journal et de la base (par type : part des ouvrages sans

@@ -1,3 +1,4 @@
+import 'package:dupe/l10n/gen/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -108,6 +109,7 @@ class FormDate extends StatelessWidget {
           suffixIcon: current == null
               ? const Icon(Icons.calendar_today_outlined)
               : IconButton(
+                  tooltip: AppLocalizations.of(context).clear,
                   icon: const Icon(Icons.clear),
                   onPressed: () => onChanged(null),
                 ),

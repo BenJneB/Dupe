@@ -2,8 +2,9 @@ import 'package:dupe/features/collection/domain/volume_grid.dart';
 import 'package:dupe/features/collection/presentation/series/volume_slot_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// One volume of the grid: its number on the color of its status, a check
-/// when read, a pen when signed, ×N for several copies.
+/// One volume of the grid: its number on the color of its status (with an
+/// icon when loaned or wished, never told by the color alone), a check when
+/// read, a pen when signed, ×N for several copies.
 class VolumePastille extends StatelessWidget {
   const new({
     required this.slot,
@@ -63,6 +64,8 @@ class VolumePastille extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
+                      if (volumeSlotIcon(slot.status) case final icon?)
+                        _mark(icon, slot.status.name, colors),
                       if (slot.isRead) _mark(Icons.check, 'read', colors),
                       if (slot.copies.any((c) => c.isSigned))
                         _mark(Icons.draw, 'signed', colors),

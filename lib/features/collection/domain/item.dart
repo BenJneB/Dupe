@@ -59,8 +59,9 @@ abstract class Item with _$Item {
     String? signedPlace,
     String? signingNote,
 
-    /// Proposed covers the user refused for this book (`coverImageKey`s):
-    /// never proposed again; other images still may be.
+    /// Proposed covers the user refused for this book (`coverImageKey`s and
+    /// `dhash:` content fingerprints): never proposed again; other images
+    /// still may be.
     @Default(<String>[]) List<String> refusedCovers,
   }) = _Item;
 }

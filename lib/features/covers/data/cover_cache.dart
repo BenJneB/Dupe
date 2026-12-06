@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:file/file.dart' as fs;
 import 'package:file/local.dart';
@@ -47,6 +48,9 @@ abstract interface class CoverCache {
   /// Downloads [url] into the cache; throws when it fails.
   Future<void> fetch(String url);
 
+  /// The cached image of [url], null when it is not in the cache.
+  Future<Uint8List?> bytes(String url);
+
   Future<int> sizeInBytes();
 
   Future<void> clear();
@@ -61,6 +65,12 @@ class NetworkCoverCache implements CoverCache {
 
   @override
   Future<void> fetch(String url) => coverCacheManager.downloadFile(url);
+
+  @override
+  Future<Uint8List?> bytes(String url) async {
+    final cached = await coverCacheManager.getFileFromCache(url);
+    return cached == null ? null : await cached.file.readAsBytes();
+  }
 
   @override
   Future<int> sizeInBytes() async {

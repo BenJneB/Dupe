@@ -1,3 +1,6 @@
+import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:dupe/app/router.dart';
 import 'package:dupe/core/database/app_database.dart';
 import 'package:dupe/core/metadata/metadata_aggregator.dart';
@@ -165,5 +168,36 @@ void main() {
     await runFill(tester);
     await goTo(tester, AppRoutes.quality);
     expect(find.byKey(const Key('qualityCoverProposals')), findsNothing);
+  });
+
+  testWidgets('the refused picture from another source is not proposed', (
+    tester,
+  ) async {
+    // Real covers: the same picture at Google Books and Open Library.
+    List<int> cover(String name) =>
+        File('test/fixtures/covers/${name}_9782070411702.jpg')
+            .readAsBytesSync();
+    final covers = coversWithoutGuess()
+      ..images[pocketCover] = Uint8List.fromList(cover('google'))
+      ..images[largeCover] = Uint8List.fromList(cover('openlibrary'));
+    final db = await pumpApp(
+      tester,
+      seed: seedDune,
+      overrides: [sources],
+      coverCache: covers,
+    );
+    await runFill(tester);
+    await goTo(tester, AppRoutes.coverProposals);
+    await tester.tap(find.byKey(ValueKey('refuseCover-${dune.id}')));
+    await tester.pumpAndSettle();
+    final stored = await tester.runAsync(
+      () => db.select(db.itemsTable).getSingle(),
+    );
+    expect(stored!.refusedCovers.last, startsWith('dhash:'));
+
+    await runFill(tester);
+    await goTo(tester, AppRoutes.quality);
+    expect(find.byKey(const Key('qualityCoverProposals')), findsNothing);
+    expect(covers.fetched, contains(largeCover));
   });
 }

@@ -3,6 +3,7 @@ import 'package:dupe/core/database/app_database.dart';
 import 'package:dupe/core/database/database_provider.dart';
 import 'package:dupe/core/database/tables/releases_tables.drift.dart';
 import 'package:dupe/features/authors/domain/author_groups.dart';
+import 'package:dupe/features/collection/domain/collection_type.dart';
 import 'package:dupe/features/collection/domain/item.dart';
 import 'package:dupe/features/collection/domain/volume_number.dart';
 import 'package:dupe/features/releases/domain/release_alert.dart';
@@ -108,6 +109,24 @@ class ReleasesRepository {
       }
     }
   }
+
+  /// The alerts of series [fromId] follow it to tab [type], in series
+  /// [toId] when it joined another one (tab change).
+  Future<void> moveSeries(
+    String fromId, {
+    required String toId,
+    required CollectionType type,
+  }) =>
+      (_db.update(
+        _db.releaseAlertsTable,
+      )..where((t) => t.seriesId.equals(fromId) & t.deletedAt.isNull())).write(
+        ReleaseAlertsTableCompanion(
+          seriesId: Value(toId),
+          type: Value(type),
+          updatedAt: Value(now()),
+          syncPending: const Value(true),
+        ),
+      );
 
   Future<void> setStatus(ReleaseAlert alert, AlertStatus status) => _db
       .into(_db.releaseAlertsTable)

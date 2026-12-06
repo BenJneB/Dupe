@@ -5,6 +5,7 @@ import 'package:dupe/app/router.dart';
 import 'package:dupe/features/collection/data/collection_repository.dart';
 import 'package:dupe/features/collection/domain/item.dart';
 import 'package:dupe/features/collection/presentation/confirm_delete_dialog.dart';
+import 'package:dupe/features/collection/presentation/type_move_action.dart';
 import 'package:dupe/features/collection/presentation/undo_delete.dart';
 import 'package:dupe/l10n/gen/app_localizations.dart';
 import 'package:flutter/services.dart';
@@ -69,6 +70,12 @@ class ItemDetailFrame extends ConsumerWidget {
                   copyOf: item.id,
                 ),
               ),
+            ),
+            IconButton(
+              key: const Key('moveTab'),
+              tooltip: l10n.moveTab,
+              icon: const Icon(Icons.drive_file_move_outlined),
+              onPressed: () => moveToOtherTab(context, ref, item: item),
             ),
             IconButton(
               tooltip: l10n.edit,

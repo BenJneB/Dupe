@@ -43,13 +43,14 @@ Description détaillée des choix techniques et de l'organisation du code (dépl
   google_mlkit_document_scanner 0.7 (Android, services Google Play), image 4.13 (redressement, Dart pur).
 
 ## Architecture (`lib/`)
-- `app/` : `app.dart` (MaterialApp.router), `router.dart` (go_router, `AppRoutes`), `theme.dart`,
+- `app/` : `app.dart` (MaterialApp.router), `router.dart` (go_router, `AppRoutes` ; branche d'un onglet de
+  collection dans `collection_routes.dart`), `theme.dart`,
   `adaptive_shell.dart` (NavigationBar < 600 px, NavigationRail ≥ 600, rail étendu ≥ 1100 ; sur écran étroit, le
   bouton flottant Scanner est masqué sur les écrans qui ont leur propre bouton flottant, liste `_ownFloatingAction`
   à compléter si un écran en ajoute un ; enveloppé par
   `exit_guard.dart` : double retour pour quitter sur Android), `widgets/` partagés (dont `LoadErrorView` pour l'état
   d'erreur d'un provider, `ListSectionHeader` pour les titres de section de liste). Titre « Série — tome N » :
-  `Item.displayTitle(l10n)` (`collection/presentation/labels.dart`) ; même tome (« 07 » = « 7 ») :
+  `Item.displayTitle(l10n)` (`collection/presentation/labels.dart`) ; même tome (« 07 » = « 7 » = « VII », chiffres romains I à XXXIX) :
   `VolumeNumber.key` ; réglages on/off : `AppSettingsStore.getBool` / `setBool`. « Voir la série » = `context.go`
   (pile onglet > série), jamais `push`. Un onglet s'ouvre toujours sur sa liste (`initialLocation: true`).
 - Clavier (v5 phase 43, Linux et Windows seulement) : `app/keyboard/` — `KeyboardShortcuts` (raccourcis globaux, dans
@@ -61,7 +62,16 @@ Description détaillée des choix techniques et de l'organisation du code (dépl
 - `features/<feature>/{data,domain,presentation}` : repositories / modèles freezed / widgets + providers.
   `presentation/` : un dossier par écran (`collection_tab/`, `series/`, `item/`) + `providers/`.
 - **Fichiers courts** (préférence de l'utilisateur) : viser < 250 lignes par fichier écrit à la main ; dès
-  qu'un écran grossit, le découper en widgets/fichiers dans son dossier plutôt qu'un gros fichier.
+  qu'un écran grossit, le découper en widgets/fichiers dans son dossier plutôt qu'un gros fichier. Vérifié à la
+  phase 47 (v5) sur `lib/`, `test/`, `integration_test/` et `tool/` : lectures du repository dans le mixin
+  `CollectionReads` (`collection/data/collection_reads.dart`), `SupabaseSyncRemote` dans
+  `core/sync/supabase_sync_remote.dart`, recherches de couverture dans `covers/data/cover_search.dart`.
+- Accessibilité (v5 phase 47) : le statut d'une pastille ne passe jamais par la couleur seule (icône « prêté » /
+  « envie » de `volumeSlotIcon`, contour pour « manquant », coche « lu », stylo « dédicacé ») ; libellé TalkBack
+  complet (`slotSemantics` : statut, lu, dédicacé, exemplaires, sans ISBN) ; boutons-icônes avec `tooltip`,
+  barres de progression avec `semanticsLabel`. Tests : `test/app/accessibility_test.dart` (contraste et cibles
+  libellées de 8 écrans), `volume_slot_colors_test.dart` (contraste ≥ 4,5 des pastilles, clair et sombre : le
+  test d'écran ne voit pas leur texte).
 - `core/metadata/` : `MetadataProvider` (interface), `MetadataResult` (freezed), `MetadataAggregator`
   (priorités par type `defaultPriorities`, timeout 5 s par source, cache mémoire, fusion `metadata_merge.dart`),
   `providers/<source>/` (provider + parser séparés). Câblage Riverpod : `metadata_providers.dart`.
@@ -112,7 +122,10 @@ Description détaillée des choix techniques et de l'organisation du code (dépl
   Qualité (`MissingCoversTile`) →
   « Couvertures proposées », refus `RefusedCovers` : `items.refused_covers` (schéma v7, synchronisé, liste de clés `coverImageKey` de
   `covers/domain/cover_image_key.dart` : id Google Books, id / ISBN Open Library, sinon hôte + chemin ; une image
-  refusée ne revient jamais pour ce livre, même sous une autre URL, d'autres images peuvent l'être ; anciens refus
+  refusée ne revient jamais pour ce livre, même sous une autre URL ou servie par une autre source — v5 phase 45 :
+  empreinte du contenu `covers/domain/cover_hash.dart`, dHash 64 bits calculé en isolate sur le fichier du cache
+  (`CoverCache.bytes`), clé `dhash:<16 hex>` ajoutée à la même liste, même image si distance de Hamming ≤ 10 —,
+  d'autres images peuvent l'être ; anciens refus
   locaux `cover_refused` `id|url` encore lus) ; `StoreChecker` reconnaît un livre hors
   série possédé dans une autre édition (titre + auteur).
 - Qualité de la collection (v4 phase 22, `features/quality/`) : `computeQuality` / `collectionQualityProvider`
@@ -141,6 +154,11 @@ Description détaillée des choix techniques et de l'organisation du code (dépl
   `VolumeGrid.compute` dans `collection_entries_query.dart` (calcul en Dart, plus de recopie SQL de la règle).
 - Recherche : l'ISBN est ajouté au sous-titre des résultats texte (`resultSubtitle(withIsbn: true)`) et des livres
   de la recherche locale ; pas dans le bandeau du magasin ni la revue de rafale (code qu'on vient de scanner).
+- Changer d'onglet (`collection/data/type_move.dart`, extension du repository ; `presentation/type_move_action.dart`) :
+  les sources ne distinguent pas manga / BD / comic. Bouton de la fiche et menu de la série ; un tome emmène toute sa
+  série (le type est porté par la série), un livre hors série part seul. Série du même titre déjà dans l'onglet
+  cible (`findSeries`) : les tomes la rejoignent et l'ancienne est supprimée (logiquement). Les alertes de
+  nouveautés de la série suivent (`ReleasesRepository.moveSeries`). Navigation par `context.go` vers le nouvel onglet.
 - Lecture (`collection/data/reading_actions.dart`, extension du repository) : statut en un appui
   (`ItemReadingBar`, puces qui passent à la ligne : un SegmentedButton déborde sur téléphone), « Marquer comme
   lus jusqu'au tome N » (`series_menu.dart`), filtre « À lire » (`ViewSettings.toReadOnly`, `unreadCount` =
@@ -298,7 +316,10 @@ Description détaillée des choix techniques et de l'organisation du code (dépl
   au démarrage **en release seulement** via `rootMessengerKey` (`app.dart`), section Paramètres → Mises à jour.
   Fixture réelle : `test/fixtures/github/release_appimagetool_1.9.1.json`.
 - `SyncFailure.unavailable` : erreur 5xx (page non JSON → `PostgrestException.code` = statut HTTP), message
-  « projet Supabase peut-être en pause ».
+  « projet Supabase peut-être en pause ». `SyncFailure.serverOutdated` (v5 phase 46) : colonne ou table inconnue
+  du serveur (`PGRST204` / `PGRST205`, ou `42703` / `42P01` de Postgres) = migrations Supabase de la version pas
+  appliquées → « Le serveur de synchro n'est pas à jour… » ; le message PostgREST (nom de la colonne) va au journal,
+  les modifications restent en attente. Test réel : `test/supabase/outdated_server_supabase_test.dart`.
 - Rattachement auto d'un tome scanné (`features/collection/domain/series_matching.dart`) : titre de série
   normalisé (accents, ponctuation, qualificatifs entre parenthèses ignorés) ; une autre édition rejoint la série
   existante (recette 2026-11-19), mais d'un autre éditeur il faut aussi un auteur commun (`authorsCompatible`,

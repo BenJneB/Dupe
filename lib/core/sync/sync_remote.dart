@@ -39,6 +39,10 @@ enum SyncFailure {
 
   /// The server refused the request.
   rejected,
+
+  /// The server lacks a column or table of this version: its Supabase
+  /// migrations were not applied. Nothing is lost: changes stay pending.
+  serverOutdated,
 }
 
 /// The remote could not be reached or refused the request.

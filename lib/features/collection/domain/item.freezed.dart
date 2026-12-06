@@ -18,8 +18,9 @@ mixin _$Item {
  String get id; DateTime get createdAt; DateTime get updatedAt; CollectionType get type; String get title; String? get userId; DateTime? get deletedAt; bool get syncPending; String? get seriesId; String? get volumeNumber;/// The volume's own title (« Les renforts maléfiques »), when the sources
 /// give one besides the series title (PLAN_V4 phase 24).
  String? get volumeTitle; String? get isbn13; String? get upc; List<String> get authors; String? get publisher; String? get edition; String? get format; String? get publishDate; int? get pageCount; String? get language; String? get coverUrl; String? get description; Ownership get ownership; ReadingStatus get readingStatus; DateTime? get readDate; int? get rating; bool get isFirstEdition; bool get isVariant; String? get condition; double? get purchasePrice; DateTime? get purchaseDate; double? get coverPrice; double? get estimatedValue; String get currency; int? get wishlistPriority; double? get wishlistMaxPrice; String? get location; String? get notes; String? get source; String? get sourceId;/// Signed copy (PLAN_V4 phase 31): who, when, where, what was written.
- bool get isSigned; String? get signedBy; DateTime? get signedOn; String? get signedPlace; String? get signingNote;/// Proposed covers the user refused for this book (`coverImageKey`s):
-/// never proposed again; other images still may be.
+ bool get isSigned; String? get signedBy; DateTime? get signedOn; String? get signedPlace; String? get signingNote;/// Proposed covers the user refused for this book (`coverImageKey`s and
+/// `dhash:` content fingerprints): never proposed again; other images
+/// still may be.
  List<String> get refusedCovers;
 /// Create a copy of Item
 /// with the given fields replaced by the non-null parameter values.
@@ -319,11 +320,13 @@ class _Item implements Item {
 @override final  DateTime? signedOn;
 @override final  String? signedPlace;
 @override final  String? signingNote;
-/// Proposed covers the user refused for this book (`coverImageKey`s):
-/// never proposed again; other images still may be.
+/// Proposed covers the user refused for this book (`coverImageKey`s and
+/// `dhash:` content fingerprints): never proposed again; other images
+/// still may be.
  final  List<String> _refusedCovers;
-/// Proposed covers the user refused for this book (`coverImageKey`s):
-/// never proposed again; other images still may be.
+/// Proposed covers the user refused for this book (`coverImageKey`s and
+/// `dhash:` content fingerprints): never proposed again; other images
+/// still may be.
 @override@JsonKey() List<String> get refusedCovers {
   if (_refusedCovers is EqualUnmodifiableListView) return _refusedCovers;
   // ignore: implicit_dynamic_type

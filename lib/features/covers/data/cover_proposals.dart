@@ -7,6 +7,7 @@ import 'package:dupe/core/metadata/metadata_result.dart';
 import 'package:dupe/features/collection/data/collection_repository.dart';
 import 'package:dupe/features/collection/domain/item.dart';
 import 'package:dupe/features/covers/data/cover_cache.dart';
+import 'package:dupe/features/covers/domain/cover_hash.dart';
 import 'package:dupe/features/covers/domain/cover_image_key.dart';
 import 'package:dupe/features/covers/domain/edition_match.dart';
 import 'package:flutter/foundation.dart';
@@ -18,10 +19,18 @@ part 'cover_proposals.g.dart';
 /// ISBN but no cover of its own edition): shown, never applied, until kept.
 @immutable
 class CoverProposal {
-  const new({required this.item, required this.url, required this.from});
+  const new({
+    required this.item,
+    required this.url,
+    required this.from,
+    this.hash,
+  });
 
   final Item item;
   final String url;
+
+  /// Fingerprint of the image content (`coverHash`), null when unreadable.
+  final int? hash;
 
   /// The result it comes from (source, title, ISBN of that edition).
   final MetadataResult from;
@@ -30,8 +39,9 @@ class CoverProposal {
 }
 
 /// Refused cover proposals: an image refused for a book is never proposed
-/// again for it, whatever its URL variant (`coverImageKey`); other images
-/// still may be. Stored on the item (`refusedCovers`, synced). Before
+/// again for it, whatever its URL variant (`coverImageKey`) or the source
+/// serving it (content fingerprint, `dhash:` key); other images still may
+/// be. Stored on the item (`refusedCovers`, synced). Before
 /// 2026-11-20 refusals were kept on the device only (`cover_refused`,
 /// `id|url`): still read here.
 class RefusedCovers {
@@ -101,10 +111,14 @@ Future<CoverProposal?> proposeCover(
     if (!fits) continue;
     try {
       await cache.fetch(url);
-      return CoverProposal(item: item, url: url, from: r);
     } on Object {
       continue;
     }
+    final bytes = await cache.bytes(url);
+    final hash = bytes == null ? null : await coverHash(bytes);
+    // The refused image, served by another source (other URL).
+    if (hash != null && matchesRefused(item.refusedCovers, hash)) continue;
+    return CoverProposal(item: item, url: url, from: r, hash: hash);
   }
   return null;
 }
@@ -145,10 +159,13 @@ class CoverProposals extends _$CoverProposals {
   Future<void> refuse(CoverProposal p) async {
     final repo = ref.read(collectionRepositoryProvider);
     final fresh = await repo.getItem(p.item.id);
-    final key = coverImageKey(p.url);
-    if (fresh != null && !fresh.refusedCovers.contains(key)) {
+    final keys = [
+      coverImageKey(p.url),
+      if (p.hash case final hash?) coverHashKey(hash),
+    ].where((k) => !(fresh?.refusedCovers.contains(k) ?? true)).toList();
+    if (fresh != null && keys.isNotEmpty) {
       await repo.saveItem(
-        fresh.copyWith(refusedCovers: [...fresh.refusedCovers, key]),
+        fresh.copyWith(refusedCovers: [...fresh.refusedCovers, ...keys]),
       );
     }
     _remove(p);

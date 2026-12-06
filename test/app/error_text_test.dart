@@ -23,6 +23,8 @@ void main() {
       const SyncException('rls'): l10n.errorServer,
       const SyncException('<html>', failure: SyncFailure.unavailable):
           l10n.errorUnavailable,
+      const SyncException('no column', failure: SyncFailure.serverOutdated):
+          l10n.errorServerOutdated,
       const SignInException(SignInFailure.tooManyAttempts, 'x'):
           l10n.errorTooManyAttempts,
       const SignInException(SignInFailure.invalidCredentials, 'x'):

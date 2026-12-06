@@ -26,3 +26,45 @@ class EmailCodeField extends StatelessWidget {
     );
   }
 }
+
+/// Confirmation of a new account by the code of its email, with "send it
+/// again" ([onConfirm] / [onResend] null while busy).
+class SignUpCodeConfirm extends StatelessWidget {
+  const new({
+    required this.controller,
+    required this.onConfirm,
+    required this.onResend,
+    super.key,
+  });
+
+  final TextEditingController controller;
+  final VoidCallback? onConfirm;
+  final VoidCallback? onResend;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 16),
+        EmailCodeField(
+          key: const Key('confirmCodeField'),
+          controller: controller,
+          onSubmitted: (_) => onConfirm?.call(),
+        ),
+        const SizedBox(height: 8),
+        FilledButton.tonal(
+          key: const Key('confirmCodeButton'),
+          onPressed: onConfirm,
+          child: Text(l10n.confirmCodeAction),
+        ),
+        TextButton(
+          key: const Key('resendCodeButton'),
+          onPressed: onResend,
+          child: Text(l10n.resendCode),
+        ),
+      ],
+    );
+  }
+}

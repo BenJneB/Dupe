@@ -243,6 +243,14 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String slotCopies(int count) {
+    return '$count exemplaires';
+  }
+
+  @override
+  String get slotNoIsbn => 'sans ISBN';
+
+  @override
   String get markOwned => 'Je l’ai acheté';
 
   @override
@@ -312,6 +320,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get authorNotFound => 'Plus rien de cet auteur dans cet onglet';
+
+  @override
+  String get seriesProgress => 'Tomes possédés sur le total de la série';
 
   @override
   String get indicativeProgress =>
@@ -2549,6 +2560,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le serveur a refusé la demande (détails dans À propos → Journal).';
 
   @override
+  String get errorServerOutdated =>
+      'Le serveur de synchro n’est pas à jour : applique les migrations Supabase de cette version (détails dans À propos → Journal). Tes modifications restent en attente.';
+
+  @override
   String get errorInvalidCredentials => 'Email ou mot de passe incorrect.';
 
   @override
@@ -2913,4 +2928,25 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shareTextCopied => 'Liste copiée dans le presse-papiers';
+
+  @override
+  String get moveTab => 'Changer d\'onglet';
+
+  @override
+  String get moveTabTitle => 'Déplacer vers…';
+
+  @override
+  String moveTabSeriesHint(String title) {
+    return 'Toute la série « $title » change d\'onglet, avec ses tomes.';
+  }
+
+  @override
+  String movedTab(String tab) {
+    return 'Déplacé dans $tab';
+  }
+
+  @override
+  String movedTabJoined(String tab) {
+    return 'Déplacé dans $tab, avec la série du même nom';
+  }
 }

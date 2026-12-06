@@ -4,13 +4,11 @@ import 'package:dupe/core/database/database_provider.dart';
 import 'package:dupe/core/database/tables/items_table.drift.dart';
 import 'package:dupe/core/database/tables/series_table.drift.dart';
 import 'package:dupe/core/database/upsert.dart';
-import 'package:dupe/features/collection/data/collection_entries_query.dart';
-import 'package:dupe/features/collection/domain/collection_entry.dart';
+import 'package:dupe/features/collection/data/collection_reads.dart';
 import 'package:dupe/features/collection/domain/collection_type.dart';
 import 'package:dupe/features/collection/domain/enums.dart';
 import 'package:dupe/features/collection/domain/item.dart';
 import 'package:dupe/features/collection/domain/series.dart';
-import 'package:dupe/features/collection/domain/series_matching.dart';
 import 'package:dupe/features/collection/domain/volume_number.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -25,10 +23,13 @@ CollectionRepository collectionRepository(Ref ref) => CollectionRepository(
 
 /// Local CRUD for series and items. Every write bumps `updated_at` and marks
 /// the row as pending sync; deletions are soft (`deleted_at`).
-class CollectionRepository {
+class CollectionRepository with CollectionReads {
   new(this._db, {required this._now, required this._newId});
 
   final AppDatabase _db;
+
+  @override
+  AppDatabase get database => _db;
   final DateTime Function() _now;
   final String Function() _newId;
 
@@ -99,7 +100,7 @@ class CollectionRepository {
     required int to,
     Ownership ownership = Ownership.possede,
   }) => _db.transaction(() async {
-    final existing = await _activeItemsOfSeries(series.id).get();
+    final existing = await activeItemsOfSeries(series.id).get();
     final taken = {
       for (final i in existing) ?VolumeNumber.asInt(i.volumeNumber),
     };
@@ -185,101 +186,4 @@ class CollectionRepository {
     updatedAt: Value(now),
     syncPending: const Value(true),
   );
-
-  // ---- Reads --------------------------------------------------------------
-
-  Future<Series?> getSeries(String id) => _activeSeries(id).getSingleOrNull();
-
-  /// Whether series [id] exists locally but was deleted.
-  Future<bool> isSeriesDeleted(String id) async =>
-      await (_db.select(_db.seriesTable)
-            ..where((t) => t.id.equals(id) & t.deletedAt.isNotNull()))
-          .getSingleOrNull() !=
-      null;
-
-  /// All non-deleted series (optionally of one [type]).
-  Future<List<Series>> listSeries({CollectionType? type}) =>
-      (_db.select(_db.seriesTable)..where(
-            (t) =>
-                t.deletedAt.isNull() &
-                (type == null
-                    ? const Constant(true)
-                    : t.type.equalsValue(type)),
-          ))
-          .get();
-
-  /// The series of [type] titled [title], by normalized title ("Blue lock"
-  /// is "Blue Lock", "Batman (DC Renaissance)" is "Batman"): the rule of the
-  /// scan, for the CSV import, the catalog and the suggestions.
-  Future<Series?> findSeries(CollectionType type, String title) async {
-    final wanted = normalizeTitle(title);
-    return (await listSeries(type: type))
-        .where((s) => normalizeTitle(s.title) == wanted)
-        .firstOrNull;
-  }
-
-  /// Non-deleted standalone item (no series) of [type] with this [title].
-  Future<Item?> findStandaloneItem(CollectionType type, String title) =>
-      (_db.select(_db.itemsTable)
-            ..where(
-              (t) =>
-                  t.type.equalsValue(type) &
-                  t.title.equals(title) &
-                  t.seriesId.isNull() &
-                  t.deletedAt.isNull(),
-            )
-            ..limit(1))
-          .getSingleOrNull();
-
-  /// Every non-deleted item (owned and wished), every type.
-  Future<List<Item>> listItems() =>
-      (_db.select(_db.itemsTable)..where((t) => t.deletedAt.isNull())).get();
-
-  /// Non-deleted standalone items (no series), every type.
-  Future<List<Item>> listStandaloneItems() => (_db.select(
-    _db.itemsTable,
-  )..where((t) => t.seriesId.isNull() & t.deletedAt.isNull())).get();
-
-  /// First non-deleted item with this ISBN-13 (any ownership).
-  Future<Item?> findItemByIsbn(String isbn13) =>
-      (_db.select(_db.itemsTable)
-            ..where((t) => t.isbn13.equals(isbn13) & t.deletedAt.isNull())
-            ..limit(1))
-          .getSingleOrNull();
-
-  Future<Item?> getItem(String id) => _activeItem(id).getSingleOrNull();
-
-  Stream<Series?> watchSeries(String id) =>
-      _activeSeries(id).watchSingleOrNull();
-
-  Stream<Item?> watchItem(String id) => _activeItem(id).watchSingleOrNull();
-
-  Future<List<Item>> listSeriesItems(String seriesId) =>
-      _activeItemsOfSeries(seriesId).get();
-
-  Stream<List<Item>> watchSeriesItems(String seriesId) =>
-      _activeItemsOfSeries(seriesId).watch().map(
-        (items) => items
-          ..sort(
-            (a, b) => VolumeNumber.compare(a.volumeNumber, b.volumeNumber),
-          ),
-      );
-
-  SimpleSelectStatement<$SeriesTableTable, Series> _activeSeries(String id) =>
-      _db.select(_db.seriesTable)
-        ..where((t) => t.id.equals(id) & t.deletedAt.isNull());
-
-  SimpleSelectStatement<$ItemsTableTable, Item> _activeItem(String id) =>
-      _db.select(_db.itemsTable)
-        ..where((t) => t.id.equals(id) & t.deletedAt.isNull());
-
-  SimpleSelectStatement<$ItemsTableTable, Item> _activeItemsOfSeries(
-    String seriesId,
-  ) =>
-      _db.select(_db.itemsTable)
-        ..where((t) => t.seriesId.equals(seriesId) & t.deletedAt.isNull());
-
-  /// Series of [type] with their counts, plus standalone items.
-  Stream<List<CollectionEntry>> watchEntries(CollectionType type) =>
-      watchCollectionEntries(_db, type);
 }

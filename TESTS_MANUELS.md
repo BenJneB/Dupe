@@ -1,11 +1,11 @@
 # Dupe — Tests manuels
 
-> Document autonome, à jour au **2026-11-22**. Dupe est une appli Flutter personnelle de catalogue de
+> Document autonome, à jour au **2026-12-06**. Dupe est une appli Flutter personnelle de catalogue de
 > collection (mangas, BD, comics, livres) pour Android, Linux et Windows, avec synchro Supabase optionnelle.
 > Contexte : `PLAN_V3.md` (recette v3, phase 21) et `PLAN_V4.md` (sections 16 à 26). Chaque phase ajoute ses tests
 > ici et marque « automatisé (phase N) » ceux que ses tests automatiques couvrent désormais.
 
-Ce fichier liste ce que les **439 tests automatiques (et 5 parcours d'intégration) ne couvrent pas** : matériel (caméra, vibrations,
+Ce fichier liste ce que les **458 tests automatiques (et 5 parcours d'intégration) ne couvrent pas** : matériel (caméra, vibrations,
 notifications, raccourci), services réels (Supabase, API GitHub, sources de métadonnées), plateformes non
 compilées ici (Windows) et workflows GitHub (jamais exécutés).
 
@@ -563,25 +563,25 @@ pour la synchro (2026-11-20, schéma v7), « autre édition » d'un livre hors s
 ## 20. Photos de couverture : redressement et recadrage (v4, phase 29)
 Automatisé (phase 29) : calcul de la perspective, orientation EXIF, suppression de l'EXIF, dimensions de sortie,
 éditeur (valider, quart de tour), scanner simulé, recadrage d'une photo existante, purge des originaux.
-- [ ] **P-01** Téléphone : fiche d'un livre → appareil photo → le scanner Google s'ouvre, détecte la couverture
+- [ ] **PH-01** Téléphone : fiche d'un livre → appareil photo → le scanner Google s'ouvre, détecte la couverture
       posée de biais sur une table ; valider → couverture droite, sans bord de table, **en trois appuis au plus**.
       Essayer aussi en faible lumière et avec une couverture brillante (reflets).
-- [ ] **P-02** Téléphone en mode avion, **première** utilisation du scanner (ou services Google Play absents) : l'appli
+- [ ] **PH-02** Téléphone en mode avion, **première** utilisation du scanner (ou services Google Play absents) : l'appli
       bascule sur l'appareil photo puis l'éditeur manuel (coins, loupe sous le doigt, quart de tour, ratio) ; aucun
       blocage. Le traitement ne fige pas l'écran.
-- [ ] **P-03** PC : fiche → bouton photo → choisir une photo prise de biais → éditeur ; placer les coins (zoom à la
+- [ ] **PH-03** PC : fiche → bouton photo → choisir une photo prise de biais → éditeur ; placer les coins (zoom à la
       molette/pince) → Valider → couverture droite. Puis « Recadrer la couverture » (icône recadrage) → l'éditeur
       rouvre l'original, on peut refaire.
-- [ ] **P-04** La couverture envoyée sur Supabase (téléchargée sur l'autre appareil) ne contient aucune donnée EXIF
+- [ ] **PH-04** La couverture envoyée sur Supabase (téléchargée sur l'autre appareil) ne contient aucune donnée EXIF
       (`exiftool` ou propriétés du fichier : ni position, ni appareil) ; Paramètres → « Photos originales » → Vider :
       les couvertures restent affichées.
 
 ## 21. Suggestions (v4, phase 30)
 **Avant d'installer** : appliquer `supabase/migrations/20261116180000_recommendation_feedback.sql` (sinon la synchro
 échoue). Automatisé : profil, classement, exclusions, moteur (réponses réelles), écran.
-- [ ] **G-01** Plus → Suggestions sur la vraie collection : au moins 5 des 10 premières paraissent pertinentes,
+- [ ] **SU-01** Plus → Suggestions sur la vraie collection : au moins 5 des 10 premières paraissent pertinentes,
       chacune avec une raison compréhensible.
-- [ ] **G-02** « Pas intéressé » sur le téléphone → après synchro, la suggestion n'apparaît plus sur le PC
+- [ ] **SU-02** « Pas intéressé » sur le téléphone → après synchro, la suggestion n'apparaît plus sur le PC
       (« Recalculer »). « Ajouter aux envies » → l'ouvrage est dans les envies.
 
 ## 22. Série complète depuis la BnF (v4, phase 37)
@@ -599,11 +599,11 @@ bouton du mode Magasin. Simulée : la BnF.
 **Avant d'installer** : appliquer `supabase/migrations/20261117120000_signed_copies.sql` (sinon la synchro des ouvrages
 échoue). Automatisé : migration, champs, photo ajoutée, plein écran, filtre, stylo, statistiques, archive
 (restauration sur base vierge). Simulés : l'appareil photo, le stockage Supabase.
-- [ ] **W-01** Téléphone : modifier un tome → cocher « Dédicacé » (signataire pré-rempli), lieu, date, texte ; sur la
+- [ ] **SG-01** Téléphone : modifier un tome → cocher « Dédicacé » (signataire pré-rempli), lieu, date, texte ; sur la
       fiche, ajouter deux photos (appareil photo) → plein écran, zoom, balayage.
-- [ ] **W-02** Après synchro, sur le PC : la dédicace et les deux photos apparaissent ; stylo sur la pastille et dans
+- [ ] **SG-02** Après synchro, sur le PC : la dédicace et les deux photos apparaissent ; stylo sur la pastille et dans
       la liste ; filtre « Dédicacés » ; tuile « Dédicacés » des statistiques.
-- [ ] **W-03** Paramètres → « Archive complète » sur le téléphone, puis sur une installation propre (ou un autre
+- [ ] **SG-03** Paramètres → « Archive complète » sur le téléphone, puis sur une installation propre (ou un autre
       compte) « Restaurer une archive complète » : collection et photos de dédicace revenues.
 
 ## 24. Nouvelles sources : MangaDex et MangaUpdates (v4, phase 32)
@@ -646,10 +646,10 @@ lien collé. Simulé : Supabase.
 Automatisé : choix d'un tome par série (le premier non lu, pas une série en cours de lecture, exemplaire lu compté),
 tirage pondéré, « Un autre », « Je le commence », pile vide ; série complète annoncée après un ajout ici, pas après une
 synchro ni un ajout en masse (plus de 5 séries). Simulé : rien (base en mémoire).
-- [ ] **Q-01** Plus → « Que lire maintenant ? » sur la vraie collection : la proposition est un livre possédé non
+- [ ] **NR-01** Plus → « Que lire maintenant ? » sur la vraie collection : la proposition est un livre possédé non
       commencé, le tome suivant d'une série déjà commencée le dit ; « Un autre » change de livre ; « Je le commence »
       le passe « En cours » ; « Voir la fiche » ouvre sa fiche.
-- [ ] **Q-02** Ajouter (scan, appui long sur une pastille, formulaire) le dernier tome manquant d'une série dont le
+- [ ] **NR-02** Ajouter (scan, appui long sur une pastille, formulaire) le dernier tome manquant d'une série dont le
       nombre de tomes est connu → « Série complète : … ! 🎉 ». L'autre appareil, après synchro, n'affiche rien.
 
 ## 28. Journal de la tâche de fond (v5, phase 39)
@@ -708,3 +708,34 @@ lancé avec `flutter drive --profile`, voir son en-tête ; sauté en CI). Simul�
   série » s'ouvre sans à-coup (ses lignes de pastilles apparaissent pendant l'animation, sans saut gênant), ses pastilles sont alignées en colonnes régulières (« HS » et numéros à trois
   chiffres lisibles, titres des tomes sous leur pastille), cocher un tome met les compteurs à jour tout de suite. Désinstaller ensuite
   « Dupe profil » (`adb uninstall dev.dupe.dupe.profile`).
+
+## 33. Changer d'onglet (2026-12-05, hors plan)
+Automatisé : déplacement d'une série et de ses tomes, fusion avec la série du même titre, livre hors série, depuis la
+fiche et le menu de la série (`type_move_test.dart` ×2) ; « Tome I » rangé avec le tome 1 (`volume_grid_test.dart`).
+- [ ] **OT-01** Téléphone, synchro active : ouvrir un tome d'une série mal classée (ex. une BD dans Mangas) →
+  bouton « Changer d'onglet » (dossier avec flèche) → BD : « Déplacé dans BD », la fiche s'ouvre dans l'onglet BD,
+  la série n'est plus dans Mangas et ses tomes sont tous dans BD. Sur le PC après synchro : même classement.
+
+## 34. Même couverture servie par deux sources (v5, phase 45)
+Automatisé : empreinte d'image (dHash) sur de vraies couvertures Google Books / Open Library (`cover_hash_test.dart` :
+même couverture reconnue, autres couvertures distinctes), refus enregistré avec son empreinte et image identique
+d'une autre source plus proposée (`cover_proposals_test.dart`). Simulées : les sources.
+- [ ] **RC-01** Plus → Qualité → « Compléter les couvertures manquantes », puis « Couvertures proposées » : refuser
+  une image ; relancer plusieurs fois « Compléter… » : la même image ne revient pas, même trouvée chez une autre
+  source (vérifier « Trouvée via … ») ; une image vraiment différente peut encore être proposée. Sur l'autre appareil
+  après synchro : idem (le refus voyage avec l'ouvrage, sans migration).
+
+## 35. Accessibilité (v5, phase 47)
+Automatisé : contraste du texte et boutons libellés sur 8 écrans (`accessibility_test.dart`), contraste des
+pastilles en thème clair et sombre (`volume_slot_colors_test.dart`), icône et libellé TalkBack de chaque statut.
+- [x] **AX-01** Téléphone, TalkBack activé : ouvrir une série ; chaque pastille est lue « Tome N, statut » avec
+  lu / dédicacé / exemplaires / sans ISBN quand c'est le cas ; les boutons-icônes (Effacer une date, Rechercher
+  du catalogue) annoncent leur rôle ; la barre de progression d'une série est annoncée.
+  — OK 2026-12-06 (Redmi Note 12 Pro+, arbre d'accessibilité lu par adb, TalkBack non allumé) : « Tome 1,
+  Possédé, Lu, 2 exemplaires », « Tome 2, Envie », « Tome 3, Manquant » ; « Effacer », « Rechercher » ;
+  « 33, Tomes possédés sur le total de la série ». Pas de tome prêté ni dédicacé dans la vraie collection.
+- [x] **AX-02** Sans les couleurs (Android : Accessibilité → Correction des couleurs → Nuances de gris) : dans une
+  série, on distingue possédé (plein), prêté (poignée de main), envie (cœur), manquant (contour), lu (coche) ; la
+  légende montre les mêmes icônes.
+  — OK 2026-12-06 (Redmi Note 12 Pro+, capture passée en gris : la capture d'écran précède le filtre Android) :
+  possédé, envie (cœur), manquant et lu distincts, légende avec les icônes, en portrait et en paysage.

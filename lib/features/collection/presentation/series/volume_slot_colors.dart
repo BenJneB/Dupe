@@ -34,3 +34,11 @@ VolumeSlotColors volumeSlotColors(
     border: scheme.outline,
   ),
 };
+
+/// Mark of a status that colors alone would not tell apart (owned is plain,
+/// missing has an outline): the icons of Plus → Prêts / Envies.
+IconData? volumeSlotIcon(VolumeSlotStatus status) => switch (status) {
+  VolumeSlotStatus.loaned => Icons.handshake_outlined,
+  VolumeSlotStatus.wished => Icons.favorite_border,
+  VolumeSlotStatus.owned || VolumeSlotStatus.missing => null,
+};

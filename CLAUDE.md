@@ -2,7 +2,7 @@
 
 Application Flutter personnelle de gestion de collection (mangas, BD, comics, livres), pour Android, Linux et
 Windows, avec synchro Supabase optionnelle.
-**État courant et suite du projet : `PLAN_V5.md`** (à relire avant chaque phase ; tenir à jour son tableau §3 et
+**État courant et suite du projet : `PLAN_V6.md`** (v5 terminée sauf recette, voir `PLAN_V5.md`) (à relire avant chaque phase ; tenir à jour son tableau §3 et
 ajouter un bilan « Réalisé / Écarts / Non vérifié » sous chaque phase terminée).
 Historique : `PLAN.md` (spécification v1, phases 0-8) et `PLAN_V2.md` (phases 9-13, état au 2026-11-14).
 v4 : `PLAN_V4.md` (phases 22-37, ordre d'exécution et décisions dans son §3). Phases 22-25, 29-34 et 37 faites ;
@@ -76,7 +76,7 @@ sources de métadonnées, scan, synchro, sauvegardes, couvertures, CI…). Le me
 - `flutter test` doit passer à chaque fin de phase.
 - `pumpApp` injecte des faux pour tout ce qui touche le matériel ou le réseau : `FakeLoanReminders`,
   `FakeAppShortcuts`, `FakeHomeScreenWidget`, `FakeVoiceInput`, `FakeNetworkStatus` (aucune connexion par défaut),
-  `FakeCoverCache`, `FakeCoverScanner`, `FakeSuggestionSources`, `FakeSeriesCatalogSource`, `FakeReleaseNotifications`, `FakeReleaseBackground`, `MemoryBackupStore`, un `SeriesLookup` sans source (param `seriesLookup:`), pas de MangaDex (param `mangaDex:`) ; jamais les vrais
+  `FakeCoverCache` (`images` : contenu d'une URL, pour l'empreinte de la phase 45), `FakeCoverScanner`, `FakeSuggestionSources`, `FakeSeriesCatalogSource`, `FakeReleaseNotifications`, `FakeReleaseBackground`, `MemoryBackupStore`, un `SeriesLookup` sans source (param `seriesLookup:`), pas de MangaDex (param `mangaDex:`) ; jamais les vrais
   plugins ni le réseau.
 - Journal en test : `appLog.clear()` en début de test.
 - Tests de Paramètres : la liste est longue ; une tuile peut être construite (cache) mais hors écran →
@@ -88,7 +88,8 @@ sources de métadonnées, scan, synchro, sauvegardes, couvertures, CI…). Le me
 - Unitaires obligatoires : utilitaire ISBN, chaque provider de métadonnées (HTTP simulé à partir de
   fixtures réelles dans `test/fixtures/<source>/`, via `test/helpers/fake_http.dart`), aggregator
   (`test/helpers/fake_metadata.dart`), calcul des tomes manquants, moteur de sync.
-- Fixtures : récupérées avec curl et le User-Agent de l'appli, jamais inventées. Les réponses Google Books
+- Fixtures : récupérées avec curl et le User-Agent de l'appli, jamais inventées (images de couverture réelles :
+  `test/fixtures/covers/`). Les réponses Google Books
   avec clé sont récupérées par l'utilisateur (`! curl … key=$(jq -r .GOOGLE_BOOKS_API_KEY env.json) -o …`) :
   vérifier qu'aucun `key=` n'apparaît dans le fichier avant de le stager.
 - Scan : `test/helpers/scan_helpers.dart` (`linux`, `openScan`, `typeCode`, `repoOf`) ;
@@ -109,7 +110,7 @@ sources de métadonnées, scan, synchro, sauvegardes, couvertures, CI…). Le me
   en mémoire, `goBack` car `tester.pageBack()` ne connaît pas le BackButton de material_ui),
   `test_repositories.dart` (repo + horloge contrôlable).
 - En test widget, la base se ferme via `tester.runAsync` (sinon blocage en temps simulé).
-  `dart_test.yaml` : timeout 30 s par test. Suite complète ~80 s (439 tests, 2026-12-05) : le temps vient surtout
+  `dart_test.yaml` : timeout 30 s par test. Suite complète ~90 s (458 tests, 2026-12-06) : le temps vient surtout
   de la compilation de chaque fichier de test widget. Helpers de navigation : `test/helpers/screen_helpers.dart`
   (`goTo`, `openSettings`, `tapTile`, `fillSignIn`) ; ne jamais importer un fichier `_test.dart` depuis un autre.
 

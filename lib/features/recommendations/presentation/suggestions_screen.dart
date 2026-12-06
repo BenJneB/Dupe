@@ -69,8 +69,11 @@ class _SuggestionsScreenState extends ConsumerState<SuggestionsScreen> {
         padding: const EdgeInsets.all(16),
         children: [
           if (state.running) ...[
-            LinearProgressIndicator(
-              value: state.total == 0 ? null : state.done / state.total,
+            // Told by the text below.
+            ExcludeSemantics(
+              child: LinearProgressIndicator(
+                value: state.total == 0 ? null : state.done / state.total,
+              ),
             ),
             const SizedBox(height: 8),
             Text(l10n.suggestionsProgress(state.done, state.total)),

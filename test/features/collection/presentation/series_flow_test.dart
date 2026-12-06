@@ -25,7 +25,8 @@ void main() {
       expect(find.byKey(ValueKey('slot-$n')), findsOneWidget);
     }
     expect(find.bySemanticsLabel('Tome 8, Manquant'), findsOneWidget);
-    expect(find.bySemanticsLabel('Tome 7, Possédé'), findsOneWidget);
+    // Added from the grid: no ISBN (marked by default).
+    expect(find.bySemanticsLabel('Tome 7, Possédé, sans ISBN'), findsOneWidget);
   });
 
   testWidgets('long press on a missing volume adds it', (tester) async {

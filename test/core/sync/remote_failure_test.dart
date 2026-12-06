@@ -1,4 +1,4 @@
-import 'package:dupe/core/sync/supabase_sync.dart';
+import 'package:dupe/core/sync/supabase_sync_remote.dart';
 import 'package:dupe/core/sync/sync_remote.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase/supabase.dart';
@@ -20,8 +20,16 @@ void main() {
     expect(of('404'), SyncFailure.rejected);
     // SQLSTATE codes are not HTTP statuses (was "unavailable").
     expect(of('23502'), SyncFailure.rejected);
-    expect(of('PGRST205'), SyncFailure.rejected);
+    expect(of('PGRST116'), SyncFailure.rejected);
     expect(of(null), SyncFailure.rejected);
+  });
+
+  test('an unknown column or table: the server is not up to date', () {
+    // "Could not find the 'x' column of 'items' in the schema cache".
+    expect(of('PGRST204'), SyncFailure.serverOutdated);
+    expect(of('PGRST205'), SyncFailure.serverOutdated);
+    expect(of('42703'), SyncFailure.serverOutdated);
+    expect(of('42P01'), SyncFailure.serverOutdated);
   });
 
   test('without a session nothing is queried as anonymous', () async {

@@ -9,13 +9,14 @@ import 'package:dupe/features/collection/domain/volume_grid.dart';
 import 'package:dupe/features/collection/presentation/confirm_delete_dialog.dart';
 import 'package:dupe/features/collection/presentation/series/mark_read_dialog.dart';
 import 'package:dupe/features/collection/presentation/series/series_total_actions.dart';
+import 'package:dupe/features/collection/presentation/type_move_action.dart';
 import 'package:dupe/features/collection/presentation/undo_delete.dart';
 import 'package:dupe/l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum _Action { markRead, checkTotal, completeFromBnf, edit, delete }
+enum _Action { markRead, checkTotal, completeFromBnf, edit, moveTab, delete }
 
 /// Overflow menu of the series sheet.
 class SeriesMenu extends ConsumerWidget {
@@ -66,6 +67,8 @@ class SeriesMenu extends ConsumerWidget {
         );
       case _Action.edit:
         await context.push(AppRoutes.seriesEdit(series.type, series.id));
+      case _Action.moveTab:
+        await moveToOtherTab(context, ref, series: series);
       case _Action.delete:
         final ok = await confirmDelete(
           context,
@@ -108,6 +111,11 @@ class SeriesMenu extends ConsumerWidget {
           child: Text(l10n.completeFromBnf),
         ),
         PopupMenuItem(value: _Action.edit, child: Text(l10n.edit)),
+        PopupMenuItem(
+          key: const Key('moveTabAction'),
+          value: _Action.moveTab,
+          child: Text(l10n.moveTab),
+        ),
         PopupMenuItem(value: _Action.delete, child: Text(l10n.delete)),
       ],
     );

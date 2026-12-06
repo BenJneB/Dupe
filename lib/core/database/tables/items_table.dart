@@ -69,7 +69,8 @@ class ItemsTable extends Table with SyncedColumns {
   TextColumn get signedPlace => text().nullable()();
   TextColumn get signingNote => text().nullable()();
 
-  /// Refused proposed covers, as `coverImageKey`s (schema v7).
+  /// Refused proposed covers, as `coverImageKey`s (schema v7) and `dhash:`
+  /// content fingerprints (phase 45, same column).
   TextColumn get refusedCovers => text()
       .map(const StringListConverter())
       .withDefault(const Constant('[]'))();

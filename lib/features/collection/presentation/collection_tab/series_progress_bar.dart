@@ -19,7 +19,10 @@ class SeriesProgressBar extends StatelessWidget {
     final entry = this.entry;
     if (entry is! SeriesEntry) return const SizedBox.shrink();
     if (entry.progress case final value?) {
-      return LinearProgressIndicator(value: value);
+      return LinearProgressIndicator(
+        value: value,
+        semanticsLabel: AppLocalizations.of(context).seriesProgress,
+      );
     }
     final hint = entry.indicativeProgress;
     if (hint == null) return const SizedBox.shrink();

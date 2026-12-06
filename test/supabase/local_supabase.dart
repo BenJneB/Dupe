@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:dupe/core/database/app_database.dart';
 import 'package:dupe/core/database/local_stores.dart';
-import 'package:dupe/core/sync/supabase_sync.dart';
+import 'package:dupe/core/sync/supabase_sync_remote.dart';
 import 'package:dupe/core/sync/sync_engine.dart';
 import 'package:dupe/features/collection/data/collection_repository.dart';
 import 'package:supabase/supabase.dart';

@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:dupe/core/database/app_database.dart';
 import 'package:dupe/core/database/local_stores.dart';
 import 'package:dupe/core/sync/supabase_sync.dart';
+import 'package:dupe/core/sync/supabase_sync_remote.dart';
 import 'package:dupe/core/sync/sync_auth.dart';
 import 'package:dupe/features/covers/data/supabase_cover_store.dart';
 import 'package:flutter_test/flutter_test.dart';

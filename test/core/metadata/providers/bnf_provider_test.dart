@@ -135,6 +135,8 @@ void main() {
     expect(cleanVolumeNumber('Saison 1'), 'Saison 1');
     expect(cleanVolumeNumber('HS 2'), 'HS 2');
     expect(cleanVolumeNumber('[Livre 1]'), '1');
+    expect(cleanVolumeNumber('Tome I'), '1');
+    expect(cleanVolumeNumber('07'), '07');
     expect(cleanVolumeNumber('  '), isNull);
   });
 

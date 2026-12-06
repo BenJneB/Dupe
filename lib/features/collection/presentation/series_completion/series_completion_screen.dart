@@ -205,6 +205,7 @@ class _State extends ConsumerState<SeriesCompletionScreen> {
                 labelText: l10n.catalogQuery,
                 helperText: l10n.catalogHelp,
                 suffixIcon: IconButton(
+                  tooltip: l10n.search,
                   icon: const Icon(Icons.search),
                   onPressed: () => unawaited(_search()),
                 ),
