@@ -1,47 +1,17 @@
-import 'dart:convert';
-
-import 'package:dupe/app/error_text.dart';
+import 'package:dupe/core/utils/formatters.dart';
 import 'package:dupe/features/backup/data/backup_check.dart';
-import 'package:dupe/features/backup/data/file_io.dart';
-import 'package:dupe/features/backup/data/json_backup.dart';
 import 'package:dupe/l10n/gen/app_localizations.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Settings → "Vérifier un fichier de sauvegarde" (PLAN_V5 phase 40): a JSON
-/// backup or a full archive is read and summed up; nothing is restored.
-Future<void> checkBackupFile(BuildContext context, WidgetRef ref) async {
-  final l10n = AppLocalizations.of(context);
-  final messenger = ScaffoldMessenger.of(context);
-  void show(String text) => messenger
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(text)));
-  try {
-    final file = await ref
-        .read(fileIoProvider)
-        .open(
-          label: 'Sauvegarde',
-          extensions: const ['json', 'zip'],
-          mimeTypes: const ['application/json', 'application/zip'],
-        );
-    if (file == null) return;
-    final summary = file.name.toLowerCase().endsWith('.zip')
-        ? summarizeArchive(file.bytes)
-        : summarizeBackup(utf8.decode(file.bytes));
-    if (!context.mounted) return;
-    await showDialog<void>(
-      context: context,
-      builder: (context) => _SummaryDialog(file.name, summary),
-    );
-  } on BackupFormatException {
-    show(l10n.restoreInvalid);
-  } on FormatException {
-    show(l10n.restoreInvalid); // Not UTF-8: not a backup.
-  } on Object catch (e, stack) {
-    show(l10n.fileError(reportError(l10n, 'backup', e, stack)));
-  }
-}
+/// The summary of a checked backup file (`BackupActions.checkFile`).
+Future<void> showBackupSummary(
+  BuildContext context,
+  String name,
+  BackupSummary summary,
+) => showDialog<void>(
+  context: context,
+  builder: (context) => _SummaryDialog(name, summary),
+);
 
 class _SummaryDialog extends StatelessWidget {
   const new(this.name, this.summary);
@@ -65,9 +35,7 @@ class _SummaryDialog extends StatelessWidget {
           Text(name),
           if (s.exportedAt case final at?)
             Text(
-              l10n.backupCheckDate(
-                DateFormat.yMMMd(l10n.localeName).add_Hm().format(at),
-              ),
+              l10n.backupCheckDate(Formatters.dateTime(at, l10n.localeName)),
             ),
           const SizedBox(height: 8),
           Text(l10n.backupCheckContents(s.items, s.series, s.loans)),

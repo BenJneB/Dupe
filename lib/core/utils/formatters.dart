@@ -8,6 +8,10 @@ abstract final class Formatters {
   static String date(DateTime value, String locale) =>
       DateFormat.yMMMd(locale).format(value);
 
+  /// Date and time ("6 déc. 2026 10:30").
+  static String dateTime(DateTime value, String locale) =>
+      DateFormat.yMMMd(locale).add_Hm().format(value);
+
   /// Parses "12,5" or "12.5"; null when empty or invalid.
   static double? parseDecimal(String input) {
     final value = input.trim().replaceAll(' ', '').replaceAll(',', '.');

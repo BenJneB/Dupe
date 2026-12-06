@@ -1,6 +1,5 @@
-import 'dart:async';
-
 import 'package:dupe/app/router.dart';
+import 'package:dupe/features/collection/presentation/undo_delete.dart';
 import 'package:dupe/features/online/data/online_reads_repository.dart';
 import 'package:dupe/features/online/data/share_handling.dart';
 import 'package:dupe/features/online/domain/chapter_share.dart';
@@ -27,24 +26,21 @@ Future<void> openSharedPage({
   }
 }
 
-/// "« Titre » : chapitre 106", undone by writing [before] back.
+/// "« Titre » : chapitre 106", undone by writing [before] back, or by
+/// deleting [after] when it was just created ([before] null).
 void showReadUpdated(
   ScaffoldMessengerState? messenger,
   AppLocalizations l10n,
   OnlineReadsRepository repo, {
-  required OnlineRead before,
+  required OnlineRead? before,
   required OnlineRead after,
-}) => messenger
-  ?..hideCurrentSnackBar()
-  ..showSnackBar(
-    SnackBar(
-      content: Text(l10n.onlineUpdated(after.title, after.lastChapter ?? '')),
-      duration: const Duration(seconds: 8),
-      persist: false,
-      action: SnackBarAction(
-        key: const Key('undoOnlineUpdate'),
-        label: l10n.undo,
-        onPressed: () => unawaited(repo.save(before)),
-      ),
-    ),
+}) {
+  if (messenger == null) return;
+  showUndoDelete(
+    messenger,
+    l10n,
+    l10n.onlineUpdated(after.title, after.lastChapter ?? ''),
+    () => before == null ? repo.delete(after) : repo.save(before),
+    actionKey: const Key('undoOnlineUpdate'),
   );
+}

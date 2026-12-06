@@ -2,11 +2,11 @@ import 'dart:async';
 
 import 'package:dupe/app/widgets/load_error_view.dart';
 import 'package:dupe/core/logging/app_log.dart';
+import 'package:dupe/core/utils/formatters.dart';
 import 'package:dupe/features/backup/data/auto_backups.dart';
 import 'package:dupe/features/backup/presentation/backup_actions.dart';
 import 'package:dupe/l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Automatic backups, newest first; each one can be merged, restored
@@ -103,9 +103,7 @@ class _BackupTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final when = DateFormat.yMMMd(l10n.localeName)
-        .add_Hm()
-        .format(backup.at.toLocal());
+    final when = Formatters.dateTime(backup.at.toLocal(), l10n.localeName);
     final kind = switch (backup.kind) {
       AutoBackupKind.weekly => l10n.autoBackupWeekly,
       AutoBackupKind.beforeImport => l10n.autoBackupBeforeImport,

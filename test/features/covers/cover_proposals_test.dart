@@ -189,6 +189,10 @@ void main() {
     await runFill(tester);
     await goTo(tester, AppRoutes.coverProposals);
     await tester.tap(find.byKey(ValueKey('refuseCover-${dune.id}')));
+    // The fingerprint is computed on refusal (an isolate): real time.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(seconds: 1)),
+    );
     await tester.pumpAndSettle();
     final stored = await tester.runAsync(
       () => db.select(db.itemsTable).getSingle(),

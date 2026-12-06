@@ -15,26 +15,32 @@ part 'link_sheets.g.dart';
 Future<({Series? series})?> pickCollectionSeries(
   BuildContext context,
   List<Series> series,
-) => showModalBottomSheet<({Series? series})>(
-  context: context,
-  isScrollControlled: true,
-  builder: (_) => FractionallySizedBox(
-    heightFactor: 0.85,
-    child: _SearchSheet<Series>(
-      fieldKey: const Key('onlineSeriesField'),
-      initialQuery: '',
-      results: (query) async {
-        final wanted = normalizeTitle(query);
-        return [
-          for (final s in series)
-            if (normalizeTitle(s.title).contains(wanted)) s,
-        ]..sort((a, b) => a.title.compareTo(b.title));
-      },
-      title: (s) => s.title,
-      noneLabel: (l10n) => l10n.onlineSeriesNone,
+) {
+  // Normalized and sorted once; each search only filters.
+  final titled = [
+    for (final s in series) (series: s, normalized: normalizeTitle(s.title)),
+  ]..sort((a, b) => a.series.title.compareTo(b.series.title));
+  return showModalBottomSheet<({Series? series})>(
+    context: context,
+    isScrollControlled: true,
+    builder: (_) => FractionallySizedBox(
+      heightFactor: 0.85,
+      child: _SearchSheet<Series>(
+        fieldKey: const Key('onlineSeriesField'),
+        initialQuery: '',
+        results: (query) async {
+          final wanted = normalizeTitle(query);
+          return [
+            for (final t in titled)
+              if (t.normalized.contains(wanted)) t.series,
+          ];
+        },
+        title: (s) => s.title,
+        noneLabel: (l10n) => l10n.onlineSeriesNone,
+      ),
     ),
-  ),
-);
+  );
+}
 
 /// MangaUpdates search, asked by the user only.
 @riverpod
@@ -124,32 +130,39 @@ class _SearchSheetState<T> extends State<_SearchSheet<T>> {
                 AsyncSnapshot(:final error?) => Center(
                   child: Text(reportError(l10n, 'online', error)),
                 ),
-                AsyncSnapshot(data: final items?) => ListView(
-                  children: [
-                    if (widget.noneLabel case final none?)
-                      ListTile(
-                        title: Text(none(l10n)),
-                        onTap: () => Navigator.pop<({T? series})>(context, (
-                          series: null,
-                        )),
-                      ),
-                    if (items.isEmpty && widget.noneLabel == null)
-                      ListTile(title: Text(l10n.onlineMangaUpdatesNoResult)),
-                    for (final item in items)
-                      ListTile(
-                        title: Text(widget.title(item)),
-                        onTap: () => Navigator.pop<({T? series})>(context, (
-                          series: item,
-                        )),
-                      ),
-                  ],
-                ),
+                AsyncSnapshot(data: final items?) => _list(l10n, items),
                 _ => const Center(child: CircularProgressIndicator()),
               },
             ),
           ),
         ],
       ),
+    );
+  }
+
+  /// Built lazily: a large collection lists hundreds of series.
+  Widget _list(AppLocalizations l10n, List<T> items) {
+    final header = switch (widget.noneLabel) {
+      final none? => ListTile(
+        title: Text(none(l10n)),
+        onTap: () => Navigator.pop<({T? series})>(context, (series: null)),
+      ),
+      null when items.isEmpty => ListTile(
+        title: Text(l10n.onlineMangaUpdatesNoResult),
+      ),
+      null => null,
+    };
+    final first = header == null ? 0 : 1;
+    return ListView.builder(
+      itemCount: items.length + first,
+      itemBuilder: (context, i) {
+        if (i < first) return header;
+        final item = items[i - first];
+        return ListTile(
+          title: Text(widget.title(item)),
+          onTap: () => Navigator.pop<({T? series})>(context, (series: item)),
+        );
+      },
     );
   }
 }

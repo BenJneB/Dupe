@@ -44,13 +44,3 @@ Future<ShareOutcome> handleSharedPage(
   final after = await repo.advance(match, chapter: page.chapter, url: page.url);
   return ShareApplied(before: match, after: after);
 }
-
-/// The user's choice on the confirmation screen: [read] (an existing read,
-/// or a new one not saved yet) at [chapter]; the address pattern is learnt.
-Future<OnlineRead> applySharedPage(
-  OnlineReadsRepository repo,
-  SharedPage page,
-  OnlineRead read, {
-  required String? chapter,
-}) =>
-    repo.advance(read, chapter: chapter, url: page.url, pattern: page.pattern);

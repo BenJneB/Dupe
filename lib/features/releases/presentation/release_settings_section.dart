@@ -1,13 +1,13 @@
 import 'dart:async';
 
 import 'package:dupe/app/widgets/form_helpers.dart';
+import 'package:dupe/core/utils/formatters.dart';
 import 'package:dupe/features/releases/data/release_background.dart';
 import 'package:dupe/features/releases/data/release_settings.dart';
 import 'package:dupe/features/releases/data/releases_repository.dart';
 import 'package:dupe/l10n/gen/app_localizations.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Settings: new release checks (PLAN_V4 phase 33).
@@ -77,7 +77,7 @@ class _BackgroundRunTile extends ConsumerWidget {
     final run = ref.watch(releaseBackgroundLastRunProvider).value;
     final date = run == null
         ? ''
-        : DateFormat.yMMMd(l10n.localeName).add_Hm().format(run.at);
+        : Formatters.dateTime(run.at, l10n.localeName);
     return ListTile(
       key: const Key('releasesBackgroundTile'),
       leading: Icon(

@@ -171,7 +171,7 @@ fiche à jour sans aucune saisie après le premier partage.*
 - **Schéma** (v9) : colonne `series.universe` (`dc` | `marvel` | `image` | `dark_horse` | `other`, nullable) et
   table synchronisée `series_characters` (series_id, nom, rôle `main` | `event`, source `auto` | `manual`,
   identifiant Comic Vine / Metron). Migration Supabase à appliquer avant installation.
-- **Univers** : éditeur d'origine via Comic Vine (Metron si accepté) ; sinon déduit de l'éditeur français (table
+- **Univers** : éditeur d'origine via Comic Vine (et Metron si identifiants saisis) ; sinon déduit de l'éditeur français (table
   de correspondance éditable, ex. Urban Comics → DC, Panini → Marvel) ; toujours modifiable, jamais écrasé s'il a
   été saisi à la main. Action « Compléter les univers » pour la collection existante.
 - **Personnages** : 2-3 personnages les plus présents de la série selon Comic Vine (seuil d'apparitions pour
@@ -186,8 +186,15 @@ fiche à jour sans aucune saisie après le premier partage.*
     association manuelle au volume et mesurer la proportion de séries rattachées sur la vraie collection.
   - Arcs : Comic Vine les donne par numéro, pas par volume → beaucoup de requêtes (quota par ressource et par
     heure) ; mettre en cache (`metadata_cache`) et étaler.
-  - Metron : nouvelle source avec compte utilisateur (identifiants saisis dans l'appli, jamais synchronisés) :
-    accord explicite, sinon Comic Vine seul.
+  - Metron : **accepté le 2026-12-06** (« si Metron est utile, l'ajouter »), en **source complémentaire et
+    facultative** : Comic Vine reste la source principale ; Metron n'est interrogé que si l'utilisateur a saisi ses
+    identifiants (compte gratuit metron.cloud, saisis dans Paramètres → Sources comme les clés, jamais synchronisés
+    ni sauvegardés, masqués par `appLog.hideSecret`). Intérêt attendu : arcs avec la liste de leurs numéros (moins
+    de requêtes que Comic Vine, qui ne donne les arcs que par numéro), personnages par numéro, éditeur et label
+    (imprint) propres pour l'univers. **À vérifier avant de coder** sur des réponses réelles (fixtures
+    `test/fixtures/metron/`, récupérées par l'utilisateur avec son compte, comme Google Books) : endpoints,
+    authentification, quota, et que ces champs existent bien ; si l'apport est nul face à Comic Vine, l'abandonner
+    et le noter en écart.
 - Tests : correspondance éditeurs, seuil de caméos, normalisation, regroupements, providers sur fixtures réelles
   (`test/fixtures/comic_vine/`), migration. Tests manuels `CU-*`.
 
@@ -199,7 +206,8 @@ est personnage principal, sans les séries où il fait une simple apparition.*
   recette).
 - **Phase 49** : **tranché le 2026-12-06 : canal natif** (`MethodChannel`/`EventChannel` dans `MainActivity`,
   aucun package ajouté) pour recevoir le partage Android.
-- **Phase 50** : Metron oui / non.
+- **Phase 50** : **tranché le 2026-12-06 : Metron oui**, en complément facultatif de Comic Vine, sous réserve
+  de la vérification sur fixtures réelles (voir phase 50).
 
 ## 6. Actions manuelles de l'utilisateur
 - **Phases 49 et 50** : appliquer la migration Supabase avant d'installer la version (phase 49 :

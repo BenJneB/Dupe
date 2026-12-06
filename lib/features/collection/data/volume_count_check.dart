@@ -12,7 +12,7 @@ import 'package:dupe/features/collection/domain/volume_number.dart';
 Future<VolumeCountProposal?> checkVolumeCount(
   SeriesLookup lookup,
   Series series, {
-  Iterable<Item> items = const [],
+  required Iterable<Item> items,
 }) async {
   if (lookup.providerFor(series.type) == null) return null;
   final highest = items

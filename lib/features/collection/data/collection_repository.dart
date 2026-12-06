@@ -24,12 +24,11 @@ CollectionRepository collectionRepository(Ref ref) => CollectionRepository(
 /// Local CRUD for series and items. Every write bumps `updated_at` and marks
 /// the row as pending sync; deletions are soft (`deleted_at`).
 class CollectionRepository with CollectionReads {
-  new(this._db, {required this._now, required this._newId});
-
-  final AppDatabase _db;
+  new(this.database, {required this._now, required this._newId});
 
   @override
-  AppDatabase get database => _db;
+  final AppDatabase database;
+
   final DateTime Function() _now;
   final String Function() _newId;
 
@@ -66,19 +65,19 @@ class CollectionRepository with CollectionReads {
   /// Runs several writes in one transaction: all or nothing, and the open
   /// lists (collection, stats, sync) are refreshed once instead of per row.
   Future<T> inTransaction<T>(Future<T> Function() writes) =>
-      _db.transaction(writes);
+      database.transaction(writes);
 
   /// Saves [series]; a new title also goes to the volumes that had the old
   /// one (copied from the series when they were created).
-  Future<void> saveSeries(Series series) => _db.transaction(() async {
+  Future<void> saveSeries(Series series) => database.transaction(() async {
     final now = _now();
     final before = await getSeries(series.id);
-    await _db.upsertKeepingDeletion(
-      _db.seriesTable,
+    await database.upsertKeepingDeletion(
+      database.seriesTable,
       series.copyWith(updatedAt: now, syncPending: true).toInsertable(),
     );
     if (before == null || before.title == series.title) return;
-    await (_db.update(_db.itemsTable)..where(
+    await (database.update(database.itemsTable)..where(
           (t) =>
               t.seriesId.equals(series.id) &
               t.title.equals(before.title) &
@@ -87,8 +86,8 @@ class CollectionRepository with CollectionReads {
         .write(_itemChange(now).copyWith(title: Value(series.title)));
   });
 
-  Future<void> saveItem(Item item) => _db.upsertKeepingDeletion(
-    _db.itemsTable,
+  Future<void> saveItem(Item item) => database.upsertKeepingDeletion(
+    database.itemsTable,
     item.copyWith(updatedAt: _now(), syncPending: true).toInsertable(),
   );
 
@@ -99,7 +98,7 @@ class CollectionRepository with CollectionReads {
     required int from,
     required int to,
     Ownership ownership = Ownership.possede,
-  }) => _db.transaction(() async {
+  }) => database.transaction(() async {
     final existing = await activeItemsOfSeries(series.id).get();
     final taken = {
       for (final i in existing) ?VolumeNumber.asInt(i.volumeNumber),
@@ -120,12 +119,12 @@ class CollectionRepository with CollectionReads {
   });
 
   /// Soft-deletes a series and all its items.
-  Future<void> deleteSeries(String id) => _db.transaction(() async {
+  Future<void> deleteSeries(String id) => database.transaction(() async {
     final now = _now();
-    await (_db.update(
-      _db.seriesTable,
+    await (database.update(
+      database.seriesTable,
     )..where((t) => t.id.equals(id))).write(_seriesChange(now, deletedAt: now));
-    await (_db.update(_db.itemsTable)
+    await (database.update(database.itemsTable)
           ..where((t) => t.seriesId.equals(id) & t.deletedAt.isNull()))
         .write(_itemChange(now, deletedAt: Value(now)));
   });
@@ -136,18 +135,17 @@ class CollectionRepository with CollectionReads {
   }
 
   /// Undoes [deleteSeries]: the series and the items deleted with it.
-  Future<void> restoreSeries(String id) => _db.transaction(() async {
-    final series = await (_db.select(
-      _db.seriesTable,
+  Future<void> restoreSeries(String id) => database.transaction(() async {
+    final series = await (database.select(
+      database.seriesTable,
     )..where((t) => t.id.equals(id))).getSingleOrNull();
     final deletedAt = series?.deletedAt;
     if (deletedAt == null) return;
     final now = _now();
-    await (_db.update(_db.seriesTable)..where((t) => t.id.equals(id))).write(
-      _seriesChange(now, deletedAt: null),
-    );
-    final items = await (_db.select(
-      _db.itemsTable,
+    await (database.update(database.seriesTable)..where((t) => t.id.equals(id)))
+        .write(_seriesChange(now, deletedAt: null));
+    final items = await (database.select(
+      database.itemsTable,
     )..where((t) => t.seriesId.equals(id) & t.deletedAt.isNotNull())).get();
     for (final i in items.where(
       (i) => i.deletedAt!.isAtSameMomentAs(deletedAt),
@@ -164,9 +162,8 @@ class CollectionRepository with CollectionReads {
     String id, {
     required DateTime? deletedAt,
     required DateTime now,
-  }) => (_db.update(_db.itemsTable)..where((t) => t.id.equals(id))).write(
-    _itemChange(now, deletedAt: Value(deletedAt)),
-  );
+  }) => (database.update(database.itemsTable)..where((t) => t.id.equals(id)))
+      .write(_itemChange(now, deletedAt: Value(deletedAt)));
 
   /// A synced write at [now], with [deletedAt] when given.
   static ItemsTableCompanion _itemChange(

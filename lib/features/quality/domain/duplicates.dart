@@ -6,14 +6,14 @@ import 'package:flutter/foundation.dart';
 /// a CSV import then a scan, a double entry. Only pointed out, never merged.
 @immutable
 class DuplicateGroup {
-  const new(this.items);
+  new(this.items) : key = (items.map((i) => i.id).toList()..sort()).join('+');
 
   /// Two or more live items, oldest first.
   final List<Item> items;
 
   /// Identifies the group whatever its order: remembered when the user says
   /// these are wanted copies (`IgnoredDuplicates`).
-  String get key => (items.map((i) => i.id).toList()..sort()).join('+');
+  final String key;
 }
 
 /// Groups of probable duplicates among the live [items], except those whose

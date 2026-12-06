@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:dupe/app/router.dart';
 import 'package:dupe/app/widgets/form_helpers.dart';
 import 'package:dupe/features/backup/presentation/backup_actions.dart';
-import 'package:dupe/features/backup/presentation/backup_check_dialog.dart';
 import 'package:dupe/features/collection/domain/collection_type.dart';
 import 'package:dupe/features/collection/presentation/labels.dart';
 import 'package:dupe/l10n/gen/app_localizations.dart';
@@ -76,7 +75,7 @@ class BackupSection extends ConsumerWidget {
           leading: const Icon(Icons.verified_outlined),
           title: Text(l10n.backupCheckTile),
           subtitle: Text(l10n.backupCheckTileHelp),
-          onTap: () => unawaited(checkBackupFile(context, ref)),
+          onTap: () => unawaited(actions.checkFile()),
         ),
         ListTile(
           key: const Key('autoBackups'),

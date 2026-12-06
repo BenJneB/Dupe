@@ -30,6 +30,12 @@ ShareIssue? checkAdvance(String? from, String? to) {
 double? chapterValue(String? chapter) =>
     double.tryParse((chapter ?? '').trim().replaceAll(',', '.'));
 
+/// A typed chapter, normalized ("105,5" → "105.5"); null when blank.
+String? chapterInput(String text) {
+  final chapter = text.trim().replaceAll(',', '.');
+  return chapter.isEmpty ? null : chapter;
+}
+
 /// The chapter after [chapter]: "105" and "105.5" → "106"; "1" with none.
 String nextChapter(String? chapter) {
   final value = chapterValue(chapter);

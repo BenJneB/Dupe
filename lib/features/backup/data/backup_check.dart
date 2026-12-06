@@ -34,16 +34,6 @@ class BackupSummary {
   /// collection but missing from it.
   final int? photos;
   final int missingPhotos;
-
-  BackupSummary withPhotos(int photos, int missing) => BackupSummary(
-    exportedAt: exportedAt,
-    rows: rows,
-    items: items,
-    series: series,
-    loans: loans,
-    photos: photos,
-    missingPhotos: missing,
-  );
 }
 
 /// A backup that does not read back as it was written: not kept.
@@ -58,8 +48,14 @@ class BackupVerifyException implements Exception {
 
 /// Reads a JSON backup; throws [BackupFormatException] when it is not one
 /// (truncated, damaged, other file).
-BackupSummary summarizeBackup(String json) {
-  final decoded = JsonBackup.decode(json);
+BackupSummary summarizeBackup(String json) =>
+    _summarize(JsonBackup.decode(json));
+
+BackupSummary _summarize(
+  Map<String, dynamic> decoded, {
+  int? photos,
+  int missingPhotos = 0,
+}) {
   final rows = <String, int>{};
   int live(String table) {
     final list = decoded[table];
@@ -78,17 +74,19 @@ BackupSummary summarizeBackup(String json) {
     items: live('items'),
     series: live('series'),
     loans: live('loans'),
+    photos: photos,
+    missingPhotos: missingPhotos,
   );
 }
 
-/// Checks that [readBack] is exactly the backup [written], and readable.
-BackupSummary verifyReadBack(String written, String readBack) {
+/// Checks that [readBack] is exactly the backup [written] (already
+/// summarized, so readable).
+void verifyReadBack(String written, String readBack) {
   if (readBack != written) {
     throw BackupVerifyException(
       'read ${readBack.length} characters, wrote ${written.length}',
     );
   }
-  return summarizeBackup(readBack);
 }
 
 /// Reads a full archive (zip): its backup, and the photos the collection
@@ -108,13 +106,12 @@ BackupSummary summarizeArchive(Uint8List zip) {
   } on FormatException {
     throw const BackupFormatException();
   }
-  final summary = summarizeBackup(json);
+  final decoded = JsonBackup.decode(json);
   final inZip = {
     for (final f in archive.files)
       if (f.isFile && f.name.startsWith(FullArchive.photosDir))
         f.name.substring(FullArchive.photosDir.length),
   };
-  final decoded = JsonBackup.decode(json);
   // Tolerant like summarizeBackup: a mistyped table or column is no photo,
   // not a crash.
   Iterable<String> referenced(String table, String column) sync* {
@@ -133,5 +130,9 @@ BackupSummary summarizeArchive(Uint8List zip) {
     ...referenced('items', 'cover_url'),
     ...referenced('item_photos', 'url'),
   };
-  return summary.withPhotos(inZip.length, wanted.difference(inZip).length);
+  return _summarize(
+    decoded,
+    photos: inZip.length,
+    missingPhotos: wanted.difference(inZip).length,
+  );
 }

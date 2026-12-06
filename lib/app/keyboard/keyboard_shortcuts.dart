@@ -32,21 +32,19 @@ class KeyboardShortcuts extends ConsumerWidget {
     );
   }
 
-  static const List<LogicalKeyboardKey> _tabKeys = [
-    LogicalKeyboardKey.digit1,
-    LogicalKeyboardKey.digit2,
-    LogicalKeyboardKey.digit3,
-    LogicalKeyboardKey.digit4,
-    LogicalKeyboardKey.digit5,
-  ];
-
-  static const List<LogicalKeyboardKey> _numpadTabKeys = [
-    LogicalKeyboardKey.numpad1,
-    LogicalKeyboardKey.numpad2,
-    LogicalKeyboardKey.numpad3,
-    LogicalKeyboardKey.numpad4,
-    LogicalKeyboardKey.numpad5,
-  ];
+  /// Tab index of each digit key, top row or numpad.
+  static final Map<LogicalKeyboardKey, int> _tabKeys = {
+    LogicalKeyboardKey.digit1: 0,
+    LogicalKeyboardKey.digit2: 1,
+    LogicalKeyboardKey.digit3: 2,
+    LogicalKeyboardKey.digit4: 3,
+    LogicalKeyboardKey.digit5: 4,
+    LogicalKeyboardKey.numpad1: 0,
+    LogicalKeyboardKey.numpad2: 1,
+    LogicalKeyboardKey.numpad3: 2,
+    LogicalKeyboardKey.numpad4: 3,
+    LogicalKeyboardKey.numpad5: 4,
+  };
 
   bool _handle(WidgetRef ref, KeyEvent event) {
     final key = event.logicalKey;
@@ -75,11 +73,8 @@ class KeyboardShortcuts extends ConsumerWidget {
     if (key == LogicalKeyboardKey.slash || event.character == '/') {
       return _help(router);
     }
-    final tab = switch (_tabKeys.indexOf(key)) {
-      -1 => _numpadTabKeys.indexOf(key),
-      final i => i,
-    };
-    if (tab == -1) return false;
+    final tab = _tabKeys[key];
+    if (tab == null) return false;
     router.go(
       tab < CollectionType.values.length
           ? AppRoutes.base(CollectionType.values[tab])

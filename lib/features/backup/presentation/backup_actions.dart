@@ -11,6 +11,7 @@ import 'package:dupe/features/backup/data/csv_export.dart';
 import 'package:dupe/features/backup/data/file_io.dart';
 import 'package:dupe/features/backup/data/full_archive.dart';
 import 'package:dupe/features/backup/data/json_backup.dart';
+import 'package:dupe/features/backup/presentation/backup_check_dialog.dart';
 import 'package:dupe/features/backup/presentation/restore_dialog.dart';
 import 'package:dupe/features/collection/domain/collection_type.dart';
 import 'package:dupe/features/collection/domain/volume_number.dart';
@@ -87,6 +88,29 @@ class BackupActions {
           mimeType: 'application/zip',
         );
     return saved ? _l10n.fullArchiveSaved(photos) : null;
+  });
+
+  /// "Vérifier un fichier de sauvegarde" (PLAN_V5 phase 40): a JSON backup
+  /// or a full archive is read and summed up; nothing is restored.
+  Future<void> checkFile() => _guard(() async {
+    final file = await ref
+        .read(fileIoProvider)
+        .open(
+          label: 'Sauvegarde',
+          extensions: const ['json', 'zip'],
+          mimeTypes: const ['application/json', 'application/zip'],
+        );
+    if (file == null) return null;
+    final BackupSummary summary;
+    try {
+      summary = file.name.toLowerCase().endsWith('.zip')
+          ? summarizeArchive(file.bytes)
+          : summarizeBackup(utf8.decode(file.bytes));
+    } on FormatException {
+      throw const BackupFormatException(); // Not UTF-8: not a backup.
+    }
+    if (context.mounted) await showBackupSummary(context, file.name, summary);
+    return null;
   });
 
   Future<void> restoreArchive() => _guard(() async {

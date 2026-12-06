@@ -99,8 +99,7 @@ class _FormState extends ConsumerState<OnlineReadFormScreen> {
         fieldKey: const Key('onlineTitle'),
         controller: _title,
         label: l10n.onlineFieldTitle,
-        validator: (v) =>
-            (v ?? '').trim().isEmpty ? l10n.onlineTitleRequired : null,
+        validator: (v) => readTitleError(l10n, v),
       ),
       formGap,
       FormDropdown<OnlineKind>(
@@ -115,9 +114,7 @@ class _FormState extends ConsumerState<OnlineReadFormScreen> {
         controller: _chapter,
         label: l10n.onlineFieldChapter,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        validator: (v) => (v ?? '').trim().isEmpty || chapterValue(v) != null
-            ? null
-            : l10n.onlineChapterInvalid,
+        validator: (v) => chapterError(l10n, v),
       ),
       formGap,
       FormDropdown<OnlineStatus>(
@@ -167,15 +164,13 @@ class _FormState extends ConsumerState<OnlineReadFormScreen> {
 
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
-    final chapter = _chapter.text.trim().replaceAll(',', '.');
+    final chapter = chapterInput(_chapter.text);
     final before = _read!;
     await _repo.save(
       before.copyWith(
         title: _title.text.trim(),
-        lastChapter: chapter.isEmpty ? null : chapter,
-        readAt: chapter != (before.lastChapter ?? '')
-            ? _repo.now()
-            : before.readAt,
+        lastChapter: chapter,
+        readAt: chapter != before.lastChapter ? _repo.now() : before.readAt,
         lastUrl: textOrNull(_url),
         notes: textOrNull(_notes),
       ),

@@ -88,10 +88,7 @@ class _State extends ConsumerState<SharedChapterScreen> {
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
-              validator: (v) =>
-                  (v ?? '').trim().isEmpty || chapterValue(v) != null
-                  ? null
-                  : l10n.onlineChapterInvalid,
+              validator: (v) => chapterError(l10n, v),
             ),
             formGap,
             if (match != null)
@@ -123,8 +120,7 @@ class _State extends ConsumerState<SharedChapterScreen> {
       fieldKey: const Key('shareTitle'),
       controller: _title,
       label: l10n.onlineFieldTitle,
-      validator: (v) =>
-          (v ?? '').trim().isEmpty ? l10n.onlineTitleRequired : null,
+      validator: (v) => readTitleError(l10n, v),
     ),
     formGap,
     FormDropdown<OnlineKind>(
@@ -152,26 +148,27 @@ class _State extends ConsumerState<SharedChapterScreen> {
 
   /// Only the chapter field is checked when updating a read.
   Future<void> _apply(OnlineRead read, {bool created = false}) async {
-    final chapterOk =
-        chapterValue(_chapter.text) != null || _chapter.text.trim().isEmpty;
-    if (!chapterOk) {
+    final l10n = AppLocalizations.of(context);
+    if (chapterError(l10n, _chapter.text) != null) {
       _form.currentState!.validate();
       return;
     }
     final messenger = ScaffoldMessenger.of(context);
-    final l10n = AppLocalizations.of(context);
     final repo = ref.read(onlineReadsRepositoryProvider);
-    final chapter = _chapter.text.trim().replaceAll(',', '.');
-    final after = await applySharedPage(
-      repo,
-      _page,
+    final after = await repo.advance(
       read,
-      chapter: chapter.isEmpty ? null : chapter,
+      chapter: chapterInput(_chapter.text),
+      url: _page.url,
+      pattern: _page.pattern,
     );
     if (!mounted) return;
     context.go(AppRoutes.onlineReads);
-    // Undoing a creation deletes the new read.
-    final before = created ? after.copyWith(deletedAt: repo.now()) : read;
-    showReadUpdated(messenger, l10n, repo, before: before, after: after);
+    showReadUpdated(
+      messenger,
+      l10n,
+      repo,
+      before: created ? null : read,
+      after: after,
+    );
   }
 }

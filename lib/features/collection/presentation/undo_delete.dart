@@ -4,13 +4,15 @@ import 'package:dupe/l10n/gen/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// "Deleted — Undo" message after a deletion (the row is only soft-deleted,
-/// [undo] restores it and the sync propagates it).
+/// [undo] restores it and the sync propagates it). Also any other change
+/// that [undo] reverts, with its own [actionKey].
 void showUndoDelete(
   ScaffoldMessengerState messenger,
   AppLocalizations l10n,
   String message,
-  Future<void> Function() undo,
-) {
+  Future<void> Function() undo, {
+  Key actionKey = const Key('undoDelete'),
+}) {
   messenger
     ..hideCurrentSnackBar()
     ..showSnackBar(
@@ -19,7 +21,7 @@ void showUndoDelete(
         duration: const Duration(seconds: 8),
         persist: false,
         action: SnackBarAction(
-          key: const Key('undoDelete'),
+          key: actionKey,
           label: l10n.undo,
           onPressed: () => unawaited(undo()),
         ),

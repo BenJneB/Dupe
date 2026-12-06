@@ -19,6 +19,9 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'release_checker.g.dart';
 
+/// New alerts found by a check, and whether it hit an error.
+typedef ReleaseRun = ({int found, bool failed});
+
 /// Looks for new releases (PLAN_V4 phase 33), on the device, at most once a
 /// day (at start-up): followed series at the BnF (volumes after the last
 /// known one), followed authors (ISBNs not seen at the previous check).
@@ -31,15 +34,13 @@ class ReleaseChecker extends _$ReleaseChecker {
   static const _cursor = 'releases_cursor';
   static String _baselineKey(String seriesId) => 'releases_base_$seriesId';
 
-  /// The last [run] hit an error (logged); for the background task status.
-  bool lastFailed = false;
-
   @override
   bool build() => false;
 
   /// Start-up: checks when on, due (a day), and on Wi-Fi if asked. Returns
-  /// the number of new alerts, or null when nothing was checked.
-  Future<int?> runIfDue() async {
+  /// the number of new alerts and whether it hit an error (logged), or null
+  /// when nothing was checked.
+  Future<ReleaseRun?> runIfDue() async {
     final options = await ref.read(releaseSettingsProvider.future);
     if (!options.enabled) return null;
     final store = ref.read(appSettingsStoreProvider);
@@ -50,15 +51,17 @@ class ReleaseChecker extends _$ReleaseChecker {
     }
     final network = await ref.read(networkStatusProvider).current();
     if (!network.allows(wifiOnly: options.wifiOnly)) return null;
-    return await run();
+    return await _run();
   }
 
   /// Checks now; returns the number of new alerts. [all]: every followed
   /// series ("Vérifier maintenant"), not the next [seriesPerRun].
-  Future<int> run({bool all = false}) async {
-    if (state) return 0;
+  Future<int> run({bool all = false}) async => (await _run(all: all)).found;
+
+  Future<ReleaseRun> _run({bool all = false}) async {
+    if (state) return (found: 0, failed: false);
     state = true;
-    lastFailed = false;
+    var failed = false;
     var found = 0;
     try {
       final repo = ref.read(collectionRepositoryProvider);
@@ -79,7 +82,7 @@ class ReleaseChecker extends _$ReleaseChecker {
         await ref.read(releaseNotificationsProvider).show(found);
       }
     } on Object catch (e, stack) {
-      lastFailed = true;
+      failed = true;
       appLog.error('releases', e, stack);
     }
     final now = ref.read(clockProvider)();
@@ -87,7 +90,7 @@ class ReleaseChecker extends _$ReleaseChecker {
         .read(appSettingsStoreProvider)
         .set(_lastRun, now.toUtc().toIso8601String());
     state = false;
-    return found;
+    return (found: found, failed: failed);
   }
 
   Future<int> _checkSeries(

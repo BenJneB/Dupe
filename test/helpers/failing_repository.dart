@@ -8,7 +8,7 @@ import 'package:flutter_riverpod/misc.dart';
 /// running out of disk midway.
 class FailingRepository extends CollectionRepository {
   new(
-    super._db, {
+    super.database, {
     required super.now,
     required super.newId,
     this.failSeries = false,

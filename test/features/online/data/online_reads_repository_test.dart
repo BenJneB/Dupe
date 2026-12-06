@@ -31,11 +31,11 @@ void main() {
 
   Future<OnlineRead> known(String chapter) async {
     final first = page('https://s.com/manga/solo/chapter-$chapter');
-    return await applySharedPage(
-      repo,
-      first,
+    return await repo.advance(
       repo.newRead(title: 'Solo'),
       chapter: first.chapter,
+      url: first.url,
+      pattern: first.pattern,
     );
   }
 
@@ -129,5 +129,14 @@ void main() {
     expect(clipboardOfferOf('https://x.com/a/chapter-11', reads), isNull);
     expect(clipboardOfferOf('du texte', reads), isNull);
     expect(clipboardOfferOf(null, reads), isNull);
+  });
+
+  test('saving a copy read before a deletion does not revive it', () async {
+    final read = await known('10');
+    await repo.delete(read);
+    await repo.save(read.copyWith(lastChapter: '11'));
+    expect((await repo.get(read.id))!.deletedAt, isNotNull);
+    await repo.restore(read);
+    expect((await repo.get(read.id))!.deletedAt, isNull);
   });
 }

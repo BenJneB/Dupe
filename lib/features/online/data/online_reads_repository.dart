@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:dupe/core/database/app_database.dart';
 import 'package:dupe/core/database/database_provider.dart';
 import 'package:dupe/core/database/tables/online_reads_table.drift.dart';
+import 'package:dupe/core/database/upsert.dart';
 import 'package:dupe/features/online/domain/chapter_rules.dart';
 import 'package:dupe/features/online/domain/online_read.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -77,12 +78,11 @@ class OnlineReadsRepository {
     );
   }
 
-  /// Creates or updates [read]; returns what was written.
+  /// Creates or updates [read]; returns what was written. Never revives a
+  /// read deleted meanwhile (`upsertKeepingDeletion`).
   Future<OnlineRead> save(OnlineRead read) async {
     final saved = read.copyWith(updatedAt: now(), syncPending: true);
-    await _db
-        .into(_db.onlineReadsTable)
-        .insertOnConflictUpdate(saved.toInsertable());
+    await _db.upsertKeepingDeletion(_db.onlineReadsTable, saved.toInsertable());
     return saved;
   }
 
@@ -110,8 +110,24 @@ class OnlineReadsRepository {
   Future<OnlineRead> plusOne(OnlineRead read) =>
       advance(read, chapter: nextChapter(read.lastChapter));
 
-  Future<void> delete(OnlineRead read) => save(read.copyWith(deletedAt: now()));
+  Future<void> delete(OnlineRead read) {
+    final at = now();
+    return _mark(read.id, deletedAt: at, at: at);
+  }
 
   /// Undoes [delete].
-  Future<void> restore(OnlineRead read) => save(read.copyWith(deletedAt: null));
+  Future<void> restore(OnlineRead read) =>
+      _mark(read.id, deletedAt: null, at: now());
+
+  Future<void> _mark(
+    String id, {
+    required DateTime? deletedAt,
+    required DateTime at,
+  }) => (_db.update(_db.onlineReadsTable)..where((t) => t.id.equals(id))).write(
+    OnlineReadsTableCompanion(
+      deletedAt: Value(deletedAt),
+      updatedAt: Value(at),
+      syncPending: const Value(true),
+    ),
+  );
 }

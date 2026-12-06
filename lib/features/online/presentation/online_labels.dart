@@ -35,3 +35,15 @@ String shareIssueText(
   ShareIssue.backwards => l10n.onlineShareBackwards(chapter ?? '', last ?? ''),
   ShareIssue.bigJump => l10n.onlineShareBigJump(chapter ?? '', last ?? ''),
 };
+
+/// A read's title is required.
+String? readTitleError(AppLocalizations l10n, String? title) =>
+    (title ?? '').trim().isEmpty ? l10n.onlineTitleRequired : null;
+
+/// A chapter is blank or a number.
+String? chapterError(AppLocalizations l10n, String? chapter) {
+  final input = chapterInput(chapter ?? '');
+  return input == null || chapterValue(input) != null
+      ? null
+      : l10n.onlineChapterInvalid;
+}

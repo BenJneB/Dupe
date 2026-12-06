@@ -95,12 +95,13 @@ Future<bool> runReleaseTask({
   var outcome = BackgroundOutcome.failed;
   var found = 0;
   try {
-    final checker = container.read(releaseCheckerProvider.notifier);
-    final result = await checker.runIfDue();
-    found = result ?? 0;
+    final result = await container
+        .read(releaseCheckerProvider.notifier)
+        .runIfDue();
+    found = result?.found ?? 0;
     outcome = switch (result) {
       null => BackgroundOutcome.skipped,
-      _ when checker.lastFailed => BackgroundOutcome.failed,
+      (failed: true, found: _) => BackgroundOutcome.failed,
       _ => BackgroundOutcome.checked,
     };
     if (result != null) appLog.info('releases', 'Background check: $found new');

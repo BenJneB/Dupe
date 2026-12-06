@@ -160,12 +160,13 @@ class _VolumeGridSliverState extends ConsumerState<VolumeGridSliver> {
   Widget _cellOf(int index, {required bool markIsbn}) {
     final l10n = AppLocalizations.of(context);
     final slot = widget.grid.slots[index];
+    final noIsbn = markIsbn && slot.copies.any((c) => c.lacksIsbn);
     // A wide pastille ("HS 12", read and signed) shrinks to its cell.
     final pastille = FittedBox(
       fit: BoxFit.scaleDown,
       child: VolumePastille(
         slot: slot,
-        missingIsbn: markIsbn && slot.copies.any((c) => c.lacksIsbn),
+        missingIsbn: noIsbn,
         semanticLabel: l10n.slotSemantics(
           slot.label,
           [
@@ -173,8 +174,7 @@ class _VolumeGridSliverState extends ConsumerState<VolumeGridSliver> {
             if (slot.isRead) ReadingStatus.lu.label(l10n),
             if (slot.copies.any((c) => c.isSigned)) l10n.fieldSigned,
             if (slot.copies.length > 1) l10n.slotCopies(slot.copies.length),
-            if (markIsbn && slot.copies.any((c) => c.lacksIsbn))
-              l10n.slotNoIsbn,
+            if (noIsbn) l10n.slotNoIsbn,
           ].join(', '),
         ),
         onTap: () => widget.onTap(slot),

@@ -29,7 +29,8 @@ class CoverProposal {
   final Item item;
   final String url;
 
-  /// Fingerprint of the image content (`coverHash`), null when unreadable.
+  /// Fingerprint of the image content (`coverHash`), when computed to check
+  /// the item's refused fingerprints; null when unreadable or not needed.
   final int? hash;
 
   /// The result it comes from (source, title, ISBN of that edition).
@@ -97,6 +98,9 @@ Future<CoverProposal?> proposeCover(
               (b.isbn13 == item.isbn13 ? 1 : 0) -
               (a.isbn13 == item.isbn13 ? 1 : 0),
         );
+  final checkHash = item.refusedCovers.any(
+    (k) => k.startsWith(coverHashPrefix),
+  );
   for (final r in results) {
     final url = r.coverUrl;
     if (url == null || url.isEmpty || url == item.coverUrl) continue;
@@ -114,13 +118,18 @@ Future<CoverProposal?> proposeCover(
     } on Object {
       continue;
     }
-    final bytes = await cache.bytes(url);
-    final hash = bytes == null ? null : await coverHash(bytes);
-    // The refused image, served by another source (other URL).
+    // The refused image, served by another source (other URL). Decoding the
+    // image is only worth it when the item has refused fingerprints.
+    final hash = checkHash ? await _hashOf(cache, url) : null;
     if (hash != null && matchesRefused(item.refusedCovers, hash)) continue;
     return CoverProposal(item: item, url: url, from: r, hash: hash);
   }
   return null;
+}
+
+Future<int?> _hashOf(CoverCache cache, String url) async {
+  final bytes = await cache.bytes(url);
+  return bytes == null ? null : await coverHash(bytes);
 }
 
 /// Proposals waiting in Plus → Qualité (filled by "Compléter les
@@ -159,9 +168,10 @@ class CoverProposals extends _$CoverProposals {
   Future<void> refuse(CoverProposal p) async {
     final repo = ref.read(collectionRepositoryProvider);
     final fresh = await repo.getItem(p.item.id);
+    final hash = p.hash ?? await _hashOf(ref.read(coverCacheProvider), p.url);
     final keys = [
       coverImageKey(p.url),
-      if (p.hash case final hash?) coverHashKey(hash),
+      if (hash != null) coverHashKey(hash),
     ].where((k) => !(fresh?.refusedCovers.contains(k) ?? true)).toList();
     if (fresh != null && keys.isNotEmpty) {
       await repo.saveItem(

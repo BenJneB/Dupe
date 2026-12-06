@@ -47,7 +47,7 @@ final class CoverProposalsProvider
   }
 }
 
-String _$coverProposalsHash() => r'1f3e2f08ecc6ac963b41140d1f40d10dcca4b782';
+String _$coverProposalsHash() => r'e24612b74aea45e3f4a2ee0dfbe63d15cf4740a1';
 
 /// Proposals waiting in Plus → Qualité (filled by "Compléter les
 /// couvertures manquantes").
